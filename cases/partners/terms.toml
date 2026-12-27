@@ -1,0 +1,47 @@
+description = "The terms of a partner are separate from the own ones"
+checks = [
+    "wkshxvtwvxmvjxsx:81df482d6d0a77890488c216ba82f220d1e22eb346c03e6d692798a8df6d55bd",
+    "mttpmgjzrrgryqyn:a0472b147040cdb4d197e6794495e16b9d00ec3da5a67b55eb24a164766c7353",
+    "prnykxptsypzvnhp:55d9027b9b4b0f01ac8f4fa919b9bd0f11057f930764cc052f462bcca9963cb2",
+]
+
+[[step]]
+git = "init -q --bare ../partner.git"
+
+[[step]]
+shall = "init"
+in = "partner"
+
+[[step]]
+shall = "term add Path --description theirs -m add"
+in = "partner"
+
+[[step]]
+shall = "sync ../partner.git"
+in = "partner"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "remote add sys ../partner.git"
+
+[[step]]
+shall = "term show Path --json"
+json = '{"terms": [{"term": "Path", "partner": "sys", "description": "theirs"}]}'
+
+[[step]]
+shall = "term modify Path --description x -m m --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "term add Path --description ours -m add"
+
+[[step]]
+shall = "term show Path --json"
+json = '''
+{
+  "terms": [{"partner": "<absent>", "description": "ours"}, {"partner": "sys", "description": "theirs"}]
+}
+'''

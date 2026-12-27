@@ -1,0 +1,61 @@
+description = "Invalid links are refused"
+checks = [
+    "jhqnzpvvmtzvtjgh:0ac2dfe51623c136625e52d13d751daa2af7379acfd85f63a37ad7770dac380a",
+    "jghgpzmsvpnszprw:ad21e047ff5e006d37dc1025a22f9db5ea600a381915d71ba74d52cfba1ab33a",
+    "hsvkzszzktyjyqqm:19285eac8f7100bed83effba6cbbe226d552b379bfb630f6123e31f844a82dec",
+    "wsvsmrgywktxyhvj:db272a891597a364301ab5fd054ee5bffde3ed0d029c57e2393537e70943f792",
+    "srktqxxjtqprqzmg:eb63b3edd959f8a6a4e150236299fce3366ed6992bdcea6fce4a55b69545cdf1",
+    "hntqntszspykgnpv:f50e185f3b2b13d3522bb1b4ac0dda76e7a29da1b4d83a513160fb105f0fa2a3",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"
+
+[[step]]
+shall = "link {A} refines {B}:{B1} -m l --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "link {A} refines gggggggggggggggg -m l --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "link {A} implements {B} -m l --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'
+
+[[step]]
+shall = "link {A} refines {A} -m l --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": [{"code": "link-cycle", "ids": ["{A}"]}]}}'
+
+[[step]]
+shall = "unlink {A} refines {B} -m l --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"
+
+[[step]]
+shall = "link {A} replaces {B} -m l"
+
+[[step]]
+shall = "link {B} refines {A} -m l --json"
+exit = 2
+json = '{"error": {"errors": [{"code": "link-cycle"}]}}'

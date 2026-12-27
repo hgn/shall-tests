@@ -1,0 +1,51 @@
+description = "The same change of a term on both sides is no conflict"
+checks = [
+    "tygqhgxqnmzhsjjv:4454b580db056245807ad23281ac4fdc057cccce7d3555ab4a8f46ea85a81e72",
+    "tthqkjhrgkpgrgww:d1f781534ddecd21dca9eaf5175887b40ad8e53c41a2bc1362df5a92abed2a21",
+    "pzwhgkwsxvmrynnr:5d2ce2f6d8a1461df7a0ba7a88c525e15b21067fe74d7fc38445992480d3577c",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "term add Path --description old -m first"
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+shall = "term modify Path --description new -m here"
+
+[[step]]
+shall = "sync"
+
+[[step]]
+shall = "term modify Path --description new -m there"
+in = "other"
+
+[[step]]
+shall = "sync --json"
+json = '{"term-conflicts": []}'
+in = "other"
+
+[[step]]
+shall = "term show Path --log --json"
+json = '''
+{
+  "terms": [
+    {
+      "description": "new",
+      "log": [{"message": "first"}, {"message": "there"}, {"message": "here"}]
+    }
+  ]
+}
+'''
+in = "other"

@@ -1,0 +1,72 @@
+description = "Name and type follow from the file if they are not given"
+checks = [
+    "wyjrpzvjnhqxszzk:788cae600af4c0047ce061c64f892077c153e16b85dd6a5339dd00d31bc74dfa",
+    "nhtgmvjqpthnwzxv:0e7aa9b05b4dd0de64d363577472827e03ebca509043de118783ec9fc72cfd8e",
+    "hsrtwsshnvqkskrn:cd103be55092d86d3def401a0ea349c201ea91e408bf371aaff58efa0eb888a2",
+    "pnsmywqxzqqsgsmq:7d33fbde8a74cf1a4e6bef865a26cf5df7c34359cbf358ac8876fe6ac4067796",
+    "mytmjrpptqyvmpzz:76b9f5cce61dfeb0b9fcf518632996ad0c1ba9541d2b28465e0317b894492ea2",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+write = "../Main View (v2).png"
+content = '''
+x
+'''
+
+[[step]]
+write = "../data.xyz"
+content = '''
+x
+'''
+
+[[step]]
+shall = "attach {A} '../Main View (v2).png' --description picture -m a"
+
+[[step]]
+shall = "show {A} --json"
+json = '{"requirement": {"attachment": [{"name": "main-view-v2", "type": "image/png"}]}}'
+
+[[step]]
+shall = "attach {A} ../data.xyz --description d -m a --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "attach {A} ../data.xyz --type application/x-data --description d -m a"
+
+[[step]]
+shall = "attach {A} ../data.xyz --name other --type Image/PNG --description d -m a --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "attach {A} ../data.xyz --name 'Bad Name' --type image/png --description d -m a --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "attach {A} ../data.xyz --name other --type image/png --description '' -m a --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "attach {A} - --description d -m a --json"
+stdin = '''
+x
+'''
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "attach {A} - --name input --type text/plain --description d -m a --json"
+stdin = '''
+x
+'''
+json = '{"changed": [{"id": "{A}"}]}'

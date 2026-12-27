@@ -1,0 +1,94 @@
+description = "A removed term keeps its file and can come back"
+checks = [
+    "nyqzvnqwrhpntptv:ee5cbcacdc3d1f9cdfc014ec3d6553e18771790f7d8ddaae8bb6801dfa44d387",
+    "rqrkzwwxxjyqgmpr:ee0eaf204db2613d397602f87cab7aca4e336a57e5dcb49d306eef64bdb61d86",
+    "qpnxzxrwyhtwhzrh:c04dcce30bb261220142eed56b74d9baff08dff0dc1397b1f8713b6af3d69011",
+    "wyspqxmrqqkkntqx:d2ada4d1a86b4845d618d03ad2d8cc5b13b3b910bd7fe419d391340bd24df864",
+    "nhrzstmngzwqnvyq:9281a40748c0f38c41603817a3bb682eea5ab08d09f8f746654233b93749ef59",
+    "nszhxqmnqhgghnhj:dd7bd2f62de63eb56d91cc88612a95471e7b5539adee77dad305653015c97f92",
+    "tppxxwsshrwntnxh:1830e1561e0a23a0c599cd56300cc2021160fff1d00902bf09fab73a55fed4b4",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "term add Path --abbreviation PA --description old -m first"
+
+[[step]]
+shall = "term remove PA -m gone --json"
+json = '''
+{"term": {"term": "Path", "status": "removed", "description": "old", "abbreviation": "PA"}}
+'''
+
+[[step]]
+shall = "term --json"
+json = '''
+{
+  "terms": [
+    {"term": "MAY"},
+    {"term": "MUST"},
+    {"term": "MUST NOT"},
+    {"term": "SHOULD"},
+    {"term": "SHOULD NOT"}
+  ],
+  "removed": 1
+}
+'''
+
+[[step]]
+shall = "term --all --json"
+json = '''
+{
+  "terms": [
+    {"term": "MAY"},
+    {"term": "MUST"},
+    {"term": "MUST NOT"},
+    {"term": "Path", "status": "removed"},
+    {"term": "SHOULD"},
+    {"term": "SHOULD NOT"}
+  ],
+  "removed": 0
+}
+'''
+
+[[step]]
+shall = "term show Path --json"
+json = '{"terms": [{"status": "removed"}]}'
+
+[[step]]
+shall = "term show PA --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "term modify Path --description x -m x --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "term remove Path -m x --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "term add PATH --description new -m back --json"
+json = '''
+{"term": {"term": "PATH", "status": "active", "description": "new", "abbreviation": "<absent>"}}
+'''
+
+[[step]]
+shall = "term show path --log --json"
+json = '''
+{
+  "terms": [
+    {
+      "log": [
+        {"message": "first", "term": "Path"},
+        {"message": "gone", "status": "removed"},
+        {"message": "back", "term": "PATH", "status": "active"}
+      ]
+    }
+  ]
+}
+'''

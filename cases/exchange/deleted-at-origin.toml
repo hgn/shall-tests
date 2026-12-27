@@ -1,0 +1,59 @@
+description = "A state in which something is missing is neither taken over nor sent"
+checks = [
+    "hnqqpnyhykgtqrnq:ba2bb9c8a197d1934e93e24deddc0a3c8ba9e7a160d88b3114f1545212c897d3",
+    "pthysqtwkvmzgktm:914c90774886d75662a19706e009f484d4d4c03600136a06a0a1d8040ed3af57",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+remove = "requirements/{A}"
+in = "other"
+
+[[step]]
+write = "shall.index"
+content = ""
+in = "other"
+
+[[step]]
+git = "commit -q -a -m forged"
+in = "other"
+env = { SHALL_COMMIT = "1" }
+
+[[step]]
+shall = "sync --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+in = "other"
+
+[[step]]
+git = "push -q origin HEAD:main"
+in = "other"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"
+
+[[step]]
+shall = "sync --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"

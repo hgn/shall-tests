@@ -1,0 +1,50 @@
+description = "The name of a snapshot is unique in a repository"
+checks = [
+    "tzqmkknhjkzhrkhv:b9b857b952596fed22b66a8dd56528363741b529d77287fb29cdebd276635f13",
+    "pkzpythjqgwktzrv:d2a1f573189fe0642c13e9722cf254a2cc6994bbff23f454725e50bdd4c930b7",
+    "jxprjzwwwxqtmgnn:f07cf52ad75f8609a301d5cb1e51795c6c0acdcc76c308a093a4e6fa914e369a",
+    "qjsjjnwnnxxqnnpp:e4de8fe3ae7408f6fb9940299dc8153e581f1debe68e711e46935ba87395ce10",
+    "mqtyzxqktrhvjqmq:4b4953cb772ee2a896c4b65cd4bac44ba29a560535bcd710f64ed870aaa9ff78",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "snapshot new --name s1"
+env = { GIT_AUTHOR_DATE = "2026-12-25T18:00:00Z" }
+
+[[step]]
+shall = "snapshot new --name s2.0-rc"
+env = { GIT_AUTHOR_DATE = "2026-12-25T19:00:00Z" }
+
+[[step]]
+shall = "snapshot new --name s1 --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "snapshot new --name Bad --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'
+
+[[step]]
+shall = "snapshot new --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'
+
+[[step]]
+shall = "snapshot --json"
+json = '''
+{
+  "snapshots": [{"name": "s2.0-rc", "requirements": 0}, {"name": "s1", "description": "<absent>"}]
+}
+'''
+
+[[step]]
+shall = "list --all --json"
+json = '{"snapshots": [{"name": "s2.0-rc"}, {"name": "s1"}]}'
+
+[[step]]
+shall = "list --json"
+json = '{"snapshots": "<absent>"}'

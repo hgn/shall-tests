@@ -1,0 +1,42 @@
+description = "Building on something that no longer holds is noticed"
+checks = [
+    "tkjkqmkhqphvhwms:3b8bba50447b205195235192d37cea247890c7b3ec2d32d93c353728a873892d",
+    "vhsmjjntrxnjkkvs:7573118e4007d525a273e1e9033c1366e81e54101dea8c9032d72059c5308387",
+    "xyyxstmwszktzxxv:07d5e4674f21af3d9c055ea325c59af755068da9c4004c2fb14a16cdc03c3aea",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one --status retired -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+shall = "link {B} refines {A} -m l --json"
+json = '{"notices": [{"code": "inactive-target", "ids": ["{B}"]}]}'
+
+[[step]]
+shall = "check --json"
+json = '{"errors": [], "notices": [{"code": "inactive-target", "ids": ["{B}"]}]}'
+
+[[step]]
+shall = "modify {B} --status rejected -m r"
+
+[[step]]
+shall = "check --json"
+json = '{"errors": [], "notices": "<absent>"}'
+
+[[step]]
+shall = "unlink {B} refines {A} -m u"
+
+[[step]]
+shall = "modify {B} --status active -m a"
+
+[[step]]
+shall = "link {B} replaces {A} -m l --json"
+json = '{"notices": "<absent>"}'

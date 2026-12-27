@@ -1,0 +1,75 @@
+description = "A custom field has a default that also counts for older requirements"
+checks = [
+    "shrymqyknnzvrtsz:6649eef63c2832c925284f4bd8e45f6bc66dcb82b711b6909570c7e224e2c266",
+    "mpnsyzkthwpmtjwy:951564acc4d54adb018b24349ca1e273af591de394ee6848d4a0f5f68578ca1c",
+    "ggzkvtqnxmkqjtvz:75f3afa152d601bf0ae329ad0cdae671240d35b9e5322c0d7d5332418d7531eb",
+    "grqrjkhmjxmxswxg:5855c6720d73941a95c734adda67de016bfc9d794daf63bc4a6169fcda8bbb94",
+    "vgmrrpxxhyssrnpk:555479cb790f6286b6c6f8fc049c2de75cd3912d75f748a99922f2e18c67de16",
+    "nrtqpwhvvjqvzjhm:5b47e1ae7c1f191722c182cd3528e8cd02d593a0e792f013e59642aebc058b8a",
+    "vnvpxrrxqjgxmxst:748147ad4d6ac02637123c6f64fb38b7fc8258a0f0d00b81b99222275d322531",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "field add x-team --type string --default core --json"
+json = '{"fields": {"x-team": {"type": "string", "default": "core", "content": false}}}'
+
+[[step]]
+file = "requirements/{A}/requirement.toml"
+json = '{"x-team": "<absent>"}'
+
+[[step]]
+shall = "show {A} --full --json"
+json = '{"requirement": {"x-team": "core"}}'
+
+[[step]]
+shall = "modify {A} --x-team core -m same --json"
+json = '{"commit": null}'
+
+[[step]]
+shall = "modify {A} --x-team net -m team"
+
+[[step]]
+shall = "show {A} --json"
+json = '{"requirement": {"x-team": "<absent>", "omitted": ["log", "x-team"]}}'
+
+[[step]]
+shall = "modify {A} --x-team core -m back"
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+file = "requirements/{A}/requirement.toml"
+json = '{"x-team": "core"}'
+
+[[step]]
+file = "requirements/{B}/requirement.toml"
+json = '{"x-team": "core"}'
+
+[[step]]
+shall = "field add team --type string --default core --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "field add x-size --type float --default 1 --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "field add x-size --type integer --default big --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "modify {A} --x-nope 1 -m n --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'

@@ -1,0 +1,30 @@
+description = "IDs and versions can be shortened to 4 characters"
+checks = [
+    "yjzrnjwjhmyhvmkv:1354d4b54596261a4e10384431aee337ffdee2b06470372e16a95af925a78b57",
+    "wznwmhghzhgpygsj:5b23197b8a74ab2904e12804081181927a869caf591ee27141c912db5a71a6c3",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "show {A:4} --json"
+json = '{"requirement": {"id": "{A}"}}'
+
+[[step]]
+shall = "show {A:4}:{A1:4} --json"
+json = '{"requirement": {"id": "{A}", "version": "{A1}"}}'
+
+[[step]]
+shall = "show {A:3} --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "show gggggggggggggggg --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'

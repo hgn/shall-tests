@@ -1,0 +1,45 @@
+description = "A name means one thing, whether it is a term or an abbreviation"
+checks = [
+    "nkzzkxmmzywnmzyt:81f20fb66b8991d2e19442078eab891cfd234961555786f6db6db3d7c4437d6f",
+    "prnykxptsypzvnhp:55d9027b9b4b0f01ac8f4fa919b9bd0f11057f930764cc052f462bcca9963cb2",
+    "qgwthqvyxwhkpxnv:f375258b97bd98cb63383dc501950ecfdbc8ec41b475fbd5ed303e84f217f778",
+    "mkhvwvyymyzqpntw:b2547c431c3cf4d7b9609df185249b25f617e6a66cd4571ccf3fd7fc82f0acf2",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "term add Path --abbreviation PA --description d -m m"
+
+[[step]]
+shall = "term add PATH --description d -m m --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "term add pa --description d -m m --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": [{"code": "term-duplicate", "ids": []}]}}'
+
+[[step]]
+shall = "term add Other --abbreviation path --description d -m m --json"
+exit = 2
+json = '{"error": {"errors": [{"code": "term-duplicate"}]}}'
+
+[[step]]
+shall = "term add Same --abbreviation same --description d -m m --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "term modify Path --abbreviation must -m m --json"
+exit = 2
+json = '{"error": {"errors": [{"code": "term-duplicate"}]}}'
+
+[[step]]
+shall = "term remove Path -m m"
+
+[[step]]
+shall = "term add PA --description d -m m --json"
+json = '{"term": {"term": "PA"}}'

@@ -1,0 +1,50 @@
+description = "Damaged terms are named in the finding"
+checks = [
+    "xhxnnmhwhmhmpthj:7ee35acd437bc42d69e094b13d8f4c1c0db04dbbc0058e1288cde94b7cd501c5",
+    "wyjtypjkpxqpyjrh:189004932390645c7665b7c62f6ca2527c853d3976d622ce9be0639ce0d1acf6",
+    "ppywwwzvjvspnngs:e3c41f8e0a81e6b09038d27e8e9636365cd95ed84eaf7bc29b57980f42c06785",
+    "sttgjpxpxrstmyzh:0c39310300369db792bf368d7100f8ee291879eb7d24ebb4b1b735f971fa778b",
+    "yjvwjkypxzzrnzpq:b283f042ad8c231684c6632946762cd4b36d584ec40d569370329ff7c6265915",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "term add 'Linkes Hauptsystem' --description 'Das linke System.' -m first"
+
+[[step]]
+write = "terms/dccf3ec0e25743f77243d99cefe45e39d8fc9411124583c6aa4cdc638e834e05.toml"
+content = '''
+bogus = 1
+'''
+append = true
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "format", "ids": [], "terms": ["Linkes Hauptsystem"]}]}'
+
+[[step]]
+shall = "term --json"
+json = '{"errors": [{"code": "format", "terms": ["Linkes Hauptsystem"]}]}'
+
+[[step]]
+write = "terms/dccf3ec0e25743f77243d99cefe45e39d8fc9411124583c6aa4cdc638e834e05.toml"
+content = '''
+term = "Linkes Hauptsystem"
+status = "active"
+description = "edited"
+[[entry]]
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "first"
+term = "Linkes Hauptsystem"
+status = "active"
+description = "Das linke System."
+'''
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "log-replay", "ids": [], "terms": ["Linkes Hauptsystem"]}]}'

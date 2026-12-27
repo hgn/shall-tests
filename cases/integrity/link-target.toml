@@ -1,0 +1,37 @@
+description = "A link to a requirement that is gone is noticed"
+checks = [
+    "wxyprzgvmsxszrgw:188d774df68e113d38180698e12f58e466c1c61c8536cf4873abaf0155df10b5",
+    "hwgggzqwgxyxpvrg:f9a6940eabe1dd6d9e79067b22fc917bf853aa358a50a9ea4168435fe129948a",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+shall = "link {B} refines {A} -m l"
+
+[[step]]
+shall = "show {B} --log --json"
+json = '{"requirement": {"log": [{"message": "add"}, {"id": "<hash L>"}]}}'
+
+[[step]]
+remove = "requirements/{A}"
+
+[[step]]
+write = "shall.index"
+content = '''
+{B} {L}
+'''
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "link-target", "ids": ["{B}"]}]}'

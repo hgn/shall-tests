@@ -1,0 +1,41 @@
+description = "A filter with an error never gives a part of the result"
+checks = [
+    "ymxjrjsvvmjrjmrw:70e1433f4608958704980f3a5c388e14ddcc062fc85fabdc8fb9868c3dd6bd13",
+    "mvkqssjhszypxxwh:fff8a69ac9180ecbcd1c3d9f8ed81200faaf119efcda6157ba013a5e6648aafe",
+    "thnyvxymwnwzrnxy:c58fd68967e6473b4f63d5e2aba8c5460df98647d7a4b2673b48741eea9a6fec",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one --status retired -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "list --filter 'req.unknown == 1' --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "list --filter 'req.status' --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "list --filter '1 +' --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "list --filter 'req.omitted == []' --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "list --filter true --json"
+json = '{"requirements": [], "ended": 1}'
+
+[[step]]
+shall = "list --filter 'req.status == \"retired\"' --all --json"
+json = '{"requirements": [{"id": "{A}"}]}'

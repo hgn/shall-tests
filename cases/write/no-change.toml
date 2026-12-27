@@ -1,0 +1,45 @@
+description = "A command without a change succeeds without a commit"
+checks = [
+    "qtgkmxkhhmgtxtrg:88d2a051dda1a70ce0e362ba9fcac373883a8f3c2d0015953afc60def13be4a1",
+    "nrtqpwhvvjqvzjhm:5b47e1ae7c1f191722c182cd3528e8cd02d593a0e792f013e59642aebc058b8a",
+    "tjkktkgxqmxjksqk:33ffeec7f85923cff9524b95559372b7245cd71a57dff47a2f9cbd74f7dd63b7",
+    "jzktqsgntywhssqr:6d9ec3d5f8f7c64ce341e29bcad6f4af3f163161bf0cd0831717ff66bdba5c6b",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+shall = "link {B} refines {A} -m link"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"
+
+[[step]]
+shall = "modify {A} --text one -m again --json"
+json = '{"commit": null, "changed": []}'
+
+[[step]]
+shall = "modify {A} --status draft --rationale '' -m again --json"
+json = '{"commit": null, "changed": []}'
+
+[[step]]
+shall = "link {B} refines {A} -m again --json"
+json = '{"commit": null, "changed": []}'
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"
+
+[[step]]
+shall = "show {A} --log --json"
+json = '{"requirement": {"log": [{"message": "add"}]}}'

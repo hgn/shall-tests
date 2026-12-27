@@ -1,0 +1,34 @@
+description = "Every change of the status is allowed, and nothing else is a status"
+checks = [
+    "hrrnpkynwvjjyywt:3fad4e5df6d0577de309bf2696aad40eb6794cfd76ede2dbdbab3376955f439a",
+    "hgmmktpswkpvvthk:1bf7cc6ce9c6ba492fd88f816a903046fa48b77205b669176b413c034e42bb7c",
+    "gkxzmphnmwjsyhpy:52f30f37c9289cddcdacd5d0dbd3a0cf50671aa973b73bace42a815a91cd3479",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "modify {A} --status rejected -m a --json"
+json = '{"changed": [{"status": "rejected"}]}'
+
+[[step]]
+shall = "modify {A} --status active -m b --json"
+json = '{"changed": [{"status": "active"}]}'
+
+[[step]]
+shall = "modify {A} --status retired -m c --json"
+json = '{"changed": [{"status": "retired"}]}'
+
+[[step]]
+shall = "modify {A} --status draft -m d --json"
+json = '{"changed": [{"status": "draft"}]}'
+
+[[step]]
+shall = "modify {A} --status done -m e --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'

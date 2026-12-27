@@ -1,0 +1,64 @@
+description = "list leaves out what has ended and says how much"
+checks = [
+    "kzrmstwxtwyqygps:27fdff2b35a14dc9f2ff3d54524b1c79655d7b017113f921b65a538c6a5bb909",
+    "xvzzhsqjqgwyyrsk:0a9a3901c92a173182dde8d08c441051185d98c19b0b74361efa1d661e44e82f",
+    "wxphsxnmkrxwxzkm:c33bb7de656d49130738129d3cabe5de8625ce42751742419d379afdcd166530",
+    "jqsnsjknhvhkhhmy:defdb12590787d1d3e87ec75bac40913c04c64338c30c2625a7d17e956330b9a",
+    "kthghysgktwxtjzv:45e69264915e8251c4d79f0ae4b7a0647114c2fbdb77d95580b279f6408b8383",
+    "rmjhytjxwsvzsmjn:8410483745f6f9c11104d0802ad44067b1f701affd64be408add369b2c87da02",
+    "xzrhzhgzkxstvptp:b972064f277adc891406ea987051ae3f66fc6c4b5e64a1c076f8f44f215f1fb2",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "group add gui:left"
+
+[[step]]
+shall = "label add hlr"
+
+[[step]]
+shall = "label add adr"
+
+[[step]]
+shall = "new --text one --group gui:left --labels hlr,adr -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text two --group gui --labels hlr -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+shall = "new --text three --group gui --status retired -m add --json"
+json = '{"changed": [{"id": "<id C>", "to": "<hash C1>"}]}'
+
+[[step]]
+shall = "new --text four -m add --json"
+json = '{"changed": [{"id": "<id D>", "to": "<hash D1>"}]}'
+
+[[step]]
+shall = "list --group gui --json"
+json = '{"requirements": [{"id": "{B}"}, {"id": "{A}"}], "ended": 1}'
+
+[[step]]
+shall = "list --group gui --all --json"
+json = '{"requirements": "<list>", "ended": 0}'
+
+[[step]]
+shall = "list --labels hlr,adr --json"
+json = '{"requirements": [{"id": "{A}"}], "ended": 0}'
+
+[[step]]
+shall = "list --group gui --labels adr --json"
+json = '{"requirements": [{"id": "{A}"}]}'
+
+[[step]]
+shall = "list --group net --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "list --labels llr --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'

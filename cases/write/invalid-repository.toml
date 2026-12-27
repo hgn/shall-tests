@@ -1,0 +1,38 @@
+description = "Nothing but recover can write in an invalid repository"
+checks = [
+    "snkvwyzqtvvpgrhg:31d516ea5271fb5eb92b48c0ee05d70ae15926f10c9cb68e5cdbcacbcb8f6bcc",
+    "khsthjxxkmmsnxtm:141d2f6a6133565d9f72cb9fd4e269ab89212b1235e264e9e5ed6ded60e40525",
+    "hjgwkvvpxpykgzws:82f4b348e6c36005ff2db12b0677b8d0ca1cdda3a7fd83e902766ee3f043ae99",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+write = "requirements/{A}/requirement.toml"
+content = '''
+bogus = 1
+'''
+append = true
+
+[[step]]
+git = "commit -q -a -m forged"
+env = { SHALL_COMMIT = "1" }
+
+[[step]]
+shall = "new --text two -m second --json"
+exit = 2
+json = '{"error": {"errors": [{"code": "format", "ids": ["{A}"]}]}}'
+
+[[step]]
+shall = "group add gui --json"
+exit = 2
+json = '{"error": {"errors": [{"code": "format", "ids": ["{A}"]}]}}'
+
+[[step]]
+git = "log -1 --format=%s"
+stdout = "forged"

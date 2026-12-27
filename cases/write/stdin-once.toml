@@ -1,0 +1,15 @@
+description = "Only one value can come from standard input"
+checks = [
+    "txnmskzhphhxspsp:e10d6541845185f4f1400b1085d167f838663f4c28f26c86fca9fc42d2b4e28f",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text - --rationale - -m first --json"
+stdin = '''
+x
+'''
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'

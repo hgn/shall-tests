@@ -1,0 +1,46 @@
+description = "The first sync sets the origin and creates the branch"
+checks = [
+    "mjwgpvrxjwnjgsjg:d3f5f38d1e7b5c5e7f0e675f2a8f1fe7c742551272d5e36119e64e9b0a960a32",
+    "kvhhmtngxnrqhvgn:34eb95f5fbed6edebea89b721760e56a35da7ceb26011ccb4aefedd85cc9c8d2",
+    "jwwygsqjtskntpzs:82d2aca46a9707b43a366bd7f60e91be3786dc60adf83831e06bfc8f3cb13a83",
+    "gxyrwkhyxgpghgpz:ef18fc4bbf87690d33dc87260a5c256081a044aeab6b58476bd0b68140adce07",
+    "kgthhktwhqpnhmgy:58b0cdac2a217e1d6242663dd0ea638a59622b22c5eec97749df4960ad9d5797",
+    "xsyxyyvppgqvptzm:5523c381a542a2ec5b4abde2b7e1a032615b5faf6aab6ea034a9d0cf70c9063c",
+    "ynkspzjtvrnwqkkk:3ef50d226ccbf74e97d03c7a2caed80795359c682c29647b7e600b63c1abf664",
+    "wxxnthvqkkqxhmrg:a1d8566c421544cd4e1f16a9216604fba5cac60bbfd7ec2b74c18d6ab71a99e6",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "sync --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "sync ../origin.git --json"
+json = '{"commit": null, "received": 0, "sent": 1, "conflicts": [], "term-conflicts": []}'
+
+[[step]]
+shall = "new --text one -m first --json"
+json = '{"sync-needed": {"unsent": 1, "unmerged": 0}}'
+
+[[step]]
+shall = "check --json"
+json = '{"sync-needed": {"unsent": 1, "unmerged": 0}}'
+
+[[step]]
+shall = "list --json"
+json = '{"sync-needed": "<absent>"}'
+
+[[step]]
+shall = "sync --json"
+json = '{"received": 0, "sent": 1, "sync-needed": "<absent>"}'
+
+[[step]]
+shall = "check --json"
+json = '{"sync-needed": "<absent>"}'

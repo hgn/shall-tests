@@ -1,0 +1,52 @@
+description = "The snapshots of both sides stay, even with the same name"
+checks = [
+    "wgpwyjqhvvjykgty:3a7b6cbf414a9c885318afe977b9f7b62a9193540ef2ec3c9ffc0671a4268b4e",
+    "swjmkqrshjjtkhgp:f81cfb136abb478abb29bc92f820513c225ac9490448ec7afb97259e6356b507",
+    "xqxxgjxqthgprgxy:985200e799f8eb03682cb9e27d2c05d2d673f3c3ec361878e7e0d00b11ce7b4f",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+shall = "snapshot new --name s1 --json"
+json = '{"snapshot": {"id": "<hash S1>"}}'
+
+[[step]]
+shall = "sync"
+
+[[step]]
+shall = "snapshot new --name s1 --json"
+json = '{"snapshot": {"id": "<hash S2>", "agent": "robot"}}'
+in = "other"
+env = { SHALL_AGENT = "robot" }
+
+[[step]]
+shall = "sync --json"
+json = '{"notices": [{"code": "snapshot-name", "ids": []}]}'
+in = "other"
+
+[[step]]
+shall = "show {A} --snapshot s1 --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+in = "other"
+
+[[step]]
+shall = "show {A} --snapshot {S1} --json"
+json = '{"requirement": {"id": "{A}"}}'
+in = "other"

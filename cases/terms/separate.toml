@@ -1,0 +1,22 @@
+description = "Terms have nothing to do with snapshots and comparisons"
+checks = [
+    "hgkjzkmgjxzjwmhw:2be2f92ddcf26ac601847a9243ffa1d27193c42ed5a6845de241641573ba012c",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "snapshot new --name s1 --json"
+json = '{"snapshot": {"requirements": 0}}'
+
+[[step]]
+shall = "term add Path --description d -m m"
+
+[[step]]
+shall = "diff --since-snapshot s1 --json"
+json = '{"new": [], "missing": [], "changed": [], "affected": []}'
+
+[[step]]
+shall = "list --json"
+json = '{"requirements": []}'

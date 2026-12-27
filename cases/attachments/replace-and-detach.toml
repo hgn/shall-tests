@@ -1,0 +1,87 @@
+description = "An attachment is replaced in its place, and its file stays"
+checks = [
+    "snktprrzprysqxsr:ec2c2dfdd78ec482ac5d8328c35577a6789902496533bf92f6ce00dd07b30e50",
+    "hgnhjsjyhksrvxpw:236f23f859f9ec4c80b39754aaac2b5ecc683e38515707a9ba9d4b72b3757a59",
+    "mpxtvmjggjnmtmmm:76d7be44c9032edaed00590111169b705bad2e83a419e4c59ea8167114289393",
+    "hyxwyywxpsvtpyrw:66fc905cf0ef69e071aa8fd72ddc43155aeab645b80c829ee59aeefa54cdd8e8",
+    "pxvmjxzhmskxhpxm:d6a88de2720406ab2af3090ee9b77fc91a824b469185a8375cb5d946367cd5dc",
+    "vtyytzrtwhxhsgym:8f8f03b5a13b6d355119ea59cdc914e339e7aa8fe85cac1633770ab1f32ed912",
+    "hsvkzszzktyjyqqm:19285eac8f7100bed83effba6cbbe226d552b379bfb630f6123e31f844a82dec",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+write = "../a.txt"
+content = '''
+hello
+'''
+
+[[step]]
+write = "../b.txt"
+content = '''
+world
+'''
+
+[[step]]
+shall = "attach {A} ../a.txt --name note --description d -m second"
+
+[[step]]
+shall = "attach {A} ../b.txt --name note --description d -m third"
+
+[[step]]
+shall = "show {A} --json"
+json = '{"requirement": {"attachment": [{"name": "note", "hash": "<hash N>"}]}}'
+
+[[step]]
+shall = "attach {A} ../a.txt --name note --description d --content -m fourth --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "detach {A} note -m fifth"
+
+[[step]]
+file = "requirements/{A}/requirement.toml"
+json = '{"attachment": "<absent>"}'
+
+[[step]]
+file = "requirements/{A}/attachments/5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03"
+text = '''
+hello
+'''
+
+[[step]]
+file = "requirements/{A}/attachments/{N}"
+text = '''
+world
+'''
+
+[[step]]
+shall = "show {A} --log --json"
+json = '''
+{
+  "requirement": {
+    "log": [
+      {"message": "add"},
+      {"message": "second"},
+      {"message": "third"},
+      {"set": {"attachment": []}}
+    ]
+  }
+}
+'''
+
+[[step]]
+shall = "detach {A} note -m sixth --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "check --json"
+json = '{"errors": []}'

@@ -1,0 +1,62 @@
+description = "Only a binding attachment is part of the version"
+checks = [
+    "vgvrgzrjgkrtwtjm:f2b8afda334e65cb92f75f802dc4a3d2a4a2c47c60feb4239057f9e03b3e600e",
+    "nsnqwrxyntgrmrkw:9bc0f6bf4725cc862643cef18d0004d98466705ada674d466d88472b60b6958d",
+    "qmnrxykqtnvtnrkp:bae86cfc30f8c6b1fa12ed5bc6c59e07d3fe301444e7e1d1269258d224f33e25",
+    "zxgkqqmzwpzwxvmg:55d4156aedc78ef6512da33c0fc1338d42cbd09018e1e95e8e20ad3862b4d418",
+    "zrtqhtntgtwtpkyn:e3e26704d3ea858820da8b5522de6295613c82c7d6da975819ea08912c2b39da",
+    "jnmkwzqpxpzhxjpm:4326f5fd53f3176bac275d1dfa02bde4c3ae66aa714f0b16fe87662db8adb248",
+    "xymtrpmysnxmhnzx:54ac6ea816eb6c4ad78eb0de05331560106d1f2afd786a7607fffb5f6fd220ab",
+    "ztztvwgpnkjjnmrg:5692c790685e17be28d53fe9d9343aaa5536fde53d42c6d66c7bb3b976d46463",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+write = "../note.txt"
+content = '''
+hello
+'''
+
+[[step]]
+shall = "attach {A} ../note.txt --description 'an example' -m second --json"
+json = '{"changed": [{"from": "{A1}", "to": "{A1}"}]}'
+
+[[step]]
+shall = "attach {A} ../note.txt --name rule --description 'All bytes count.' --content -m third --json"
+json = '''
+{
+  "changed": [{"from": "{A1}", "to": "9d05124a1fc33d6b2f58b0d510c427b5dcaaab1d0d76afb90e0d38c1c8624a84"}]
+}
+'''
+
+[[step]]
+file = "requirements/{A}/attachments/5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03"
+text = '''
+hello
+'''
+
+[[step]]
+shall = "show {A} --log --json"
+json = '''
+{
+  "requirement": {
+    "attachment": [
+      {
+        "name": "note",
+        "type": "text/plain",
+        "hash": "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03",
+        "description": "an example",
+        "size": 6
+      }
+    ],
+    "content": {"attachment": [{"name": "rule", "size": 6}]},
+    "log": [{"message": "add"}, {"set": {"attachment": [{"name": "note"}]}}, {"set": "<absent>"}]
+  }
+}
+'''

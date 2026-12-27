@@ -1,0 +1,41 @@
+description = "A partner has to exist and to be reachable"
+checks = [
+    "mrsgjtnjjnvjmgvg:c98af49e58550204c75763d3101508dc4fdd83d6ac2338f0b6af553396d5b04b",
+    "kxqskzzwyqpsxqxw:e521a672e96228a89f01221986da2493fb772501312beb342e21b83c391de0ea",
+    "mytmjrpptqyvmpzz:76b9f5cce61dfeb0b9fcf518632996ad0c1ba9541d2b28465e0317b894492ea2",
+    "gknnrshnyqtjqqkp:fa8f7d6e4661123bea55aed2cb439e531050fc7c2a859a4d0d8ffdbaa3fb095f",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"
+
+[[step]]
+shall = "remote add sys ../nothing.git --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "remote add Bad ../origin.git --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "remote remove sys --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "remote update sys --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"

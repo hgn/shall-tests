@@ -1,0 +1,80 @@
+description = "Missing and changed files of versions and attachments are noticed"
+checks = [
+    "mxwhsyqxyjsgpxxv:5e546284837d075b8c76431562aa1cd5a1595f9bb233a97222024a17433fab50",
+    "zptxsxpnpzjkygtp:8632572b13cf7801d0703bdfe9d83ad57584a120d3e16404a1ea8351feeac876",
+    "zhnpymhprjsvywyv:aa765a9ec19f2e3b67ccfef780a5dfd41b4543374f457c7eb698ba4fd9f68a8f",
+    "mrwnytzmsnpwvhwv:e360b4bc5d8ab706b117fd2bff5e8d9c8c71e6ca717d4e71c68a3ccb5ed65b2e",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "modify {A} --text two -m second"
+
+[[step]]
+write = "../note.txt"
+content = '''
+hello
+'''
+
+[[step]]
+shall = "attach {A} ../note.txt --description note -m third"
+
+[[step]]
+shall = "show {A} --json"
+json = '{"requirement": {"attachment": [{"hash": "<hash N>"}]}}'
+
+[[step]]
+write = "requirements/{A}/attachments/{N}"
+content = '''
+more
+'''
+append = true
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "attachment-hash", "ids": ["{A}"]}]}'
+
+[[step]]
+remove = "requirements/{A}/attachments/{N}"
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "attachment-missing", "ids": ["{A}"]}]}'
+
+[[step]]
+write = "requirements/{A}/attachments/{N}"
+content = '''
+hello
+'''
+
+[[step]]
+shall = "check --json"
+json = '{"errors": []}'
+
+[[step]]
+write = "requirements/{A}/versions/{A1}.toml"
+content = '''
+[content]
+text = "edited"
+'''
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "version-hash", "ids": ["{A}"]}]}'
+
+[[step]]
+remove = "requirements/{A}/versions/{A1}.toml"
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "version-missing", "ids": ["{A}"]}]}'

@@ -1,0 +1,71 @@
+description = "The log says who changed what, when and why"
+checks = [
+    "mxswzjmyhzzztkrq:fac07548ab00ddcc01c42969d2fdf4f30b39427c60675108dba0804b739fed1b",
+    "sqjhygyjzytrwxpr:0bcccecd32e2eabeb2bb6fef68a1260a4b5db574ec52b2893a2b150a571d72ee",
+    "ysmzkmxjwnjhmxyr:a052066b4f3668b0afc95f504dbbbecb650c06cf6843824c5ecdc47eea680c64",
+    "wrxzpvpsjnsrsmkj:9808f2c335a468cc51d04ebdba63bade14f3e5a908633679131bd951685942e5",
+    "hkqktvpkgvwrztgy:bcc4525feaf5b35fa146a150e54b74400baad162b6cedc493a203c92298c4679",
+    "gywysjrszsrrkwrw:daf00409be9264d92b92bc521eb8219fa45df394bc87d01f2d74afc093b3f290",
+    "yygtsjqntxwnpgjm:436784b93d1c43ab774301123ec26fdc45965b4032676a249a2ebcbb1b401bff",
+    "sjkgnvrjvpwgxjxq:92795ef983266c0278e9a27c619453b29f3514eb40d8306093c91ffc69da8d7d",
+    "trrmmwxqxgwynvkv:21ec56871405cf2fdf47adf7c041cb76018bed4abbadeaf5cbc16c2cf9d580bc",
+    "wrjhrqsswmwgwxxy:7f250b1fa251ae530e71281496068c7624a317e5c894f1f9f150964bafdcfbb9",
+    "nypnqznvwyqrmhrj:870e8560f4366ac28aaf2384402e270ebf8960eda00203c63f123f3531bf21b5",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m first --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+env = { GIT_AUTHOR_DATE = "2026-12-25T19:00:00+01:00" }
+
+[[step]]
+shall = "modify {A} --text two --rationale why -m second --json"
+json = '{"changed": [{"to": "<hash A2>"}]}'
+env = { GIT_AUTHOR_DATE = "2026-12-25T18:05:00Z", SHALL_AGENT = "robot" }
+
+[[step]]
+shall = "show {A} --log --json"
+json = '''
+{
+  "requirement": {
+    "modified": "2026-12-25T18:05:00Z",
+    "log": [
+      {
+        "id": "<hash L1>",
+        "prev": [],
+        "version": "{A1}",
+        "date": "2026-12-25T18:00:00Z",
+        "author": "Test <test@example.org>",
+        "message": "first",
+        "agent": "<absent>",
+        "link-add": "<absent>",
+        "link-remove": "<absent>",
+        "set": {"status": "draft", "group": [], "labels": [], "rationale": ""}
+      },
+      {
+        "id": "<hash L2>",
+        "prev": ["<hash L1>"],
+        "version": "{A2}",
+        "date": "2026-12-25T18:05:00Z",
+        "author": "Test <test@example.org>",
+        "agent": "robot",
+        "message": "second",
+        "set": {"rationale": "why", "status": "<absent>"}
+      }
+    ]
+  }
+}
+'''
+
+[[step]]
+git = "log -1 --format=%s"
+stdout = "second"
+
+[[step]]
+file = "shall.index"
+text = '''
+{A} {L2}
+'''

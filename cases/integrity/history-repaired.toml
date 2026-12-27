@@ -1,0 +1,32 @@
+description = "An earlier damage that was repaired is only a notice"
+checks = [
+    "qptswzsmjnrmyvtr:a908c56830732e487f3e8dd9eafac6b254e162a134daf043e240fc968cf7fe7e",
+    "mtxmnwqpnpjjnsmv:8697b62f77ebc53636ec96c6c074dba7accb31b88bcec620f08db3bf2e8e84a1",
+    "xyyxstmwszktzxxv:07d5e4674f21af3d9c055ea325c59af755068da9c4004c2fb14a16cdc03c3aea",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+write = "requirements/{A}/requirement.toml"
+content = '''
+bogus = 1
+'''
+append = true
+
+[[step]]
+git = "commit -q -a -m forged"
+env = { SHALL_COMMIT = "1" }
+
+[[step]]
+git = "revert --no-edit HEAD"
+env = { SHALL_COMMIT = "1" }
+
+[[step]]
+shall = "check --history --json"
+json = '{"errors": [], "notices": [{"code": "history-repaired", "ids": ["{A}"]}]}'

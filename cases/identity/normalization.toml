@@ -1,0 +1,25 @@
+description = "A string is stored in composed form, with LF, and without white space around it"
+checks = [
+    "vyzzjhptwyppxzyg:ec9780365f64f8e00c3fb7b27a8d24262f1056b44205f55bdfe8f92ce0aeccbf",
+    "txnmskzhphhxspsp:e10d6541845185f4f1400b1085d167f838663f4c28f26c86fca9fc42d2b4e28f",
+    "sqttjzkkntphqvvq:9671670a86afd55189aea3e0e52348472ac8fb51517f442766abee309e4587cb",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text - -m first --json"
+stdin = '''
+  café
+x  
+'''
+json = '''
+{
+  "changed": [{"id": "<id A>", "to": "dbf40ab17d4c8e967acfa6e6384b8d614cc94c77089ef1904d073714da5c11e3"}]
+}
+'''
+
+[[step]]
+file = "requirements/{A}/requirement.toml"
+json = '{"content": {"text": "café\nx"}}'

@@ -1,0 +1,34 @@
+description = "An anchor means exactly one content, and everything outside of it is current"
+checks = [
+    "sgkwkpnswxnkyzsw:94d2a401ac054695e543b40a44694008b99af4caac80567c6e206dc25f9d0084",
+    "hqtkkkqrwyrpmhrj:ad2b36fdbefd2e4457d932537546f5090ca420cce6bada5cfb3893c0605ec968",
+    "hpkyzxxxsqqxwgzv:15ee615e5f46a3701983ed268d3e2448228f93ca48556e69ce0882723109dc5c",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "modify {A} --text two --status active -m second"
+
+[[step]]
+shall = "show {A}:{A1} --json"
+json = '''
+{
+  "current": false,
+  "requirement": {"id": "{A}", "version": "{A1}", "status": "active", "content": {"text": "one"}}
+}
+'''
+
+[[step]]
+shall = "show {A} --json"
+json = '{"current": true, "requirement": {"status": "active", "content": {"text": "two"}}}'
+
+[[step]]
+shall = "show {A}:0000000000000000000000000000000000000000000000000000000000000000 --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'

@@ -1,0 +1,52 @@
+description = "A merge whose result has an error fails and changes nothing"
+checks = [
+    "ggtwgzmmgqshyznz:e7c378229d797e1042354a7b4c71446008471be5d6b82565efee6b144ce72611",
+    "txsyzvtkxhyqpzqs:3742471d6f73f693d5c75f4a53ef6b4c38b9e1fa71287ffc96522edbea43a32c",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+shall = "link {A} refines {B} -m l"
+
+[[step]]
+shall = "sync"
+
+[[step]]
+shall = "link {B} refines {A} -m l"
+in = "other"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"
+in = "other"
+
+[[step]]
+shall = "sync --json"
+exit = 2
+json = '{"error": {"errors": [{"code": "link-cycle"}]}}'
+in = "other"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"
+in = "other"

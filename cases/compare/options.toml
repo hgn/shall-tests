@@ -1,0 +1,64 @@
+description = "A state is given by an option that names its kind, and never guessed"
+checks = [
+    "yprmyrmnvvsgntqw:de3141aba02857035e9c0343c88ddb24a5907a8eac2744d52b7b180fd2607164",
+    "mysvssjtspntjzsh:6bf0d217d23eb77792bf31257449acb8f279329aa70d5268f4126e1ae782ada1",
+    "pwmjmnqmjztrhkzs:78989a239e42ddbf4b3f3a5342e7e7d69de527361eb019b9238c97039bd585bb",
+    "hjvgxvwqqskhkgrg:8149ea0a94ef5f4feb21ddf0370ad7982e27e91d4be79b56730d473be42ba1eb",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit C1>"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "snapshot new --name s1 --json"
+json = '{"snapshot": {"id": "<hash S>"}}'
+
+[[step]]
+shall = "diff s1 --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "diff --since-snapshot s1 --since-branch main --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "diff --since-snapshot nope --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "diff --since-branch nope --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "diff --since-commit main --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "diff --since-commit HEAD~1 --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "diff --since-commit {C1:7} --until-snapshot s1 --json"
+json = '{"from": {"commit": "{C1}"}, "to": {"snapshot": "{S}"}, "new": ["{A}"]}'
+
+[[step]]
+git = "tag v1 {C1}"
+
+[[step]]
+shall = "diff --since-commit v1 --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'

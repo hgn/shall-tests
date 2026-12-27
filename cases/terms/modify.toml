@@ -1,0 +1,54 @@
+description = "A description and an abbreviation can be changed, but not the term"
+checks = [
+    "rnjhyggkrkhkswnj:5421bd108ccd4033ac2d4ff900e4dba7506aa07018de2f23a19741bfef0fe318",
+    "qzpwxkgkgmwhkqjt:90b318e6283c6892bc71729f68647257a3dbc0432db2c9b41c9a326ab9789376",
+    "qpnxzxrwyhtwhzrh:c04dcce30bb261220142eed56b74d9baff08dff0dc1397b1f8713b6af3d69011",
+    "vnyghtttvjrxqkng:0ee12e73ea0686c24f84e2c8b973952e8cfe5ebd4613fa913b0028eb0a002fbf",
+    "xkyzqjxskzgzjzkt:322e63ee1c4256cd06566ae070403f1749ef6ae5150d5d4cd442a4815fb345fc",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "term add Path --abbreviation PA --description old -m first"
+
+[[step]]
+shall = "term modify pa --description new -m second --json"
+json = '{"term": {"term": "Path", "abbreviation": "PA", "description": "new"}}'
+
+[[step]]
+shall = "term modify PATH --abbreviation '' -m third --json"
+json = '{"term": {"abbreviation": "<absent>", "description": "new"}}'
+
+[[step]]
+shall = "term show PA --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "term modify Path -m fourth --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'
+
+[[step]]
+shall = "term modify Nope --description x -m fourth --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "term show path --log --json"
+json = '''
+{
+  "terms": [
+    {
+      "term": "Path",
+      "log": [
+        {"message": "first", "abbreviation": "PA"},
+        {"message": "second", "description": "new"},
+        {"message": "third", "abbreviation": "<absent>"}
+      ]
+    }
+  ]
+}
+'''

@@ -1,0 +1,45 @@
+description = "recover throws uncommitted changes away only if it is told to"
+checks = [
+    "mhgrrxpwxnjtyxrq:97f4025a3d25ce8071353dc131cc814cbf70f2011677b6b5ba01bb62e145d619",
+    "vvmtmygnmxvgpqnq:4ae4ca9d6aafdae00953e3ba0648504a60332030559cb919a5e53728fa2571e6",
+    "zmyxkzhpgrnnwjyg:5226118a454728e8feca16efbfb00ebb3bfaa0eff1cf568ca0cb87cf6a40e0d7",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+write = "requirements/{A}/requirement.toml"
+content = '''
+bogus = 1
+'''
+append = true
+
+[[step]]
+write = "notes.txt"
+content = '''
+hello
+'''
+
+[[step]]
+shall = "recover --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "recover --discard --json"
+json = '{"commit": null, "discarded": ["requirements/{A}/requirement.toml"]}'
+
+[[step]]
+shall = "check --json"
+json = '{"errors": []}'
+
+[[step]]
+file = "notes.txt"
+text = '''
+hello
+'''

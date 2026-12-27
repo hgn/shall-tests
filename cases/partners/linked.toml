@@ -1,0 +1,73 @@
+description = "Requirements of a partner can be read and linked, but not changed"
+checks = [
+    "mrsgjtnjjnvjmgvg:c98af49e58550204c75763d3101508dc4fdd83d6ac2338f0b6af553396d5b04b",
+    "gjwvvpgkskvrhzmx:bea75c13a65555806c3e82bf84ba3d81bb167892dc6bbb52b0c4f7e085ae38b7",
+    "xsggktjwthjtzwxx:e271d322486cc86fec0f6bf7ba57d5867d725698a1e425158d7d4cb2fbd164d8",
+    "rwnrhqqntmwkszsn:cee2b219f520c5e542d9965a5378a3ef72890df2cb337fe4326628c6334d5b66",
+    "wzwjmsjxnyzxnhjy:643ef48b97310226ae324c5385d72c8643d6db183b8302930e2ed29089b68579",
+    "jghgpzmsvpnszprw:ad21e047ff5e006d37dc1025a22f9db5ea600a381915d71ba74d52cfba1ab33a",
+    "rgvmtqrkjwgwnvhw:ba03cf890d6e08d6312cae99c0caadb542b372bb33c006713309907c59f4f157",
+    "zpjywrjzpzrpwsvh:569806d0ba7a62ddf4017787b7a272c455c7933583d1595a47816fbf28569168",
+]
+
+[[step]]
+git = "init -q --bare ../partner.git"
+
+[[step]]
+shall = "init"
+in = "partner"
+
+[[step]]
+shall = "new --text shared -m add --json"
+json = '{"changed": [{"id": "<id P>"}]}'
+in = "partner"
+
+[[step]]
+shall = "sync ../partner.git"
+in = "partner"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit C>"
+in = "partner"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "remote add sys ../partner.git --json"
+json = '''
+{"commit": "<commit>", "remotes": [{"name": "sys", "url": "../partner.git", "commit": "{C}"}]}
+'''
+
+[[step]]
+shall = "show {P} --json"
+json = '{"requirement": {"id": "{P}", "partner": "sys", "content": {"text": "shared"}}}'
+
+[[step]]
+shall = "modify {P} --text x -m m --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "link {A} refines {P} -m l"
+
+[[step]]
+shall = "list --json"
+json = '{"requirements": [{"id": "{A}"}]}'
+
+[[step]]
+shall = "remote remove sys --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "unlink {A} refines {P} -m u"
+
+[[step]]
+shall = "remote remove sys --json"
+json = '{"remotes": []}'

@@ -1,0 +1,41 @@
+description = "A write command refuses uncommitted changes of Shall files, including new ones"
+checks = [
+    "tnynxypggknktznh:981b0e4b101ba5709fa91de4eb81a17149ce404eef5e06fc34dc07e1356b94be",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+write = "requirements/{A}/requirement.toml"
+content = '''
+# a comment
+'''
+append = true
+
+[[step]]
+shall = "new --text two -m second --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+git = "checkout -q -- requirements"
+
+[[step]]
+write = "requirements/{A}/junk"
+content = '''
+x
+'''
+
+[[step]]
+shall = "new --text two -m second --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+git = "rev-list --count HEAD"
+stdout = "2"

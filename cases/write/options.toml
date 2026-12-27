@@ -1,0 +1,40 @@
+description = "Options are strict, but can be given in any order"
+checks = [
+    "zvkmsngpvmjqgsww:49531fe3443203f8fccdf80f4c599006a998cc66c4991f397e2622676b9f144e",
+    "jnvnmshzkmsqqzrz:efe6a0f4077415150fffb29987f2cd8537cedf9509449d5d977c31023cd6a9d1",
+    "rvzhhkjyqvnvwpqp:25e5dad0276a98b03901e74954d41fa7827d88b14918aabf5388ccc70d8b436f",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "label add hlr"
+
+[[step]]
+shall = "new -m first --labels=hlr --text=one --json"
+json = '{"changed": [{"id": "<id A>"}]}'
+
+[[step]]
+shall = "modify --text two -m second {A} --json"
+json = '{"changed": [{"id": "{A}"}]}'
+
+[[step]]
+shall = "new --text one --text two -m first --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'
+
+[[step]]
+shall = "new --text one --bogus x -m first --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'
+
+[[step]]
+shall = "list --rationale x --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'
+
+[[step]]
+shall = "new --text one --labels hlr,hlr -m first --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'

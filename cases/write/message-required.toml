@@ -1,0 +1,49 @@
+description = "A change of a requirement or a term needs a message"
+checks = [
+    "nsywvmgqjrthmgst:ee7f53b88ba7de65efa085ecea2afb99111121d564f84f06b69b749c4c700025",
+    "yygtsjqntxwnpgjm:436784b93d1c43ab774301123ec26fdc45965b4032676a249a2ebcbb1b401bff",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"
+
+[[step]]
+shall = "new --text x --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'
+
+[[step]]
+shall = "modify {A} --text x --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'
+
+[[step]]
+shall = "link {A} refines {B} --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'
+
+[[step]]
+shall = "term add x --description y --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'
+
+[[step]]
+shall = "modify {A} --text x -m '' --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"

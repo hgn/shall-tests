@@ -1,0 +1,52 @@
+description = "A change stores the previous content, and only the content decides about the version"
+checks = [
+    "vwrmnpythxrmwtmn:2a2722dde4af1a57b2d81dea5c067abbae0f1294347d1856cd2fb85f4fd60e5c",
+    "jmnxkjzjjjgmhxtw:eadfc7366c1f9c476764deb5d0e91861429bc26f560ad85b1cc3cc5d6abb71e4",
+    "qwtngkxwrxqzngmx:79acc3a1160495d7246ef65b9d90c41d802e920b18c5377fabd10319e673b581",
+    "wkjzmnyxvzmmntjg:6d1a754425ec1a8cd3c547a0a20abbb05c34962ceb2aff2017b9ead399fedc3e",
+    "pmvskngtwknsnqhs:92249e91b435bc57ebf7eeef307ac9067bc1d0afb0b5fd893269288be95c247b",
+    "hyttvhrxhrvrwpzv:213745493ea7799816bb6a0eb801c4fe516a1a2e967f0a4b2f19cebe15de2370",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "modify {A} --text two -m second --json"
+json = '{"changed": [{"id": "{A}", "from": "{A1}", "to": "<hash A2>", "status": "draft"}]}'
+
+[[step]]
+file = "requirements/{A}/versions/{A1}.toml"
+json = '{"content": {"text": "one"}}'
+
+[[step]]
+shall = "modify {A} --rationale why -m third --json"
+json = '{"changed": [{"id": "{A}", "from": "{A2}", "to": "{A2}"}]}'
+
+[[step]]
+file = "requirements/{A}/versions/{A2}.toml"
+absent = true
+
+[[step]]
+shall = "modify {A} --text one -m fourth --json"
+json = '{"changed": [{"id": "{A}", "from": "{A2}", "to": "{A1}"}]}'
+
+[[step]]
+file = "requirements/{A}/versions/{A1}.toml"
+json = '{"content": {"text": "one"}}'
+
+[[step]]
+file = "requirements/{A}/versions/{A2}.toml"
+json = '{"content": {"text": "two"}}'
+
+[[step]]
+shall = "show {A} --versions --json"
+json = '''
+{
+  "requirement": {"version": "{A1}", "versions": {"{A1}": {"text": "one"}, "{A2}": {"text": "two"}}}
+}
+'''

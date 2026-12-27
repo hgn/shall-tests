@@ -1,0 +1,41 @@
+description = "A change of the content names what builds on it"
+checks = [
+    "grypkswppzyzwhzg:c9fab3c5b8bab2e63d4e6d3402107a3bfe98680df159514b4c2867e468483e3f",
+    "typxyzqrqttvmjmp:f59fba60f2b8ed87920d3a41b9dbd5ff5aa6d1f3240c23666733bd416fb46617",
+    "nhgmjzkwzzvgtxhs:ec1ebac6aa9d0beb02db6d4fa461e85ada3776dfbb6006ebbc3bffbe377bbd39",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text goal -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text rule -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+shall = "new --text other --status rejected -m add --json"
+json = '{"changed": [{"id": "<id C>", "to": "<hash C1>"}]}'
+
+[[step]]
+shall = "link {B} refines {A} -m l"
+
+[[step]]
+shall = "link {C} depends-on {A} -m l"
+
+[[step]]
+shall = "modify {A} --text 'new goal' -m second --json"
+json = '{"notices": [{"code": "affected", "ids": ["{B}"]}]}'
+
+[[step]]
+shall = "modify {A} --rationale why -m third --json"
+json = '{"notices": "<absent>"}'
+
+[[step]]
+shall = "modify {A} --status retired -m fourth --json"
+json = '''
+{"notices": [{"code": "affected", "ids": ["{B}"]}, {"code": "inactive-target", "ids": ["{B}"]}]}
+'''

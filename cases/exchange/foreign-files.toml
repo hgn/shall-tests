@@ -1,0 +1,72 @@
+description = "Conflicts in other files are left to Git"
+checks = [
+    "qgqsrhjssxnrjhkz:42eeaa3ee1d71a3d211205f72fff90de6e7bb3dcd6bf317be7787403b450e221",
+    "txsyzvtkxhyqpzqs:3742471d6f73f693d5c75f4a53ef6b4c38b9e1fa71287ffc96522edbea43a32c",
+    "szjvjtjpkryjmryg:3e2b61b7c8f2af00a76e82d577a546d860d8ebfabfbfd6e4d520285b7fea4448",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+write = "notes.txt"
+content = '''
+here
+'''
+
+[[step]]
+git = "add notes.txt"
+
+[[step]]
+git = "commit -q -m notes"
+
+[[step]]
+shall = "sync"
+
+[[step]]
+write = "notes.txt"
+content = '''
+there
+'''
+in = "other"
+
+[[step]]
+git = "add notes.txt"
+in = "other"
+
+[[step]]
+git = "commit -q -m notes"
+in = "other"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"
+in = "other"
+
+[[step]]
+shall = "sync --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+in = "other"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"
+in = "other"
+
+[[step]]
+file = "notes.txt"
+text = '''
+there
+'''
+in = "other"

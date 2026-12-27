@@ -1,0 +1,58 @@
+description = "If one operation fails, nothing is changed"
+checks = [
+    "wmxtmvsvhktvzptg:a2dcfe4ce18431e44b076663610ffc94fb0d8ae0a2eae2ebf7518372b3d43b94",
+    "hjsrwkwkqhthszxz:11730afb2471052a2d0833457b103c05a86ad42f02063e526a5bcb494c525560",
+    "gknnrshnyqtjqqkp:fa8f7d6e4661123bea55aed2cb439e531050fc7c2a859a4d0d8ffdbaa3fb095f",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"
+
+[[step]]
+shall = "plumbing apply -m batch --json"
+stdin = '''
+modify {A} --text two
+modify gggggggggggggggg --text two
+'''
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "plumbing apply -m batch --json"
+stdin = '''
+modify {A} --text two -m other
+'''
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "plumbing apply -m batch --json"
+stdin = '''
+show {A}
+'''
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "plumbing apply -m batch --json"
+stdin = '''
+modify {A} --text 'two
+'''
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"
+
+[[step]]
+shall = "show {A} --json"
+json = '{"requirement": {"content": {"text": "one"}}}'

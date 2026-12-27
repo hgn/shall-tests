@@ -1,0 +1,43 @@
+description = "A custom field in the content is part of the version"
+checks = [
+    "qvjnhntjwjkmkzrp:f45a8c7cf30da07da751eefff8bef73ee1d51419342b6956ac33cc2a558f5d06",
+    "ggzkvtqnxmkqjtvz:75f3afa152d601bf0ae329ad0cdae671240d35b9e5322c0d7d5332418d7531eb",
+    "hswtnmpssqxwhgvz:d96a7511a8522b9cbc1f6b4c6a725887c909e68d7b66cf32c690d6ab02b35d00",
+    "sqttjzkkntphqvvq:9671670a86afd55189aea3e0e52348472ac8fb51517f442766abee309e4587cb",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "field add x-prio --type integer --default 3 --content"
+
+[[step]]
+shall = "show {A} --json"
+json = '{"requirement": {"version": "{A1}"}}'
+
+[[step]]
+shall = "new --text one -m second --json"
+json = '''
+{"changed": [{"to": "24669f101d8b32cca9081a9a32109e45decbd635295ba6e59fee68c8e58c9b0e"}]}
+'''
+
+[[step]]
+shall = "modify {A} --x-prio 9007199254740991 -m third --json"
+json = '''
+{"changed": [{"to": "d81742b476ba5324ecf4f756195653ec2a5edc212d811e25e04bd551766b42d6"}]}
+'''
+
+[[step]]
+shall = "modify {A} --x-prio 9007199254740992 -m fourth --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'
+
+[[step]]
+shall = "modify {A} --x-prio high -m fifth --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'

@@ -1,0 +1,33 @@
+description = "Groups come before their subgroups, and requirements without a group last"
+checks = [
+    "kgzswphrkphkryjs:d6a2c3e254cc9b85ae1bbfc04b2de4a7b466fca25f899ff081e6f4310e7ab890",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "group add b"
+
+[[step]]
+shall = "group add a:z"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text two --group b -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+shall = "new --text three --group a:z -m add --json"
+json = '{"changed": [{"id": "<id C>", "to": "<hash C1>"}]}'
+
+[[step]]
+shall = "new --text four --group a -m add --json"
+json = '{"changed": [{"id": "<id D>", "to": "<hash D1>"}]}'
+
+[[step]]
+shall = "list --json"
+json = '{"requirements": [{"id": "{D}"}, {"id": "{C}"}, {"id": "{B}"}, {"id": "{A}"}]}'

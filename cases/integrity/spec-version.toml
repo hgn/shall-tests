@@ -1,0 +1,36 @@
+description = "A repository of an unknown version of the standard is not touched"
+checks = [
+    "grsngpmnmktsqstg:b7c85abb3dfb676f588f8a444fc70f1c966599851dddc5b157ccaa9af0bcd011",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+write = "shall.toml"
+content = '''
+spec-version = "99.0"
+'''
+
+[[step]]
+git = "commit -q -a -m future"
+env = { SHALL_COMMIT = "1" }
+
+[[step]]
+shall = "list --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "new --text two -m second --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "recover --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'

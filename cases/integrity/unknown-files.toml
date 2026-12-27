@@ -1,0 +1,68 @@
+description = "Files that the standard does not define are errors only where Shall files are"
+checks = [
+    "xggnxvtgnwmtntzg:7ad288764b1c151e059fd1db460e6d7e1a36770ab00ed0928f6435ac9546f4be",
+    "mvqxkrqhvryxkmwh:ee35c1c1700806d2e5a56b13c8a498b0ba1b4491c91a812d37b3a8079ba13cca",
+    "sqhmrtjjszsnzjgs:8b322676cd053f41f5fc49374375059bff74d1f760f967be6443244ae2007f69",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+write = "README.md"
+content = '''
+hello
+'''
+
+[[step]]
+write = "docs/more.md"
+content = '''
+hello
+'''
+
+[[step]]
+shall = "check --json"
+json = '{"errors": []}'
+
+[[step]]
+write = "requirements/{A}/junk.txt"
+content = '''
+x
+'''
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "format", "ids": ["{A}"]}]}'
+
+[[step]]
+remove = "requirements/{A}/junk.txt"
+
+[[step]]
+write = "snapshots/junk.txt"
+content = '''
+x
+'''
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "format", "ids": []}]}'
+
+[[step]]
+remove = "snapshots/junk.txt"
+
+[[step]]
+write = "terms/junk.txt"
+content = '''
+x
+'''
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "format", "ids": []}]}'

@@ -1,0 +1,32 @@
+description = "A new repository contains the defined files"
+checks = [
+    "mvqxkrqhvryxkmwh:ee35c1c1700806d2e5a56b13c8a498b0ba1b4491c91a812d37b3a8079ba13cca",
+    "rnjmtwkrnwzpvsjt:4cd3ad276405cbd02fd74a6fe6a0caefb458adbe64508dbd8f0c722932e5e729",
+    "nvjhqkmtmzswrqnp:cd12289e64e77f79443b3beda75c1154a8aaa58060bbeb4af8a7350e959381ed",
+    "wrhppswwkrwysqjn:25c89c2d7ad6ce89d55106a6e4ed20abb481483ee7afca4b66bbdf3e52e12a0a",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+file = "shall.toml"
+json = '{"spec-version": "0.1"}'
+
+[[step]]
+file = "shall.index"
+text = ""
+
+[[step]]
+file = ".gitattributes"
+text = '''
+* -text
+'''
+
+[[step]]
+file = "requirements"
+absent = true
+
+[[step]]
+file = "snapshots"
+absent = true

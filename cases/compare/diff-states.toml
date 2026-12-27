@@ -1,0 +1,69 @@
+description = "diff names what is new, missing, changed and affected"
+checks = [
+    "mysvssjtspntjzsh:6bf0d217d23eb77792bf31257449acb8f279329aa70d5268f4126e1ae782ada1",
+    "zrzngyqqxpzmpqsn:228b2e475d75837f414b24fbbf1ab04630b5ddeecdc1939666af721d454fa6af",
+    "kzsgjjxjqjgktzwx:5047d3e78dd25fccf4f2ec4372432d7720869b9306f1bde13706319430cc026c",
+    "hvwthhpvwyhwrqkh:9f6c420cb0ddccf842627335c5fd7ba12ba5794effe739a89d2db6d9d12bb11f",
+    "gtpnjzytstjvhhtz:5b7ada49dcb1baad42b6e7fdad4f3e627186c18043d5ec2396dc201a5c022c57",
+    "mynyxtpsrxjmttmj:7016e931e0038b890e57a90d0ea75465066b85c95a4041f503aee99408b613e4",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text goal -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text rule -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+shall = "link {B} refines {A} -m l"
+
+[[step]]
+shall = "snapshot new --name s1 --json"
+json = '{"snapshot": {"id": "<hash S1>"}}'
+
+[[step]]
+shall = "modify {A} --text 'new goal' --rationale why -m c --json"
+json = '{"changed": [{"to": "<hash A2>"}]}'
+
+[[step]]
+shall = "new --text three -m add --json"
+json = '{"changed": [{"id": "<id C>", "to": "<hash C1>"}]}'
+
+[[step]]
+shall = "snapshot new --name s2 --json"
+json = '{"snapshot": {"id": "<hash S2>"}}'
+
+[[step]]
+shall = "diff --since-snapshot s1 --json"
+json = '''
+{
+  "from": {"snapshot": "{S1}"},
+  "to": null,
+  "new": ["{C}"],
+  "missing": [],
+  "changed": [{"id": "{A}", "fields": ["rationale"]}],
+  "affected": [{"id": "{B}"}]
+}
+'''
+
+[[step]]
+shall = "diff --since-snapshot s2 --json"
+json = '{"new": [], "missing": [], "changed": [], "affected": []}'
+
+[[step]]
+shall = "diff --since-snapshot s2 --until-snapshot s1 --json"
+json = '''
+{
+  "from": {"snapshot": "{S2}"},
+  "to": {"snapshot": "{S1}"},
+  "new": [],
+  "missing": ["{C}"],
+  "changed": [{"id": "{A}"}],
+  "affected": [{"id": "{B}"}]
+}
+'''

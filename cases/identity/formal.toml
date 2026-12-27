@@ -1,0 +1,39 @@
+description = "formal and formal-language only occur together"
+checks = [
+    "tprvxnzmtnhnytwv:2dfa5e7185c2ffe8bdbda6c4e16ca5888ab8408822ae5e36ef132c54a2247d08",
+    "wqsqwwyqgprmjnjn:2ce66d986a1aa7bb14f9d0c6e04f310a8fe002a2b2b6f1cacea7960c17f7e695",
+    "sqttjzkkntphqvvq:9671670a86afd55189aea3e0e52348472ac8fb51517f442766abee309e4587cb",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one --formal 'G x' -m first --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "new --text one --formal 'G x' --formal-language mtl -m first --json"
+json = '''
+{
+  "changed": [{"id": "<id A>", "to": "e5d57f0a8d55fdac2c03ded96827d5e49077361f819d990de0f8ea13c590bf4a"}]
+}
+'''
+
+[[step]]
+shall = "modify {A} --formal-language '' -m second --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "modify {A} --formal '' -m third --json"
+json = '''
+{
+  "changed": [{"id": "{A}", "to": "5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77"}]
+}
+'''
+
+[[step]]
+file = "requirements/{A}/requirement.toml"
+json = '{"content": {"text": "one", "formal": "<absent>", "formal-language": "<absent>"}}'

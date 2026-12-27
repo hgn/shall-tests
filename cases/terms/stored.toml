@@ -1,0 +1,59 @@
+description = "A term is stored in a file named after its lowercase form"
+checks = [
+    "jyqswvxkwzssqsmm:81848ebf0a557722538915015f0d2200cd8378521752ef6fca6537ad499a9319",
+    "sttgjpxpxrstmyzh:0c39310300369db792bf368d7100f8ee291879eb7d24ebb4b1b735f971fa778b",
+    "kvtmjwnwtvjwknxq:29251e44536cc14937b39cd4cdaebf7269b8ce0899ce1ad889f5edc9bd211903",
+    "mkhvwvyymyzqpntw:b2547c431c3cf4d7b9609df185249b25f617e6a66cd4571ccf3fd7fc82f0acf2",
+    "xkyzqjxskzgzjzkt:322e63ee1c4256cd06566ae070403f1749ef6ae5150d5d4cd442a4815fb345fc",
+    "zqspxskgtqyzzvwm:5a208856b2a2259e691955edb6b3989763ba36d24c55883051d2a975b423cf1c",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "term add 'Linkes Hauptsystem' --abbreviation LHS --description 'Das linke System.' -m first --json"
+json = '''
+{
+  "commit": "<commit>",
+  "term": {
+    "term": "Linkes Hauptsystem",
+    "abbreviation": "LHS",
+    "status": "active",
+    "description": "Das linke System.",
+    "modified": "2026-12-25T18:00:00Z"
+  }
+}
+'''
+env = { GIT_AUTHOR_DATE = "2026-12-25T18:00:00Z", SHALL_AGENT = "robot" }
+
+[[step]]
+file = "terms/dccf3ec0e25743f77243d99cefe45e39d8fc9411124583c6aa4cdc638e834e05.toml"
+json = '''
+{
+  "term": "Linkes Hauptsystem",
+  "abbreviation": "LHS",
+  "status": "active",
+  "description": "Das linke System.",
+  "entry": [
+    {
+      "date": "2026-12-25T18:00:00Z",
+      "author": "Test <test@example.org>",
+      "agent": "robot",
+      "message": "first",
+      "term": "Linkes Hauptsystem",
+      "abbreviation": "LHS",
+      "status": "active",
+      "description": "Das linke System."
+    }
+  ]
+}
+'''
+
+[[step]]
+shall = "term modify lhs --description 'Das linke System.' -m same --json"
+json = '{"commit": null}'
+
+[[step]]
+git = "status --porcelain"
+stdout = ""

@@ -80,6 +80,27 @@ class MatcherTest(unittest.TestCase):
         names = self.check(expected, {"errors": [{"id": ID_A}, {"id": ID_B}], "first": ID_B})
         self.assertEqual(names, {"A": ID_B, "B": ID_A})
 
+    def test_order_is_free_only_in_the_output_and_its_error(self):
+        swapped = [2, 1]
+        for key in ("errors", "notices"):
+            self.check({key: [1, 2]}, {key: swapped})
+            self.check({"error": {key: [1, 2]}}, {"error": {key: swapped}})
+            for expected, actual in (
+                ({"a": {key: [1, 2]}}, {"a": {key: swapped}}),
+                ({"error": {"a": {key: [1, 2]}}}, {"error": {"a": {key: swapped}}}),
+                ({"a": {"error": {key: [1, 2]}}}, {"a": {"error": {key: swapped}}}),
+            ):
+                self.mismatch(expected, actual)
+            with self.assertRaises(run.StepFailure):
+                run.match_json({key: [1, 2]}, {key: swapped}, {}, output=False)
+
+    def test_lists_inside_unordered_entries_keep_their_order(self):
+        for key in ("ids", "terms", "errors"):
+            expected = {"errors": [{"code": "c"}, {key: [1, 2]}]}
+            self.check(expected, {"errors": [{key: [1, 2]}, {"code": "c"}]})
+            message = self.mismatch(expected, {"errors": [{key: [2, 1]}, {"code": "c"}]})
+            self.assertIn(f"errors[1].{key}[0]: expected 1, got 2", message)
+
     def test_unordered_without_assignment(self):
         message = self.mismatch({"notices": ["<id A>", "<id A>"]}, {"notices": [ID_A, ID_B]})
         self.assertIn("no one-to-one assignment", message)
@@ -89,6 +110,18 @@ class MatcherTest(unittest.TestCase):
             {"errors": [{"code": "history", "n": 1}]}, {"errors": [{"code": "history", "n": 2}]}
         )
         self.assertIn("errors[0].n: expected 1, got 2", message)
+
+    def test_shortened_names(self):
+        names = {"A": ID_A, "V": HASH}
+        short = ID_A[:8]
+        self.check(
+            {"a": "{A:8}", "b": "x-{A:1}", "c": "{A:64}"},
+            {"a": short, "b": "x-g", "c": ID_A},
+            names,
+        )
+        self.check({"a": "{A}:{V}"}, {"a": f"{ID_A}:{HASH}"}, names)
+        self.check({"a": "{A:V}"}, {"a": "{A:V}"}, names)
+        run.match_stdout("s-{A:8} <hash>", f"s-{short} {HASH}", names)
 
     def test_a_value_that_looks_like_a_placeholder_stays_literal(self):
         self.mismatch({"a": "{T}"}, {"a": "anything"}, {"T": "<text>"})
@@ -133,11 +166,20 @@ class CaseTest(unittest.TestCase):
             "duplicate key": step + """json = '{"a": 1, "a": 2}'\n""",
             "unknown placeholder": step + """json = '{"a": "<uuid>"}'\n""",
             "used before": '[[step]]\nshall = "show {A}"\n',
+            "from 1 to 64": step + """json = '{"a": "<id A>"}'\n[[step]]\nshall = "x {A:65}"\n""",
+            "length must be": step + 'stdout = "<id A>"\n[[step]]\nwrite = "{A:0}"\ncontent=""\n',
+            "{B} is used before": '[[step]]\nshall = "show {B:8}"\n',
             "cannot split": '[[step]]\nshall = "new \'"\n',
             "name A is used as": step + """json = '{"a": "<id A>", "b": "<hash A>"}'\n""",
             "relative path": step + 'in = "/tmp"\n',
             "leaves the case": '[[step]]\nwrite = "../../x"\ncontent = ""\n',
             "needs 'content'": '[[step]]\nwrite = "x"\n',
+            "exactly one of 'json'": '[[step]]\nfile = "x"\n',
+            "and 'absent'": '[[step]]\nfile = "x"\ntext = ""\nabsent = true\n',
+            "can only be true": '[[step]]\nfile = "x"\nabsent = false\n',
+            "'text' makes no sense": step + 'text = ""\n',
+            "'text' must be a string": '[[step]]\nfile = "x"\ntext = 1\n',
+            "in 'text'": '[[step]]\nfile = "x"\ntext = "<uuid>"\n',
             "'exit' must be": step + "exit = true\n",
         }
         for message, steps in invalid.items():
@@ -168,6 +210,12 @@ content = "id = '{{A}}'\\nat = 2026-12-25T18:00:00Z\\n"
 [[step]]
 file = "d/f.toml"
 json = '{{"id": "{{A}}", "at": "<date>"}}'
+[[step]]
+write = "s-{{A:8}}/f"
+content = "{{A:4}}"
+[[step]]
+file = "s-{ID_A[:8]}/f"
+text = "{ID_A[:4]}"
 [[step]]
 remove = "d"
 [[step]]
@@ -221,6 +269,26 @@ stdout = "none"
                 self.assertIn("leaves the case", self.run_steps(f"{link}[[step]]\n{step}\n"))
         self.assertIsNone(self.run_steps(f'{link}[[step]]\nremove = "out/"\n'))
         self.assertEqual((outside / "f").read_text(encoding="utf-8"), "keep")
+
+    def test_file_text_is_exact(self):
+        write = '[[step]]\nwrite = "f"\ncontent = "a\\r\\n' + ID_A + '\\n"\n'
+        read = '[[step]]\nfile = "f"\ntext = "a\\r\\n<id A>\\n"\n'
+        again = '[[step]]\nfile = "f"\ntext = "a\\r\\n{A}\\n"\n'
+        self.assertIsNone(self.run_steps(write + read + again))
+        for wrong in ("a\\r\\n<id>", "a\\n<id>\\n", "a\\r\\n<id>\\n\\n"):
+            with self.subTest(wrong):
+                report = self.run_steps(f'{write}[[step]]\nfile = "f"\ntext = "{wrong}"\n')
+                self.assertIn("text: expected", report)
+
+    def test_file_absent(self):
+        absent = '[[step]]\nfile = "{}"\nabsent = true\n'
+        self.assertIsNone(self.run_steps(absent.format("no/such")))
+        for target in ("nowhere", "/"):
+            with self.subTest(target):
+                link = f'[[step]]\nshall = "link {target} x"\n'
+                self.assertIn("but it exists", self.run_steps(link + absent.format("x")))
+        link = f'[[step]]\nshall = "link {self.tmp} out"\n'
+        self.assertIn("leaves the case", self.run_steps(link + absent.format("out/f")))
 
     def test_case_directory_cannot_be_removed(self):
         report = self.run_steps('[[step]]\nremove = "."\nin = "."\n')

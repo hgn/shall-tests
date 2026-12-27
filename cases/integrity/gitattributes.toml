@@ -1,0 +1,37 @@
+description = "A line that would let Git change Shall files is an error"
+checks = [
+    "ggvsgphnrqjprkxx:55b6a71a7f291d6b3b3c8718fdff1e632a6581f2375382f97f46bf6f411c9d82",
+    "jmsmhvygypzswysy:6bcd7cd7b6a5d14e8b13be7e295bf7751ee5b90c38611e06dcc28abfb5cb7f15",
+    "kvwzgqsrgvrkywnj:262e7e548348f04e1f68aabeed5a404f5d68dcf1fb123e11493fbb3418fbe713",
+]
+
+[[step]]
+write = ".gitattributes"
+content = '''
+*.png diff=exif
+'''
+
+[[step]]
+git = "init -q"
+
+[[step]]
+git = "add .gitattributes"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "check --json"
+json = '{"errors": []}'
+
+[[step]]
+write = ".gitattributes"
+content = '''
+*.toml text
+'''
+append = true
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "gitattributes", "ids": []}]}'

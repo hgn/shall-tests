@@ -1,0 +1,25 @@
+description = "Repositories without a common commit are not mixed"
+checks = [
+    "nhhnpqkyvttmpsjz:308b9a13d2f4439dfe55bdf25082d5fadd647a582be372dffd6ad583a05401d3",
+    "pzprgqgzxnqjmnvm:e1de0837e4152e29006e986be2a06d774e0ce4c4c95f312f7d70517be0906a19",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "init"
+in = "other"
+env = { GIT_AUTHOR_DATE = "2026-12-25T18:00:00Z" }
+
+[[step]]
+shall = "sync ../origin.git --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+in = "other"

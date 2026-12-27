@@ -1,0 +1,54 @@
+description = "The configuration is checked too"
+checks = [
+    "zzwwzztrtrynxshn:7e3dc273811a574495f2becb78433dcab4e0a7b7b172a6f281edcd7d9ce4853a",
+    "ggrhkwytvjskpxxw:bea6eff5c705483bc34343853e2ad5c34afd412e61b4e5d67aad82fc0bba561d",
+    "wnkhxztgnhrqrswt:7dd8c0746c4a441341820cd9d4b5808ca1da271300a18e4aeccc73e863757d3b",
+    "ppqzzxwtgknjmxjw:3770671e3c3df535e6be94638defb4738b718af8be07db7c1ef88ea76f3addb1",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "label add hlr"
+
+[[step]]
+shall = "new --text one --labels hlr -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+write = "shall.toml"
+content = '''
+spec-version = "0.1"
+'''
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "undeclared", "ids": ["{A}"]}]}'
+
+[[step]]
+write = "shall.toml"
+content = '''
+spec-version = "0.1"
+labels = ["hlr"]
+groups = [["gui", "left"]]
+'''
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "format", "ids": []}]}'
+
+[[step]]
+write = "shall.toml"
+content = '''
+spec-version = "0.1"
+labels = ["hlr"]
+bogus = 1
+'''
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "format", "ids": []}]}'

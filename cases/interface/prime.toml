@@ -1,0 +1,30 @@
+description = "prime is text and works everywhere"
+checks = [
+    "kvkkwvkwzsnqhvkp:74f16f269eec40db0a1913c83d41a8d8544fc8696e779a858791d9615ea667f8",
+    "vttzzxqpkgvypyqh:4bd3b627e7e733c3ddc25539652c358d4b4b4f5258b4e04226497fe22d476393",
+    "vtmpqggnnzszpwnm:5b1e077e518c16c36887fcd896d8aa261a97e6948c619e5272fdb87fbd7ce469",
+]
+
+[[step]]
+shall = "prime"
+
+[[step]]
+shall = "prime --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "prime"
+
+[[step]]
+write = "shall.index"
+content = '''
+junk
+'''
+append = true
+
+[[step]]
+shall = "prime"

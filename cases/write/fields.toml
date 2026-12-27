@@ -1,0 +1,39 @@
+description = "Every field is set with its option and cleared with an empty value"
+checks = [
+    "mswgsjkygspnkmvw:d00b9cb732f4a867288bebb60d5ac96ec3228aafde959de7db7620a866910f37",
+    "tvkggnyxttpxxstw:bdd7df6e361b4e082042f76d1ffb0b1b45e55ac7184611e00c4cb2ed20470bb9",
+    "yvthprmxngwykngq:b0ac6fbdef721ccc0af3307f6f91cce852dda5fee019270a9ca73c9190d21dd5",
+    "wqsqwwyqgprmjnjn:2ce66d986a1aa7bb14f9d0c6e04f310a8fe002a2b2b6f1cacea7960c17f7e695",
+    "kmhwggvkggtwzymm:a87ce859a3da9604111627d8679661e66e6f61e3a1b1e19303319b18c951304d",
+    "njrhnksvrhwptwpp:4fe540e09ea1374549edb5ed251215f9b1b76efb0cbfbbd8816db8802974d430",
+    "hrxwwrrzpxzhksyp:5d5a15fc64c51719ff4bceb3022aa7492e566a54cc2f6d8a7d011f8c9de97df7",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "group add gui:left"
+
+[[step]]
+shall = "label add llr"
+
+[[step]]
+shall = "label add adr"
+
+[[step]]
+shall = "new --text one --status active --group gui:left --labels llr,adr --rationale why -m first --json"
+json = '{"changed": [{"id": "<id A>", "status": "active"}]}'
+
+[[step]]
+file = "requirements/{A}/requirement.toml"
+json = '''
+{"status": "active", "group": ["gui", "left"], "labels": ["adr", "llr"], "rationale": "why"}
+'''
+
+[[step]]
+shall = "modify {A} --group '' --labels '' --rationale '' -m second"
+
+[[step]]
+file = "requirements/{A}/requirement.toml"
+json = '{"status": "active", "group": [], "labels": [], "rationale": ""}'

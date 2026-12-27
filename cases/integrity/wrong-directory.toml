@@ -1,0 +1,28 @@
+description = "A directory whose name is not the ID gives one finding"
+checks = [
+    "ggrhkwytvjskpxxw:bea6eff5c705483bc34343853e2ad5c34afd412e61b4e5d67aad82fc0bba561d",
+    "mngysqshypmtzvpg:afb256d8806d5321c4dec8d69393e169402fbb7841810c6d33047a2764677761",
+    "wpsyntwvqnqpykjk:ae299d734aff941176127fc0ac5269a5d523097619c53fee4d76dd38d7cca1d2",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+shall = "link {B} refines {A} -m l"
+
+[[step]]
+git = "mv requirements/{A} requirements/not-an-id"
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "format"}]}'

@@ -1,0 +1,41 @@
+description = "The bytes of an attachment are written unchanged"
+checks = [
+    "tjhrngnvzjkyjmwv:d7b9c7bc3a734d9629273a1eb5e94b347a1c32034da30652a9f898f00b5e858b",
+    "stpzqjwjrvsqjhhn:45f2c71841a5e68e66f657f9a884697acbac71f30e6ab598d66a9bbc6f60ae75",
+    "wkpythxvvhqwrkng:9455bd2605fc96a19f0a417afcf0f467254347bcd54b424466b5c29c23790ede",
+    "zrgtxjpnkwqjhtmp:27fe6dc1e9d06f58c803d7243dbf1764f706458c0143b0304d84130da8720e86",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+write = "../note.txt"
+content = '''
+hello
+'''
+
+[[step]]
+shall = "attach {A} ../note.txt --description note -m second"
+
+[[step]]
+shall = "show {A} --json"
+json = '''
+{
+  "requirement": {"attachment": [{"name": "note", "data": "<absent>"}]},
+  "notices": [{"code": "view-attachments", "ids": ["{A}"]}]
+}
+'''
+
+[[step]]
+shall = "show {A} --attachment note --json"
+json = '{"attachment": {"name": "note", "data": "aGVsbG8K"}}'
+
+[[step]]
+shall = "show {A} --attachment nope --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'

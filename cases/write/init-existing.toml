@@ -1,0 +1,43 @@
+description = "init changes nothing in an existing repository"
+checks = [
+    "rjvkpwzpzzrrvvvy:ba9871ed7cc888a4c5a75331e99081063f9c6435ba9234ed7be2968756cb5b85",
+    "yrkrvrpzpzssvyqn:eae35c9980decf98f310d719a230bec86cafc8bd17f6bc23f7ea7ed6c75e2d44",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"
+
+[[step]]
+shall = "init --json"
+json = '{"commit": null}'
+
+[[step]]
+shall = "init --object-format sha1 --json"
+json = '{"commit": null}'
+
+[[step]]
+shall = "init --object-format sha256 --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"
+
+[[step]]
+git = "init -q"
+in = "foreign"
+
+[[step]]
+git = "commit -q --allow-empty -m first"
+in = "foreign"
+
+[[step]]
+shall = "init --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+in = "foreign"

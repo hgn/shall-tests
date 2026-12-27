@@ -1,0 +1,14 @@
+description = "Without a repository a command fails"
+checks = [
+    "vsvxkwvryzmqhmsm:8c4089f3ef199315dd959d8c016edc68c381dc165d3416b8531e80f604806a3c",
+]
+
+[[step]]
+shall = "list --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "new --text one -m first --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'

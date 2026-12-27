@@ -1,0 +1,71 @@
+description = "outdated compares with the state that is given"
+checks = [
+    "sxnzkjvzktvvpnsr:ee1ffe4fe582f42a03abf771be350164c674b72e2013f67eb72ab82f6f9fb9e3",
+    "hpjzxypshvmrxzsy:890f749322432a38c9094eb2ac6a08122d986ad687eb35859cbf6d70cd1e2a45",
+    "npysxtjmqphzszzr:f1907620dbc39e71cccd58c23c44a0b2bb166bb0727f56492462f51b61b59068",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "snapshot new --name s1 --json"
+json = '{"snapshot": {"id": "<hash S>"}}'
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit C>"
+
+[[step]]
+shall = "modify {A} --text two -m second --json"
+json = '{"changed": [{"to": "<hash A2>"}]}'
+
+[[step]]
+shall = "modify {A} --text three -m third --json"
+json = '{"changed": [{"to": "<hash A3>"}]}'
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"
+
+[[step]]
+shall = "outdated {A}:{A1} --json"
+exit = 1
+json = '''
+{
+  "compared-with": {"commit": "{H}"},
+  "outdated": [{"messages": ["second", "third"], "current": "{A}:{A3}"}]
+}
+'''
+
+[[step]]
+shall = "outdated {A}:{A2} --json"
+exit = 1
+json = '{"outdated": [{"messages": ["third"]}]}'
+
+[[step]]
+shall = "outdated --snapshot s1 {A}:{A1} --json"
+json = '{"compared-with": {"snapshot": "{S}"}, "current": 1, "outdated": []}'
+
+[[step]]
+shall = "outdated --commit {C} {A}:{A1} --json"
+json = '{"compared-with": {"commit": "{C}"}, "current": 1}'
+
+[[step]]
+shall = "outdated --branch main {A}:{A1} --json"
+exit = 1
+json = '{"compared-with": {"commit": "{H}"}}'
+
+[[step]]
+shall = "outdated --snapshot s1 --branch main {A}:{A1} --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "outdated --commit main {A}:{A1} --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'

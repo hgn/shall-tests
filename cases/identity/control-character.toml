@@ -1,0 +1,22 @@
+description = "A control character in a string is refused"
+checks = [
+    "qxgprnwqzkgpwqmg:6078dd3e0b4d2b4ccc8326e2323247f9b02fd9e2e32a6492f1524480c48e673b",
+    "strtpqmtksjmhvgn:13885ae64716e7089146670e5036ca6bccac3abf9685cfc403c6b20dbcc5e99a",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"
+
+[[step]]
+shall = "new --text - -m first --json"
+stdin = "a\u0001b\n"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"

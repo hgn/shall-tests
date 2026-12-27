@@ -1,0 +1,24 @@
+description = "A change based on an old version is refused"
+checks = [
+    "ttsrrzwhxsqwnvyy:1c519e8b0aae2734d1b8354e24f600537595e32a8d888c3e38c488f80da154a1",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "modify {A} --text two -m second --json"
+json = '{"changed": [{"to": "<hash A2>"}]}'
+
+[[step]]
+shall = "modify {A}:{A1} --text three -m third --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "modify {A}:{A2} --text three -m third --json"
+json = '{"changed": [{"from": "{A2}"}]}'

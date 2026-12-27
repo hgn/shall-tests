@@ -1,0 +1,47 @@
+description = "push sends nothing if the origin has news"
+checks = [
+    "rmrkysmwjpxswqrr:1680d00005fff305575ebf3c9ddc816615740839948ddaff30065c30a6b90ba3",
+    "wznjnmnmxmygxrsz:a8ca98e8d724561ee5e87dcacd774f1586c3835ac07a2f80a02e239eab66de9b",
+    "qqqtnwttmyntxnvq:156123d2e8a7227363d02780e0a71fb9c3f02ef0b3ee40d5d78bd99c9402a0e4",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "plumbing push"
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"sync-needed": {"unsent": 1, "unmerged": 0}}'
+in = "other"
+
+[[step]]
+shall = "plumbing push --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+in = "other"
+
+[[step]]
+shall = "plumbing fetch --json"
+json = '{"commit": null}'
+in = "other"
+
+[[step]]
+shall = "check --json"
+json = '{"sync-needed": {"unsent": 1, "unmerged": 1}}'
+in = "other"

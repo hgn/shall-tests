@@ -1,0 +1,67 @@
+description = "A custom field that was used is retired instead of removed"
+checks = [
+    "gqmqvzswwstxytrh:a59b5bcbc0eeba461fa4f1ba2ee2003517b6f8c5138e7369a59523ba3e2aad7e",
+    "tsyjymtmjnrtnmqy:aa2ed8f89f50017f6e32d14c790e58f1dc643f898048804a46266316f535146c",
+    "nkrkzpvgwhnwgryg:c1b354bdb49ae30bbcd6c033874d0b985babbfb9f79aab656301d74b070cb597",
+    "zsmpghmqxttyhkqt:26b0e81d3e16f5fff648db7d9b786fee05a9b35ba024e869c8b44b48557a7d3e",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "field add x-a --type string --default ''"
+
+[[step]]
+shall = "field remove x-a --json"
+json = '{"fields": {}}'
+
+[[step]]
+shall = "field add x-a --type string --default ''"
+
+[[step]]
+shall = "new --text one --x-a value -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "field add x-a --type string --default '' --json"
+json = '{"commit": null}'
+
+[[step]]
+shall = "field add x-a --type string --default other --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "field remove x-a --json"
+json = '{"fields": {"x-a": {"retired": true}}}'
+
+[[step]]
+shall = "modify {A} --x-a other -m second --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "show {A} --full --json"
+json = '{"requirement": {"x-a": "<absent>"}}'
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+file = "requirements/{B}/requirement.toml"
+json = '{"x-a": "<absent>"}'
+
+[[step]]
+shall = "field add x-a --type string --default other --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "field add x-a --type string --default '' --json"
+json = '{"fields": {"x-a": {"retired": "<absent>"}}}'
+
+[[step]]
+shall = "show {A} --full --json"
+json = '{"requirement": {"x-a": "value"}}'

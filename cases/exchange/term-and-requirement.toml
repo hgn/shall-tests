@@ -1,0 +1,93 @@
+description = "Conflicts of both kinds are decided in one call"
+checks = [
+    "pjhyhrknwmmvgsvg:4a9174f59176677589c77399a813c8eef3aa565fe99f407a355dcfb924d54d2d",
+    "qhktqymqmkpvkmmt:c206f92bab3222568076ca7cb0c6d5639a99d78b0a60b6f125ef0e87ee2ceb51",
+    "hyjtsmnkhwzrgntn:75ae3e994b9c392ef464189d2eade769aafe0a56f32ec49858d5a3bed1e03412",
+    "nmrqtjkxhtmvwswm:ffe566ee1ac20ad892c779fd77fe325d1ee10c99070ad0529266447583bea98a",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "term add 'Main system' --abbreviation MS --description old -m first"
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+shall = "modify {A} --text here -m here"
+
+[[step]]
+shall = "term modify MS --description here -m here"
+
+[[step]]
+shall = "sync"
+
+[[step]]
+shall = "modify {A} --text there -m there"
+in = "other"
+
+[[step]]
+shall = "term remove MS -m there"
+in = "other"
+
+[[step]]
+shall = "sync --json"
+exit = 1
+json = '''
+{
+  "commit": null,
+  "conflicts": [{"id": "{A}"}],
+  "term-conflicts": [
+    {
+      "mine": {"term": "Main system", "status": "removed", "log": "<absent>"},
+      "theirs": {"status": "active", "description": "here"}
+    }
+  ]
+}
+'''
+in = "other"
+
+[[step]]
+shall = "sync --mine {A} -m decided"
+exit = 1
+in = "other"
+
+[[step]]
+shall = "sync --mine {A} --mine-term 'Main system' --theirs-term 'main system' -m decided --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+in = "other"
+
+[[step]]
+shall = "sync --mine {A} --theirs-term MS -m decided --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+in = "other"
+
+[[step]]
+shall = "sync --mine {A} --theirs-term 'main system' -m decided --json"
+json = '{"commit": "<commit>", "conflicts": [], "term-conflicts": []}'
+in = "other"
+
+[[step]]
+shall = "show {A} --json"
+json = '{"requirement": {"content": {"text": "there"}}}'
+in = "other"
+
+[[step]]
+shall = "term show MS --json"
+json = '{"terms": [{"status": "active", "description": "here"}]}'
+in = "other"

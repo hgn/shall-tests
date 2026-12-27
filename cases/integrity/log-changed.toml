@@ -1,0 +1,38 @@
+description = "A log entry that was edited is noticed"
+checks = [
+    "ggpgvgnjtsvjjgnj:7b1665cf3f275ca108c3d4a9f6c69101c19c3e0d76f6524152cf6c0bc807fed0",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m first --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+env = { GIT_AUTHOR_DATE = "2026-12-25T18:00:00Z" }
+
+[[step]]
+shall = "show {A} --log --json"
+json = '{"requirement": {"log": [{"id": "<hash L>"}]}}'
+
+[[step]]
+write = "requirements/{A}/log.toml"
+content = '''
+[[entry]]
+id = "{L}"
+prev = []
+version = "{A1}"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "forged"
+[entry.set]
+status = "draft"
+group = []
+labels = []
+rationale = ""
+'''
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "log-hash", "ids": ["{A}"]}]}'

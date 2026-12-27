@@ -1,0 +1,39 @@
+description = "A group is declared with its parents"
+checks = [
+    "ggkwykhpzzyxxxmq:be91b3cc6fbac800078e368c53f7ea066ef6efb83955f9aae6269b9629cc4cde",
+    "wnkhxztgnhrqrswt:7dd8c0746c4a441341820cd9d4b5808ca1da271300a18e4aeccc73e863757d3b",
+    "rhvwrwhmxkqymhjg:d0b485baceaea2199e0b387da9f38512dec0ac0e4eba49c678803d53849c9b54",
+    "zjrznrzkvmvsrrmr:51f58f3648a4048913ec0b21950e7b046c97b85ead2c4b4dcd2d00fdfa15a4ec",
+    "kxqskzzwyqpsxqxw:e521a672e96228a89f01221986da2493fb772501312beb342e21b83c391de0ea",
+    "rxskrhymsntnttzj:e30b160ea60f373b3697a90331fd4ca07b17ef84f09080f6ba6ae1db9a1b0bca",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "group add gui:left --json"
+json = '{"commit": "<commit>", "groups": [["gui"], ["gui", "left"]]}'
+
+[[step]]
+shall = "group add gui --json"
+json = '{"commit": null}'
+
+[[step]]
+shall = "group add Gui --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'
+
+[[step]]
+shall = "group remove gui --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "group remove gui:left --json"
+json = '{"groups": [["gui"]]}'
+
+[[step]]
+shall = "group remove gui:left --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'

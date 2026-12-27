@@ -1,0 +1,65 @@
+description = "A snapshot is a directory with three files"
+checks = [
+    "tyhxmwspwzwyjzmm:12710bcc2015096c506056f85ce8c0360060d0d473d74a67083df58935da9cae",
+    "nxqjgqmksrkszwhp:f5dfb6e19b59af2cc659ef3e706dc268ee16f469af3e6baf8f6f54f8b527390d",
+    "pgkzkqvnqznyvvxk:79c55761841ca6215825632440e34cccca3d4740ccd1dba5fb6b8a059a866bf0",
+    "kjqksvhxqrjkrqqj:c52842b9a52a506c35f54eefa1bf99225338ead0caf2f749f6baacdf6573713a",
+    "wtgqkqgwmrwthhyw:302b84473a0641df787c21182e0858fb6eb2cf06a02b612094f3709ee9f9a6c6",
+    "tngwztzsnxqtjhtp:2235d4c729b43087178a77b11aaeb7ca29b3164f8ad0b0ccb03701533b41662b",
+    "tzwqgvkngjpkyhvk:ae248a2b9f95c7146343032c886ff83eec70415f5560afcb18028812c4ac0096",
+    "qgrnypkpytkjnknk:b8fea9607e97b7c7316c77bd2f6dd875504dd23fa23edec47a0edfc6f3d89da8",
+    "zgjjqqnxypkxtgzn:47c2af61a88c845c1f939217b5e4b3f9ad15e78e94f88335dc66f584c96ec0ea",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one --status retired -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "show {A} --log --json"
+json = '{"requirement": {"log": [{"id": "<hash L>"}]}}'
+
+[[step]]
+shall = "snapshot new --name v1.0 --description 'the first' --json"
+json = '''
+{
+  "commit": "<commit>",
+  "snapshot": {
+    "id": "<hash S>",
+    "name": "v1.0",
+    "description": "the first",
+    "date": "2026-12-25T23:30:00Z",
+    "author": "Test <test@example.org>",
+    "requirements": 1
+  }
+}
+'''
+env = { GIT_AUTHOR_DATE = "2026-12-26T00:30:00+01:00" }
+
+[[step]]
+file = "snapshots/2026-12-25-{S:8}/refs.txt"
+text = '''
+{A}:{A1} {L}
+'''
+
+[[step]]
+file = "snapshots/2026-12-25-{S:8}/shall.toml"
+json = '{"spec-version": "0.1"}'
+
+[[step]]
+file = "snapshots/2026-12-25-{S:8}/meta.toml"
+json = '''
+{
+  "id": "{S}",
+  "name": "v1.0",
+  "description": "the first",
+  "date": "2026-12-25T23:30:00Z",
+  "author": "Test <test@example.org>",
+  "refs": "<hash>",
+  "config": "<hash>",
+  "agent": "<absent>"
+}
+'''

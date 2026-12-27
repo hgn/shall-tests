@@ -1,0 +1,62 @@
+description = "The output of a requirement names what was left out"
+checks = [
+    "kxqwynszjszjkngy:b53573aa4f3d7782464ebda0aaf68b40b806cbb3dec524137333ad8412f33dd1",
+    "pkpmkrqktnssqhnp:eb2f30e3e6bb52b47efc316a255ce991b4fd1ff53c307da9f609c645604fcb73",
+    "nvhkzmzjxwjkrtyp:b71b4ef6c5b80aed1138a5a5b67cd36dad03986803777d3a4d4cd2d413308d23",
+    "ywmmxzhqwjyjpkyq:433bccbf099f30e3e52345f646f30f6547ad7eb050aeb64ac7bfe1b87900c180",
+    "vkkknzrgwhzvnqxp:512febb0cd6e4c4713f4fac4ccf44b38ce26eaf27551d71d95814034018981d2",
+    "vkjrvjqynrtqtynt:4cd52305d354d194befc851839170f7ff85a9023df5a15f7b940116e7d289fda",
+    "rzhnhpyjzwpnpyyx:ae2dc52c4f9fed4c67b402554f914c276ab00a5392ea33f429484f442b2cc606",
+    "txtrjyjvymwmmrgw:6eec0237791ce83cff17aa3965d078b3fb7c5de1f7b45e5bc1134b438dba2d08",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text two --rationale why -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+shall = "link {B} refines {A} -m l"
+
+[[step]]
+shall = "show {A} --json"
+json = '''
+{
+  "requirement": {
+    "id": "{A}",
+    "attachment": [],
+    "links": [],
+    "group": [],
+    "labels": [],
+    "backlinks": "<absent>",
+    "rationale": "<absent>",
+    "omitted": ["backlinks", "log"]
+  }
+}
+'''
+
+[[step]]
+shall = "show {A} --full --json"
+json = '''
+{
+  "requirement": {"backlinks": [{"type": "refines", "source": "{B}"}], "rationale": "", "omitted": ["log"]}
+}
+'''
+
+[[step]]
+shall = "show {B} --json"
+json = '''
+{
+  "requirement": {"links": [{"type": "refines", "target": "{A}"}], "omitted": ["log", "rationale"]}
+}
+'''
+
+[[step]]
+shall = "show {B} --full --log --versions --json"
+json = '{"requirement": {"rationale": "why", "omitted": []}}'

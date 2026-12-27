@@ -1,0 +1,53 @@
+description = "A term is a single line with single spaces and a limited length"
+checks = [
+    "vywqkjknwrpqztvm:271a493920f656671f7e9324ad2a8b339c1116886fde85409cb9a7e20a24153f",
+    "jzwvnrqgtxwqkzzr:e6a861b0d870985d02ba5fe4e34e93108bb07b8dd7fc11d676a4e23d18974d7d",
+    "strtpqmtksjmhvgn:13885ae64716e7089146670e5036ca6bccac3abf9685cfc403c6b20dbcc5e99a",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "term add 'a  b' --description d -m m --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'
+
+[[step]]
+shall = "term add '' --description d -m m --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'
+
+[[step]]
+shall = "term add x --description '' -m m --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'
+
+[[step]]
+shall = "term add x --description - -m m --json"
+stdin = '''
+two
+lines
+'''
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'
+
+[[step]]
+shall = "term add ' a b ' --description ' c  d ' -m m --json"
+json = '{"term": {"term": "a b", "description": "c  d"}}'
+
+[[step]]
+shall = "term add üüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüü --description d -m m"
+
+[[step]]
+shall = "term add uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu --description d -m m --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'
+
+[[step]]
+shall = "term add y --abbreviation kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk --description d -m m"
+
+[[step]]
+shall = "term add z --abbreviation kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk --description d -m m --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'

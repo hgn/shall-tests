@@ -1,0 +1,46 @@
+description = "What a requirement uses cannot be removed"
+checks = [
+    "kytzsswtzgzkjzgm:77712bff606f0387e6237fa257b6c80adc2ce04e9bdf7f51863c3357c1cfefa3",
+    "strtpqmtksjmhvgn:13885ae64716e7089146670e5036ca6bccac3abf9685cfc403c6b20dbcc5e99a",
+    "wtpyhgwghsqgshhq:ed12c0db000689b2f37fa95b98e689b2d150b5545c4cff2e38e11c4d8e05ff5c",
+    "wqzvhzvhttpytzvs:5b6070a93bb5c19fd4cca8ce16bfd0abbbb5815dda34dd534d6001846875a455",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "group add net"
+
+[[step]]
+shall = "label add hlr --json"
+json = '{"labels": ["hlr"]}'
+
+[[step]]
+shall = "new --text one --group net --labels hlr -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "group remove net --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": [{"code": "undeclared", "ids": ["{A}"]}]}}'
+
+[[step]]
+shall = "label remove hlr --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": [{"code": "undeclared", "ids": ["{A}"]}]}}'
+
+[[step]]
+shall = "modify {A} --group '' --labels '' -m clear"
+
+[[step]]
+shall = "label remove hlr --json"
+json = '{"labels": []}'
+
+[[step]]
+shall = "group remove net --json"
+json = '{"groups": []}'
+
+[[step]]
+shall = "check --history --json"
+json = '{"errors": []}'

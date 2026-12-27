@@ -1,0 +1,39 @@
+description = "diff shows the contents of two anchors"
+checks = [
+    "rgvqsnyjjmptkvxh:bc54a1687d1bf4abfc9f4b61e6dc62b387c5b5ec1fdbb036a94eea647c7982c3",
+    "yqqhpyttzmrvqmgz:76c7a8c8222bcb1e2f19f8750f08e6821389330a9901519c7878c5e8890a4163",
+    "hpkyzxxxsqqxwgzv:15ee615e5f46a3701983ed268d3e2448228f93ca48556e69ce0882723109dc5c",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "modify {A} --text two -m second --json"
+json = '{"changed": [{"to": "<hash A2>"}]}'
+
+[[step]]
+shall = "snapshot new --name s1"
+
+[[step]]
+shall = "diff {A}:{A1} {A} --json"
+json = '''
+{
+  "from": {"anchor": "{A}:{A1}", "content": {"text": "one"}},
+  "to": {"anchor": "{A}:{A2}", "content": {"text": "two"}}
+}
+'''
+
+[[step]]
+shall = "diff {A}:{A1} --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'
+
+[[step]]
+shall = "diff --since-snapshot s1 {A}:{A1} {A} --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": "<absent>"}}'

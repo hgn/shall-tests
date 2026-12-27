@@ -1,0 +1,76 @@
+description = "recover brings back the newest valid state in a new commit"
+checks = [
+    "twwszyyjxrjrqtjr:c2b081788c2dc497d21436d9726bdac9835e6b33e7272f11a4be3f5a4238fbe9",
+    "jknjqqqhpvhvvnyw:9a39fa2c4d650626bc7c7f94bec9cb389ef60d238ed1ef9c89ad24a20b455134",
+    "sjjmtgywpptjnjth:c5d47fe3f253c585d7c219f555abc9b192b987dca1595f7ae090acc169ffa5d9",
+    "thxktzyzxjmwrhwm:0c6fd4375486346ffd9c2fae1e2242b5f01a07b51f3b7de7d8a08cac446345c5",
+    "zmyxkzhpgrnnwjyg:5226118a454728e8feca16efbfb00ebb3bfaa0eff1cf568ca0cb87cf6a40e0d7",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit G>"
+
+[[step]]
+write = "notes.txt"
+content = '''
+hello
+'''
+
+[[step]]
+write = "requirements/{A}/requirement.toml"
+content = '''
+bogus = 1
+'''
+append = true
+
+[[step]]
+git = "add notes.txt requirements"
+
+[[step]]
+git = "commit -q -m forged"
+env = { SHALL_COMMIT = "1" }
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit F>"
+
+[[step]]
+shall = "recover --dry-run"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit F>"
+
+[[step]]
+shall = "check"
+exit = 1
+
+[[step]]
+shall = "recover --json"
+json = '{"commit": "<commit R>", "restored": "{G}", "taken-back": ["{F}"], "discarded": []}'
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit R>"
+
+[[step]]
+shall = "check --json"
+json = '{"errors": []}'
+
+[[step]]
+file = "notes.txt"
+text = '''
+hello
+'''
+
+[[step]]
+git = "rev-parse HEAD~1"
+stdout = "{F}"

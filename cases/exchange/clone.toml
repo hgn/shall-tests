@@ -1,0 +1,44 @@
+description = "clone copies the repository and names the directory after it"
+checks = [
+    "thtttvzwnwkrqqkp:554d7f765ef0402a515b28213011546c5cfc05c5b281d8c59a5b28294d8db103",
+    "hppsvvpvqwtrpjvr:ca84e024042d3d1397ce3f6950578de6fa1d845648a230979441332e9e75a19d",
+    "jptthpmkgztpvgjq:158e8c2dfa6dca06f445f9a4b0a4ebd7d49e6994c02e61ee645204d076cae69d",
+    "mjwgpvrxjwnjgsjg:d3f5f38d1e7b5c5e7f0e675f2a8f1fe7c742551272d5e36119e64e9b0a960a32",
+]
+
+[[step]]
+git = "init -q --bare ../some-name.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "sync ../some-name.git"
+
+[[step]]
+shall = "clone some-name.git"
+in = "."
+
+[[step]]
+shall = "show {A} --json"
+json = '{"requirement": {"id": "{A}"}}'
+in = "some-name"
+
+[[step]]
+shall = "sync --json"
+json = '{"received": 0, "sent": 0}'
+in = "some-name"
+
+[[step]]
+shall = "clone some-name.git --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+in = "."
+
+[[step]]
+shall = "clone some-name.git second"
+in = "."

@@ -1,0 +1,18 @@
+description = "The ID of a log entry is the hash of the entry without the ID"
+checks = [
+    "nnhpgpwjnvmskkxk:e653fd620a24c3f177439dc28df0a0b3b8367f41dd4e4a70a993b6fcb6cfedad",
+    "ryrkmwspxszhjvxv:560e6deb80b69c3508103a75cf1aa0213e57f664ffa30e8b45623e1d9ca7a0e7",
+    "ksnzwxthpnyhqqwp:24e2706ed44802505fbeac0e61efe051c09871ca32fcbf7a9d2da347c2c160eb",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m first --json"
+json = '{"changed": [{"id": "<id A>"}]}'
+env = { GIT_AUTHOR_DATE = "2026-12-25T18:00:00Z" }
+
+[[step]]
+file = "requirements/{A}/log.toml"
+json = '{"entry": [{"id": "8a8c7979f2b97f6f7373308e5a84c1110f88eb56e11598d7625c2fdd9ae96859"}]}'

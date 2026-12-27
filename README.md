@@ -49,7 +49,7 @@ Every step has exactly one of these keys:
 | `git` | Run Git, to prepare a state or to look at it |
 | `write` | Write the file with the text in `content`, or add it at the end with `append = true` |
 | `remove` | Remove the file or directory |
-| `file` | Look at a file of the repository. TOML is compared by its values |
+| `file` | Look at a file. TOML and JSON are compared by their values with `json` |
 
 These keys can be added:
 
@@ -58,6 +58,8 @@ These keys can be added:
 | `exit` | The exit code, 0 if it is not given |
 | `json` | What the output, or the file, has to contain |
 | `stdout` | The exact output, for `git` and for commands without JSON |
+| `text` | The exact content of a `file`, with its last line break |
+| `absent` | `absent = true` means that there is nothing at the path of `file` |
 | `stdin` | The input |
 | `in` | The directory, `work` if it is not given. It is created if necessary |
 | `env` | Additional environment variables |
@@ -78,7 +80,8 @@ is `C.UTF-8` and the time zone UTC. The settings of the user and variables such 
 ## Comparing JSON
 
 - Keys that the case does not name are ignored, since programs may output more.
-- Lists have to be equal in length and order. Only the order in `errors` and `notices` is free.
+- Lists have to be equal in length and order. Only the order of the findings in `errors` and
+  `notices` is free.
 - Some values are different in every run. A placeholder says what is allowed there:
 
 | Placeholder | Meaning |
@@ -90,7 +93,7 @@ is `C.UTF-8` and the time zone UTC. The settings of the user and variables such 
 
 In JSON a placeholder is always the whole string, in `stdout` it can be a part of the output. A name
 starts with a capital letter, followed by letters and digits. `{A}` in a later step stands for the
-value with this name, also as a part of a string. Messages are never compared, since the
+value with this name, also as a part of a string, and `{A:8}` for its first 8 characters. Messages are never compared, since the
 requirements do not define their wording.
 
 ## License

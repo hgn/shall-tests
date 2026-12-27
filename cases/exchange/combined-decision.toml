@@ -1,0 +1,53 @@
+description = "A decision can combine both sides"
+checks = [
+    "whnrwmyqnsgtpjyh:18426e7c64d8fbbcb8c69cfeaa1b516f3c360717c58745255a75d52e74f8afdb",
+    "vsjwkmmtxthjymxx:f068c4369f71a88f72ccc56556c9a4af403a96e5b20f2d6bc814e288342c4bf5",
+    "jyymzvhkktvxhmts:9af0e9eb214d1562f73eeb8036da9eaa487c186b4f55a54b5631a64cb7b58891",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+shall = "modify {A} --text here -m here"
+
+[[step]]
+shall = "sync"
+
+[[step]]
+shall = "modify {A} --rationale there -m there"
+in = "other"
+
+[[step]]
+shall = "sync"
+exit = 1
+in = "other"
+
+[[step]]
+shall = "sync --mine {A} --text here -m both --json"
+json = '{"conflicts": []}'
+in = "other"
+
+[[step]]
+shall = "show {A} --full --json"
+json = '{"requirement": {"content": {"text": "here"}, "rationale": "there"}}'
+in = "other"
+
+[[step]]
+shall = "check --history --json"
+json = '{"errors": []}'
+in = "other"

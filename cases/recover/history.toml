@@ -1,0 +1,43 @@
+description = "recover --history also brings back what was deleted"
+checks = [
+    "pmjxnyvskzqrpsry:d5323d023749b1e6f5303227729bad4074a5ada9420204bcdd6f4e82cceda547",
+    "ntsgqqyxtkxkvnym:011633fb0635010f17417ce289e2fa69df2cea724db43b7bc8879ecf3a341308",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit G>"
+
+[[step]]
+remove = "requirements/{A}"
+
+[[step]]
+write = "shall.index"
+content = ""
+
+[[step]]
+git = "commit -q -a -m forged"
+env = { SHALL_COMMIT = "1" }
+
+[[step]]
+shall = "recover --json"
+json = '{"commit": null}'
+
+[[step]]
+shall = "recover --history --json"
+json = '{"commit": "<commit>", "restored": "{G}"}'
+
+[[step]]
+shall = "show {A} --json"
+json = '{"requirement": {"version": "{A1}"}}'
+
+[[step]]
+shall = "check --history --json"
+json = '{"notices": [{"code": "history-repaired", "ids": ["{A}"]}]}'

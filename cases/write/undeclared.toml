@@ -1,0 +1,23 @@
+description = "A group or label has to be declared before it is used"
+checks = [
+    "zzwwzztrtrynxshn:7e3dc273811a574495f2becb78433dcab4e0a7b7b172a6f281edcd7d9ce4853a",
+    "strtpqmtksjmhvgn:13885ae64716e7089146670e5036ca6bccac3abf9685cfc403c6b20dbcc5e99a",
+    "gknnrshnyqtjqqkp:fa8f7d6e4661123bea55aed2cb439e531050fc7c2a859a4d0d8ffdbaa3fb095f",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one --group gui -m first --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": [{"code": "undeclared"}]}}'
+
+[[step]]
+shall = "new --text one --labels hlr -m first --json"
+exit = 2
+json = '{"error": {"message": "<text>", "errors": [{"code": "undeclared"}]}}'
+
+[[step]]
+git = "rev-list --count HEAD"
+stdout = "1"

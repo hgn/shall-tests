@@ -25,7 +25,7 @@ OPTIONS = {
     "git": {"exit", "stdout", "stdin", "env"},
     "write": {"content", "append"},
     "remove": set(),
-    "file": {"json"},
+    "file": {"json", "text", "absent"},
 }
 FORMS = {
     "id": r"[ghjkmnpqrstvwxyz]{16}",
@@ -37,7 +37,8 @@ FORMS = {
 ANCHOR = re.compile(f"{FORMS['id']}:{FORMS['hash']}")
 # names start with a capital so that git syntax such as HEAD^{commit} stays literal
 NAME = r"[A-Z][A-Za-z0-9]*"
-USE = re.compile(rf"\{{({NAME})\}}")
+# {A} is the whole value, {A:8} its first 8 characters
+USE = re.compile(rf"\{{({NAME})(?::([0-9]+))?\}}")
 # in stdout only these words make "<...>" a placeholder, "<test@example.org>" stays text
 TOKEN = re.compile(r"(<(?:id|hash|commit|date|text|list|absent)(?: [^<>]*)?>)")
 PLACEHOLDER = re.compile(rf"<(id|hash|commit|date|text)(?: ({NAME}))?>")
@@ -59,11 +60,15 @@ class Literal(str):
     """A string with substituted values, never to be read as a placeholder."""
 
 
+class AnyOrder(list):
+    """An expected list whose entries may appear in any order."""
+
+
 # names and substitution
 
 
 def substitute(text, names):
-    return USE.sub(lambda m: names[m[1]], text)
+    return USE.sub(lambda m: names[m[1]][: int(m[2]) if m[2] else None], text)
 
 
 def substitute_value(value, names):
@@ -109,11 +114,26 @@ def same_scalar(expected, actual):
     return expected is None and actual is None
 
 
-def solve(expected, actual, names, key=None):
+def free_order(expected):
+    """Mark the lists of an output whose order is free: at the top level and inside "error"."""
+    if not isinstance(expected, dict):
+        return expected
+    marked = {
+        k: AnyOrder(v) if k in UNORDERED and isinstance(v, list) else v for k, v in expected.items()
+    }
+    if isinstance(error := marked.get("error"), dict):
+        marked["error"] = {
+            k: AnyOrder(v) if k in UNORDERED and isinstance(v, list) else v
+            for k, v in error.items()
+        }
+    return marked
+
+
+def solve(expected, actual, names):
     """Yield every set of names under which actual satisfies expected.
 
-    There can be several because the order in "errors" and "notices" is free, and a later value
-    may only fit one of the possible assignments.
+    There can be several because the order of some lists is free, and a later value may only fit
+    one of the possible assignments.
     """
     if isinstance(expected, dict):
         if isinstance(actual, dict):
@@ -121,7 +141,7 @@ def solve(expected, actual, names, key=None):
     elif isinstance(expected, list):
         if not isinstance(actual, list) or len(expected) != len(actual):
             return
-        if key in UNORDERED:
+        if isinstance(expected, AnyOrder):
             yield from solve_unordered(expected, actual, names)
         else:
             yield from solve_members(list(enumerate(expected)), actual, names)
@@ -151,7 +171,7 @@ def solve_members(members, actual, names):
         if not present:
             yield from solve_members(rest, actual, names)
     elif present:
-        for bound in solve(expected, actual[key], names, key):
+        for bound in solve(expected, actual[key], names):
             yield from solve_members(rest, actual, bound)
 
 
@@ -176,19 +196,20 @@ def solve_unordered(expected, actual, names):
         yield from walk(0, frozenset(), names)
 
 
-def explain(expected, actual, names, path="", key=None):
+def explain(expected, actual, names, path=""):
     """Describe the first difference of a pair for which solve() yields nothing."""
     where = path or "(top level)"
     if isinstance(expected, (dict, list)):
-        if type(actual) is not type(expected):
-            kind = "an object" if isinstance(expected, dict) else "a list"
+        wanted = dict if isinstance(expected, dict) else list
+        if not isinstance(actual, wanted):
+            kind = "an object" if wanted is dict else "a list"
             return f"{where}: expected {kind}, got {show(actual)}"
         if isinstance(expected, list) and len(expected) != len(actual):
             return (
                 f"{where}: expected {len(expected)} entries, got {len(actual)}\n"
                 f"expected: {show(expected)}\nactual: {show(actual)}"
             )
-        if isinstance(expected, list) and key in UNORDERED:
+        if isinstance(expected, AnyOrder):
             return explain_unordered(expected, actual, names, path)
         members = expected.items() if isinstance(expected, dict) else enumerate(expected)
         states = [names]
@@ -206,7 +227,7 @@ def explain(expected, actual, names, path="", key=None):
                 return f"{below}: the key must be absent, got {show(actual[child])}"
             if isinstance(expected, dict) and child not in actual:
                 return f"{below}: expected {show(value)}, but the key is missing"
-            return explain(value, actual[child], states[0], below, child)
+            return explain(value, actual[child], states[0], below)
         return f"{where}: no difference found"
     found = parse_placeholder(expected)
     if found and found[2] in names:
@@ -241,20 +262,25 @@ def explain_unordered(expected, actual, names, path):
     )
 
 
-def match_json(expected, actual, names):
-    """Return the names after matching, or raise StepFailure with the path that differs."""
+def match_json(expected, actual, names, output=True):
+    """Return the names after matching, or raise StepFailure with the path that differs.
+
+    Only the output of a program has lists in free order, a file does not.
+    """
     expected = substitute_value(expected, names)
+    if output:
+        expected = free_order(expected)
     bound = next(solve(expected, actual, names), None)
     if bound is None:
         raise StepFailure(explain(expected, actual, names))
     return bound
 
 
-def match_stdout(expected, actual, names):
+def match_text(expected, actual, names, label):
     pattern = []
     groups = set()
     wanted = []
-    for part in TOKEN.split(expected.removesuffix("\n")):
+    for part in TOKEN.split(expected):
         if found := PLACEHOLDER.fullmatch(part):
             kind, name = found.groups()
             wanted.append(part)
@@ -271,15 +297,19 @@ def match_stdout(expected, actual, names):
             literal = substitute(part, names)
             wanted.append(literal)
             pattern.append(re.escape(literal))
-    found = re.fullmatch("".join(pattern), actual.removesuffix("\n"))
+    found = re.fullmatch("".join(pattern), actual)
     if not found:
         known = [f"{{{n}}} = {names[n]}" for n in sorted(names) if f" {n}>" in expected]
         note = f"\nbound earlier: {', '.join(known)}" if known else ""
-        raise StepFailure(
-            f"stdout: expected {show(''.join(wanted))}, "
-            f"got {show(actual.removesuffix(chr(10)))}{note}"
-        )
+        # not shortened as in show(): the difference may be anywhere in a long text
+        wanted, got = (json.dumps(t, ensure_ascii=False) for t in ("".join(wanted), actual))
+        raise StepFailure(f"{label}: expected {wanted}, got {got}{note}")
     return {**names, **found.groupdict()}
+
+
+def match_stdout(expected, actual, names):
+    """Like match_text(), but one trailing line break does not count."""
+    return match_text(expected.removesuffix("\n"), actual.removesuffix("\n"), names, "stdout")
 
 
 # loading and validation
@@ -327,15 +357,15 @@ def check_expected(value, kinds, in_object=False):
     return names
 
 
-def check_stdout(text, kinds):
+def check_text(text, kinds, key):
     names = set()
     bare = text.removesuffix("\n")
     if re.fullmatch(r"<[^<>]*>", bare) and not PLACEHOLDER.fullmatch(bare):
-        raise CaseError(f"unknown placeholder {bare!r} in stdout")
+        raise CaseError(f"unknown placeholder {bare!r} in {key!r}")
     for token in TOKEN.findall(text):
         found = PLACEHOLDER.fullmatch(token)
         if not found:
-            raise CaseError(f"unknown placeholder {token!r} in stdout")
+            raise CaseError(f"unknown placeholder {token!r} in {key!r}")
         check_name(found[2], found[1], kinds)
         names |= {found[2]} - {None}
     return names
@@ -377,7 +407,7 @@ def check_step(step, bound, kinds):
         raise CaseError(f"unknown key {unknown[0]!r}")
     if misplaced := sorted(set(step) - OPTIONS[action] - {action, "in"}):
         raise CaseError(f"key {misplaced[0]!r} makes no sense for a {action!r} step")
-    for key in (action, "in", "json", "stdout", "stdin", "content"):
+    for key in (action, "in", "json", "stdout", "stdin", "content", "text"):
         if key in step and not isinstance(step[key], str):
             raise CaseError(f"{key!r} must be a string")
     if "exit" in step and (type(step["exit"]) is not int or not 0 <= step["exit"] <= 255):
@@ -391,8 +421,10 @@ def check_step(step, bound, kinds):
         raise CaseError("'env' must be a table of strings")
     if action == "write" and "content" not in step:
         raise CaseError("a 'write' step needs 'content'")
-    if action == "file" and "json" not in step:
-        raise CaseError("a 'file' step needs 'json'")
+    if action == "file" and len(OPTIONS["file"] & set(step)) != 1:
+        raise CaseError("a 'file' step needs exactly one of 'json', 'text' and 'absent'")
+    if "absent" in step and step["absent"] is not True:
+        raise CaseError("'absent' can only be true")
     if "json" in step and "stdout" in step:
         raise CaseError("'json' and 'stdout' cannot both be given")
 
@@ -403,8 +435,15 @@ def check_step(step, bound, kinds):
         except ValueError as error:
             raise CaseError(f"invalid JSON in 'json': {error}") from None
     used = [step[action], step.get("in", ""), step.get("content", ""), step.get("stdin", "")]
-    used += [step.get("stdout", ""), *strings_of(step.get("json")), *env.values()]
-    for name in sorted({name for text in used for name in USE.findall(text)}):
+    used += [
+        step.get("stdout", ""),
+        step.get("text", ""),
+        *strings_of(step.get("json")),
+        *env.values(),
+    ]
+    for name, length in sorted({use for text in used for use in USE.findall(text)}):
+        if length and not 1 <= int(length) <= 64:
+            raise CaseError(f"{{{name}:{length}}}: the length must be from 1 to 64")
         if name not in bound:
             raise CaseError(f"{{{name}}} is used before a placeholder of an earlier step binds it")
 
@@ -427,8 +466,9 @@ def check_step(step, bound, kinds):
 
     if "json" in step:
         bound |= check_expected(step["json"], kinds)
-    if "stdout" in step:
-        bound |= check_stdout(step["stdout"], kinds)
+    for key in ("stdout", "text"):
+        if key in step:
+            bound |= check_text(step[key], kinds, key)
     return step
 
 
@@ -485,15 +525,12 @@ def inside(root, path):
     return resolved
 
 
-def removable(root, path):
+def entry(root, path):
     """Like inside(), but a symlink as the last component stands for itself, not its target."""
     head, tail = os.path.split(path.rstrip(os.sep))
     if tail in (".", ".."):
         head, tail = os.path.split(os.path.realpath(path))
-    target = inside(root, head) / tail
-    if target == root:
-        raise StepFailure("refusing to remove the case directory itself")
-    return target
+    return inside(root, head) / tail
 
 
 def make_environment(tmp):
@@ -633,15 +670,29 @@ def run_step(step, program, root, env, names, report):
         with path.open("a" if step.get("append") else "w", encoding="utf-8", newline="") as file:
             file.write(substitute(step["content"], names))
     elif action == "remove":
-        path = removable(root, f"{cwd}/{target}")
+        path = entry(root, f"{cwd}/{target}")
+        if path == root:
+            raise StepFailure("refusing to remove the case directory itself")
         if path.is_dir() and not path.is_symlink():
             shutil.rmtree(path)
         else:
             path.unlink()
+    elif "absent" in step:
+        path = entry(root, f"{cwd}/{target}")
+        if os.path.lexists(path):
+            raise StepFailure(f"{target}: expected nothing at this path, but it exists")
+    elif "text" in step:
+        try:
+            # bytes, so that line ends are compared as they are in the file
+            text = inside(root, f"{cwd}/{target}").read_bytes().decode()
+        except (OSError, UnicodeDecodeError) as error:
+            raise StepFailure(f"cannot read the file: {error}") from None
+        report["content"] = text
+        return match_text(step["text"], text, names, "text")
     else:
         actual, text = read_structured(inside(root, f"{cwd}/{target}"))
         report["content"] = text
-        return match_json(step["json"], actual, names)
+        return match_json(step["json"], actual, names, output=False)
     return names
 
 
