@@ -1,0 +1,68 @@
+description = "outdated examines anchors of partners at the recorded commit"
+checks = [
+    "kykpzqnwtwnjtzxw:e8ae7cd1f31534ecaeed88a56683b81e227ed38ead92d4f555b3feb29c658ae4",
+    "nzwwxskzvzzqvwjz:2ca8ed36c31316d0f1fcc545163c61ac81ca419d35ebfaec51ad1c4ca057bf49",
+    "jswwpvgytvryghjj:d41a4a89f8539b617bdf120f77ed86e6e93443403bd2061784dde6d6cf468e55",
+    "sgmjsmyytszzwvgq:c9638667838f686b4d70d8f7edd93922788e4268620bd71d99e39dd5f6459569",
+    "jrjjnhmwnwyhqjnp:a0bf219836f820e3a8c2b1bce81c59c20b93d29d3db96035a985aa5726d67640",
+]
+
+[[step]]
+git = "init -q --bare ../partner.git"
+
+[[step]]
+shall = "init"
+in = "partner"
+
+[[step]]
+shall = "new --text shared -m add --json"
+json = '{"changed": [{"id": "<id P>", "to": "<hash P1>"}]}'
+in = "partner"
+
+[[step]]
+shall = "sync ../partner.git"
+in = "partner"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "outdated {P}:{P1} --json"
+exit = 1
+json = '{"outdated": [{"anchor": "{P}:{P1}", "results": ["unknown"]}]}'
+
+[[step]]
+shall = "remote add sys ../partner.git"
+
+[[step]]
+shall = "snapshot new --name before"
+
+[[step]]
+shall = "modify {P} --text changed -m reason --json"
+json = '{"changed": [{"to": "<hash P2>"}]}'
+in = "partner"
+
+[[step]]
+shall = "sync"
+in = "partner"
+
+[[step]]
+shall = "outdated {P}:{P1} --json"
+json = '{"current": 1, "outdated": []}'
+
+[[step]]
+shall = "remote update sys"
+
+[[step]]
+shall = "outdated {P}:{P1} --json"
+exit = 1
+json = '''
+{
+  "current": 0,
+  "outdated": [{"results": ["changed"], "current": "{P}:{P2}", "messages": ["reason"]}]
+}
+'''
+
+[[step]]
+shall = "outdated --snapshot before {P}:{P1} --json"
+json = '{"current": 1, "outdated": []}'
