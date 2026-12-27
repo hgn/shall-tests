@@ -1,0 +1,16 @@
+description = "An interrupted new leaves a complete requirement or nothing"
+checks = [
+    "ktqjkksgmrkwppnt:da09b195606e02871f99cdae7cb254aae12f327e294a9fc21204e2ee51af52c9",
+    "gknnrshnyqtjqqkp:fa8f7d6e4661123bea55aed2cb439e531050fc7c2a859a4d0d8ffdbaa3fb095f",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m first"
+interrupt = "INT"
+
+[[step]]
+shall = "list --json"
+json = '{ "requirements": [ { "content": { "text": "one" } } ] }'

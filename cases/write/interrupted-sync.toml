@@ -1,0 +1,51 @@
+description = "An interrupted sync leaves no half of a merge"
+checks = [
+    "ktqjkksgmrkwppnt:da09b195606e02871f99cdae7cb254aae12f327e294a9fc21204e2ee51af52c9",
+    "gknnrshnyqtjqqkp:fa8f7d6e4661123bea55aed2cb439e531050fc7c2a859a4d0d8ffdbaa3fb095f",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{ "changed": [ { "id": "<id A>" } ] }'
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{ "changed": [ { "id": "<id B>" } ] }'
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+shall = "modify {A} --text 'one here' -m here"
+
+[[step]]
+shall = "sync"
+
+[[step]]
+shall = "modify {B} --text 'two there' -m there"
+in = "other"
+
+[[step]]
+shall = "sync"
+in = "other"
+interrupt = "INT"
+
+[[step]]
+shall = "show {A} --json"
+in = "other"
+json = '{ "requirement": { "content": { "text": "one here" } } }'
+
+[[step]]
+shall = "show {B} --json"
+in = "other"
+json = '{ "requirement": { "content": { "text": "two there" } } }'

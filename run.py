@@ -13,15 +13,19 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import tomllib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 TIMEOUT = 30
+SIGNALS = {"INT": signal.SIGINT, "TERM": signal.SIGTERM}
+# interrupted runs per step: a command of 100 ms takes about 10 s for all of them
+RUNS = 40
 ACTIONS = ("shall", "git", "write", "remove", "file")
 # the keys each kind of step accepts in addition to its action and "in"
 OPTIONS = {
-    "shall": {"exit", "json", "stdout", "stdin", "env"},
+    "shall": {"exit", "json", "stdout", "stdin", "env", "interrupt"},
     "git": {"exit", "stdout", "stdin", "env"},
     "write": {"content", "append"},
     "remove": set(),
@@ -46,6 +50,7 @@ UNORDERED = ("errors", "notices")
 
 running = set()
 running_lock = threading.Lock()
+stopping = threading.Event()
 
 
 class CaseError(Exception):
@@ -427,6 +432,11 @@ def check_step(step, bound, kinds):
         raise CaseError("'absent' can only be true")
     if "json" in step and "stdout" in step:
         raise CaseError("'json' and 'stdout' cannot both be given")
+    if "interrupt" in step:
+        if step["interrupt"] not in list(SIGNALS):
+            raise CaseError('\'interrupt\' must be "INT" or "TERM"')
+        if excluded := sorted({"exit", "json", "stdout"} & set(step)):
+            raise CaseError(f"'interrupt' and {excluded[0]!r} cannot both be given")
 
     step = dict(step)
     if "json" in step:
@@ -539,6 +549,8 @@ def make_environment(tmp):
     for key in ("LANGUAGE", "EDITOR", "VISUAL", "PAGER", "FORCE_COLOR", "CLICOLOR_FORCE"):
         env.pop(key, None)
     (tmp / "home").mkdir()
+    # an interrupted program leaves temporary files, which go away with the case
+    (tmp / "tmp").mkdir()
     config = tmp / "gitconfig"
     config.write_text(
         "[user]\n\tname = Test\n\temail = test@example.org\n"
@@ -548,6 +560,7 @@ def make_environment(tmp):
     )
     env |= {
         "HOME": str(tmp / "home"),
+        "TMPDIR": str(tmp / "tmp"),
         "GIT_CONFIG_GLOBAL": str(config),
         "GIT_CONFIG_NOSYSTEM": "1",
         # a case run below some other repository must not find it
@@ -566,8 +579,23 @@ def kill_group(process):
         pass
 
 
-def run_command(argv, cwd, env, stdin):
-    """Return (exit code, stdout, stderr) of a process that has no terminal."""
+def wait_for_group(process):
+    """Wait for the children of an interrupted program, which can outlive it."""
+    end = time.monotonic() + 2
+    while time.monotonic() < end:
+        try:
+            os.killpg(process.pid, 0)
+        except ProcessLookupError:
+            return
+        time.sleep(0.005)
+    kill_group(process)
+
+
+def run_command(argv, cwd, env, stdin, interrupt=None):
+    """Return (exit code, stdout, stderr) of a process that has no terminal.
+
+    interrupt is (signal, delay in seconds): signal the process group if it still runs then.
+    """
     try:
         process = subprocess.Popen(
             argv,
@@ -586,7 +614,17 @@ def run_command(argv, cwd, env, stdin):
     try:
         data = None if stdin is None else stdin.encode()
         try:
-            out, err = process.communicate(data, timeout=TIMEOUT)
+            if interrupt:
+                number, delay = interrupt
+                try:
+                    out, err = process.communicate(data, timeout=delay)
+                except subprocess.TimeoutExpired:
+                    os.killpg(process.pid, number)
+                    # the input is already on its way and must not be passed twice
+                    out, err = process.communicate(timeout=TIMEOUT)
+                wait_for_group(process)
+            else:
+                out, err = process.communicate(data, timeout=TIMEOUT)
         except subprocess.TimeoutExpired:
             timed_out = True
             kill_group(process)
@@ -623,6 +661,98 @@ def read_structured(path):
         raise StepFailure(f"not valid {kind}: {error}\ncontent: {show(text)}") from None
 
 
+def git_locks(root):
+    """Return the lock files in all Git directories below root."""
+    locks = set()
+    for head in root.rglob("HEAD"):
+        if (head.parent / "objects").is_dir():
+            for lock in head.parent.rglob("*.lock"):
+                # an empty file that is only used with flock does not block anybody
+                if not (lock.name == "shall.lock" and lock.stat().st_size == 0):
+                    locks.add(str(lock.relative_to(root)))
+    return sorted(locks)
+
+
+def git(cwd, env, *args):
+    return run_command(["git", *args], cwd, env, None)
+
+
+def leftovers(program, root, cwd, env, before, code):
+    """Return what a write command that ended with code left wrong."""
+    found = [f"lock file left: {lock}" for lock in git_locks(root)]
+    status, head, error = git(cwd, env, "rev-parse", "--verify", "HEAD")
+    if status:
+        found.append(f"HEAD cannot be read: {error.strip()}")
+    elif git(cwd, env, "merge-base", "--is-ancestor", before, "HEAD")[0]:
+        found.append(f"HEAD is {head.strip()}, which does not descend from {before}")
+    elif code == 0 and head.strip() == before:
+        found.append("exit code 0, but HEAD did not move")
+    status, out, error = git(cwd, env, "status", "--porcelain", "--untracked-files=all")
+    if status or out:
+        found.append(f"git status:\n{(out or error).rstrip()}")
+    status, out, error = run_command([str(program), "check"], cwd, env, None)
+    if status:
+        found.append(f"shall check failed with exit code {status}:\n{(out + error).rstrip()}")
+    return found
+
+
+def replace_tree(source, target):
+    if target.exists():
+        shutil.rmtree(target)
+    shutil.copytree(source, target, symlinks=True)
+
+
+def run_interrupted(step, program, root, cwd, env, extra, stdin, argv, report):
+    """Interrupt the command at many points in time and check what each run leaves behind.
+
+    Every run starts from the same copy of the case directory, put back at the same path, since a
+    repository can hold absolute paths of its remotes. The case goes on with the result of the
+    uninterrupted run.
+    """
+    number = SIGNALS[step["interrupt"]]
+    code, head, _ = git(cwd, env, "rev-parse", "--verify", "HEAD")
+    if code or git(cwd, env, "status", "--porcelain", "--untracked-files=all")[1]:
+        raise StepFailure("'interrupt' needs a clean repository with a commit before the step")
+    head = head.strip()
+    before, after, failed = (root.parent / name for name in ("before", "after", "failed"))
+    replace_tree(root, before)
+
+    start = time.monotonic()
+    report["result"] = run_command(argv, cwd, env | extra, stdin)
+    duration = time.monotonic() - start
+    code = report["result"][0]
+    if code:
+        raise StepFailure(f"exit code: expected 0 without a signal, got {code}")
+    found = leftovers(program, root, cwd, env, head, code)
+    if found:
+        raise StepFailure("without a signal:\n" + "\n".join(found))
+    replace_tree(root, after)
+
+    span = duration * 1.2 + 0.005
+    failures, first = 0, None
+    for index in range(RUNS):
+        if stopping.is_set():
+            break
+        replace_tree(before, root)
+        delay = span * index / (RUNS - 1)
+        result = run_command(argv, cwd, env | extra, stdin, (number, delay))
+        if found := leftovers(program, root, cwd, env, head, result[0]):
+            failures += 1
+            if not first:
+                first = (index, delay, result, found)
+                replace_tree(root, failed)
+    if first:
+        index, delay, report["result"], found = first
+        # for --keep: show the state that was found wrong
+        replace_tree(failed, root)
+        raise StepFailure(
+            f"{failures} of {RUNS} interrupted runs left something wrong, the first one:\n"
+            f"run {index + 1}, SIG{step['interrupt']} after {delay * 1000:.1f} ms "
+            f"(without a signal: {duration * 1000:.1f} ms)\n" + "\n".join(found)
+        )
+    replace_tree(after, root)
+
+
 def run_step(step, program, root, env, names, report):
     """Run one step and return the names bound afterwards. report collects what to print."""
     action = next(key for key in ACTIONS if key in step)
@@ -647,6 +777,9 @@ def run_step(step, program, root, env, names, report):
             report["env"] = shlex.join(f"{k}={v}" for k, v in sorted(extra.items()))
         stdin = substitute(step["stdin"], names) if "stdin" in step else None
         try:
+            if "interrupt" in step:
+                run_interrupted(step, program, root, cwd, env, extra, stdin, argv, report)
+                return names
             result = run_command(argv, cwd, env | extra, stdin)
         except StepFailure as failure:
             if len(failure.args) > 1:
@@ -741,6 +874,45 @@ def run_case(case, program, keep):
     return failure
 
 
+def restore_signals():
+    """Give SIGINT and SIGTERM their default in the programs that are started.
+
+    A shell without job control starts background jobs with SIGINT ignored, and children inherit
+    that. A signal with a handler, unlike an ignored one, is reset when a program is executed.
+    """
+    signal.pthread_sigmask(signal.SIG_UNBLOCK, SIGNALS.values())
+    if signal.getsignal(signal.SIGINT) == signal.SIG_IGN:
+        signal.signal(signal.SIGINT, signal.default_int_handler)
+    if signal.getsignal(signal.SIGTERM) == signal.SIG_IGN:
+        signal.signal(signal.SIGTERM, signal.SIG_DFL)
+
+
+def print_coverage(program, cases):
+    """Print the IDs of the active requirements that no case names."""
+    requirements = Path(__file__).resolve().parent / "requirements"
+    with tempfile.TemporaryDirectory() as tmp:
+        env = make_environment(Path(tmp).resolve())
+        try:
+            code, out, err = run_command([str(program), "list", "--json"], requirements, env, None)
+            if code:
+                raise StepFailure(f"exit code {code}: {(out + err).strip()}")
+            listed = parse_json(out)["requirements"]
+            active = {r["id"] for r in listed if r["status"] == "active"}
+        except (StepFailure, OSError, ValueError, KeyError, TypeError) as error:
+            print(f"error: cannot list {requirements}: {error}", file=sys.stderr)
+            return 2
+    named = {anchor.split(":")[0] for case in cases for anchor in case["checks"]}
+    for identifier in sorted(active - named):
+        print(identifier)
+    print(
+        f"{len(active & named)} of {len(active)} active requirements are named by a case",
+        file=sys.stderr,
+    )
+    if unknown := sorted(named - active):
+        print(f"named, but not active in requirements/: {' '.join(unknown)}", file=sys.stderr)
+    return 0
+
+
 def positive(text):
     number = int(text)
     if number < 1:
@@ -759,11 +931,18 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__,
         usage="%(prog)s <program> [case file or directory]... [-j N] [--keep]\n"
-        "       %(prog)s --anchors [case file or directory]...",
+        "       %(prog)s --anchors [case file or directory]...\n"
+        "       %(prog)s --coverage <program> [case file or directory]...",
         epilog="Exit codes: 0 all passed, 1 a case failed, 2 usage error or invalid case.",
     )
     parser.add_argument("arguments", nargs="*", help="the program to test, then the cases")
-    parser.add_argument("--anchors", action="store_true", help="print the anchors of the cases")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--anchors", action="store_true", help="print the anchors of the cases")
+    mode.add_argument(
+        "--coverage",
+        action="store_true",
+        help="print the active requirements that no case names, listed by the program",
+    )
     parser.add_argument("-j", "--jobs", type=positive, default=min(8, os.cpu_count() or 1))
     parser.add_argument("--keep", action="store_true", help="keep directories of failing cases")
     options = parser.parse_intermixed_args()
@@ -794,6 +973,9 @@ def main() -> int:
     if invalid:
         return 2
 
+    restore_signals()
+    if options.coverage:
+        return print_coverage(program, cases)
     if options.anchors:
         for anchor in sorted({anchor for case in cases for anchor in case["checks"]}):
             print(anchor)
@@ -810,6 +992,7 @@ def main() -> int:
             else:
                 print(f"ok   {display(case['path'])}", flush=True)
     except KeyboardInterrupt:
+        stopping.set()
         pool.shutdown(wait=False, cancel_futures=True)
         with running_lock:
             for process in running:

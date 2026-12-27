@@ -8,6 +8,7 @@ programming language and only use the command line and the files of a repository
 ./run.py /path/to/shall                 all cases
 ./run.py /path/to/shall cases/terms     only some of them
 ./run.py --anchors                      the anchors of all cases, for shall outdated
+./run.py --coverage /path/to/shall      the active requirements that no case names
 ```
 
 **The requirements are the only source.** A case never defines a rule, it only applies one and names
@@ -63,6 +64,7 @@ These keys can be added:
 | `stdin` | The input |
 | `in` | The directory, `work` if it is not given. It is created if necessary |
 | `env` | Additional environment variables |
+| `interrupt` | `"INT"` or `"TERM"`: interrupt a `shall` command with this signal |
 
 `in` starts at the directory of the case, which is the parent of `work`. The paths of `write`,
 `remove` and `file` start at the directory of `in`. None of them can leave the directory of the
@@ -71,12 +73,34 @@ case.
 `stdout` is meant for `git`. The text output of `shall` is for people and may change, so a case uses
 it only where a requirement defines the exact output.
 
+## Interrupted commands
+
+A step with `interrupt` checks that a write command, whenever a signal arrives, either completes its
+change or leaves the repository as a failed command does. It cannot have `exit`, `json` or `stdout`.
+Before the step, the repository must have a commit and nothing uncommitted.
+
+The runner keeps a copy of the directory of the case and measures the command once without a signal.
+This run must end with 0 and move `HEAD`. Then it runs the command 40 times, each time from the
+copy, which it puts back at the same place, so that the paths of remotes stay valid. The signal goes
+to the whole process group, as from a terminal, after a delay. The delays are spread evenly from 0
+to a bit more than the measured time. After each run:
+
+- `HEAD` is where it was, or a descendant of it. After the exit code 0 it has moved.
+- `git status --porcelain --untracked-files=all` shows nothing.
+- No Git repository in the case has a `*.lock` file, except an empty `shall.lock` used with `flock`.
+- `shall check` succeeds.
+
+Nothing else is said about the exit code, since a signal can arrive before a program is prepared for
+it or after its commit. A step that passes does not prove that there is no moment at which an
+interruption does harm, it only did not hit one. The case goes on with the result of the run without
+a signal.
+
 ## Environment
 
 Every case runs with the same settings, no matter who runs it: the Git user is `Test
 <test@example.org>`, the first branch is `main`, Git may use local paths as remotes, the locale is
 `C.UTF-8` and the time zone UTC. The settings of the user and variables such as `GIT_DIR` or
-`SHALL_AGENT` have no effect. There is no terminal, and a step may take 30 seconds.
+`SHALL_AGENT` have no effect. There is no terminal, and a command may take 30 seconds.
 
 ## Comparing JSON
 

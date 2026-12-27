@@ -1,0 +1,26 @@
+description = "A control character in SHALL_AGENT is refused like in any other string"
+checks = [
+    "sjkgnvrjvpwgxjxq:92795ef983266c0278e9a27c619453b29f3514eb40d8306093c91ffc69da8d7d",
+    "qxgprnwqzkgpwqmg:6078dd3e0b4d2b4ccc8326e2323247f9b02fd9e2e32a6492f1524480c48e673b",
+    "gknnrshnyqtjqqkp:fa8f7d6e4661123bea55aed2cb439e531050fc7c2a859a4d0d8ffdbaa3fb095f",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"
+
+[[step]]
+shall = "new --text x -m m"
+env = { SHALL_AGENT = "a\u0001b" }
+exit = 2
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"
+
+[[step]]
+git = "status --porcelain --untracked-files=all"
+stdout = ""

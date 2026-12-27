@@ -3,6 +3,8 @@
 
 import contextlib
 import io
+import signal
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -40,6 +42,42 @@ elif command == "fail":
     print("some output")
     print("some diagnostics", file=sys.stderr)
     sys.exit(3)
+"""
+
+
+# a write command on a real repository, which behaves in one of several ways under a signal
+WRITER = """#!/usr/bin/env python3
+import os, signal, subprocess, sys, time
+from pathlib import Path
+
+def git(*args):
+    subprocess.run(["git", *args], check=True, capture_output=True)
+
+def change():
+    with open("file", "a") as file:
+        file.write("line\\n")
+    git("add", "file")
+    git("commit", "-q", "-m", "change")
+
+signals = {signal.SIGINT, signal.SIGTERM}
+command, kind = sys.argv[1], Path(sys.argv[0]).name
+for number in signals:
+    signal.signal(number, signal.SIG_IGN if kind == "ignores" else signal.SIG_DFL)
+if command == "init":
+    git("init", "-q")
+    change()
+elif command == "new" and kind == "locks":
+    lock = Path(".git/refs/heads/other.lock")
+    lock.touch()
+    time.sleep(0.1)
+    change()
+    lock.unlink()
+elif command == "new" and kind != "idle":
+    time.sleep(0.05)
+    # the children of git inherit the mask, so the change cannot be cut in half
+    signal.pthread_sigmask(signal.SIG_BLOCK, signals)
+    change()
+    signal.pthread_sigmask(signal.SIG_UNBLOCK, signals)
 """
 
 
@@ -233,6 +271,8 @@ stdout = "none"
             for name in ("SHALL_X", "GIT_DIR", "XDG_Y"):
                 steps = f'[[step]]\nshall = "env {name}"\nstdout = "<unset>-"\n'
                 self.assertIn('got "<unset>"', self.run_steps(steps))
+            steps = '[[step]]\nshall = "env TMPDIR"\nstdout = "-"\n'
+            self.assertRegex(self.run_steps(steps), r"/shall-case-[^/]+/tmp")
 
     def test_failure_report_and_keep(self):
         report = self.run_steps('[[step]]\nshall = "fail"\n', keep=True)
@@ -293,6 +333,89 @@ stdout = "none"
     def test_case_directory_cannot_be_removed(self):
         report = self.run_steps('[[step]]\nremove = "."\nin = "."\n')
         self.assertIn("leaves the case directory", report)
+
+    def interrupt(self, kind, name, keep=False):
+        self.fake = self.tmp / kind
+        self.fake.write_text(WRITER, encoding="utf-8")
+        self.fake.chmod(0o755)
+        steps = (
+            '[[step]]\nshall = "init"\n'
+            f'[[step]]\nshall = "new"\ninterrupt = "{name}"\n'
+            '[[step]]\ngit = "rev-list --count HEAD"\nstdout = "2"\n'
+        )
+        with mock.patch.object(run, "RUNS", 12):
+            return self.run_steps(steps, keep)
+
+    def test_interrupted_command_that_behaves(self):
+        for kind in ("clean", "ignores"):
+            for name in ("INT", "TERM"):
+                with self.subTest(kind=kind, signal=name):
+                    self.assertIsNone(self.interrupt(kind, name))
+
+    def test_interrupted_command_that_leaves_a_lock(self):
+        for name in ("INT", "TERM"):
+            with self.subTest(name):
+                report = self.interrupt("locks", name, keep=True)
+                for part in (
+                    "of 12 interrupted runs",
+                    f"SIG{name} after",
+                    "lock file left: work/.git/refs/heads/other.lock",
+                    f"exit code: -{signal.Signals['SIG' + name].value}",
+                ):
+                    self.assertIn(part, report)
+                kept = Path(report.split("kept: ")[1])
+                self.assertTrue((kept / "work/.git/refs/heads/other.lock").is_file())
+                run.shutil.rmtree(kept.parent)
+
+    def test_interrupted_command_that_changes_nothing(self):
+        self.assertIn("exit code 0, but HEAD did not move", self.interrupt("idle", "INT"))
+
+    def test_interrupt_is_validated(self):
+        step = '[[step]]\nshall = "new"\ninterrupt = "INT"\n'
+        invalid = {
+            '"INT" or "TERM"': '[[step]]\nshall = "new"\ninterrupt = "KILL"\n',
+            "and 'exit'": step + "exit = 0\n",
+            "and 'json'": step + "json = '{}'\n",
+            "and 'stdout'": step + 'stdout = ""\n',
+            "makes no sense": '[[step]]\ngit = "status"\ninterrupt = "INT"\n',
+        }
+        for message, steps in invalid.items():
+            with self.subTest(message), self.assertRaisesRegex(run.CaseError, message):
+                run.load_case(self.case(steps))
+
+    def test_ignored_signals_are_not_passed_on(self):
+        self.fake.write_text(
+            "#!/usr/bin/env python3\nimport signal\n"
+            "print(signal.getsignal(signal.SIGINT) != signal.SIG_IGN,\n"
+            "      signal.getsignal(signal.SIGTERM) == signal.SIG_DFL)\n",
+            encoding="utf-8",
+        )
+        case = self.case('[[step]]\nshall = "x"\nstdout = "True True"\n')
+
+        def ignore():
+            signal.signal(signal.SIGINT, signal.SIG_IGN)
+            signal.signal(signal.SIGTERM, signal.SIG_IGN)
+
+        done = subprocess.run(
+            [sys.executable, run.__file__, str(self.fake), str(case)],
+            capture_output=True,
+            text=True,
+            preexec_fn=ignore,
+            check=False,
+        )
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+
+    def test_coverage(self):
+        listed = [(ID_A, "active"), (ID_B, "active"), ("j" * 16, "draft")]
+        answer = {"requirements": [{"id": i, "status": s} for i, s in listed]}
+        self.fake.write_text(
+            f"#!/usr/bin/env python3\nimport json\nprint(json.dumps({answer}))\n",
+            encoding="utf-8",
+        )
+        case = self.case('[[step]]\nshall = "x"\n')
+        code, out, err = self.main("--coverage", str(self.fake), str(case))
+        self.assertEqual((code, out), (0, ID_B + "\n"))
+        self.assertIn("1 of 2 active", err)
 
     def main(self, *argv):
         out, err = io.StringIO(), io.StringIO()

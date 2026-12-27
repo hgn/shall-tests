@@ -1,0 +1,20 @@
+description = "An interrupted modify leaves the old or the new version"
+checks = [
+    "ktqjkksgmrkwppnt:da09b195606e02871f99cdae7cb254aae12f327e294a9fc21204e2ee51af52c9",
+    "gknnrshnyqtjqqkp:fa8f7d6e4661123bea55aed2cb439e531050fc7c2a859a4d0d8ffdbaa3fb095f",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m first --json"
+json = '{ "changed": [ { "id": "<id A>" } ] }'
+
+[[step]]
+shall = "modify {A} --text two -m second"
+interrupt = "TERM"
+
+[[step]]
+shall = "show {A} --json"
+json = '{ "requirement": { "content": { "text": "two" } } }'
