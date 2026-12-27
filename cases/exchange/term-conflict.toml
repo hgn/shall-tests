@@ -1,0 +1,57 @@
+description = "Two copies that change the same term have to decide"
+checks = [
+    "tygqhgxqnmzhsjjv:4454b580db056245807ad23281ac4fdc057cccce7d3555ab4a8f46ea85a81e72",
+    "qhktqymqmkpvkmmt:c206f92bab3222568076ca7cb0c6d5639a99d78b0a60b6f125ef0e87ee2ceb51",
+    "nmrqtjkxhtmvwswm:ffe566ee1ac20ad892c779fd77fe325d1ee10c99070ad0529266447583bea98a",
+    "qnsgjgpwprjpkgss:f0df3f9b9153fc6092d0b551aeb40c9527459d1643c6815d289d3ca09973a672",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "term add 'Main system' --abbreviation MS --description 'The larger one.' -m first"
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+shall = "term modify MS --description 'From work.' -m work"
+
+[[step]]
+shall = "sync"
+
+[[step]]
+shall = "term modify MS --description 'From other.' -m other"
+in = "other"
+
+[[step]]
+shall = "sync --json"
+in = "other"
+exit = 1
+json = '''
+{ "commit": null, "conflicts": [],
+  "term-conflicts": [ { "mine": { "term": "Main system", "description": "From other." },
+                        "theirs": { "term": "Main system", "description": "From work." } } ] }
+'''
+
+[[step]]
+shall = "sync --theirs-term 'Main system' -m decided --json"
+in = "other"
+json = '{ "commit": "<commit>", "term-conflicts": [] }'
+
+[[step]]
+shall = "term show MS --log --json"
+in = "other"
+json = '''
+{ "terms": [ { "description": "From work.",
+               "log": [ { "message": "first" }, { "message": "other" }, { "message": "work" },
+                        { "message": "decided" } ] } ] }
+'''

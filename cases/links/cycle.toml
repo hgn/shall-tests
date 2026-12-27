@@ -1,0 +1,29 @@
+description = "A link that would close a cycle is refused"
+checks = [
+    "jqstqhjtkthrxxjx:f836d5452f74cb218554f378e5da378c785ad21c97cfc0a2bddf8ef142091517",
+    "sjhzhjyxtqsvsspk:a6c391b95c08a7b59e9841c34168d68fe5ff56e1b3b4846960113e736eba8377",
+    "strtpqmtksjmhvgn:13885ae64716e7089146670e5036ca6bccac3abf9685cfc403c6b20dbcc5e99a",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text 'one' -m add --json"
+json = '{ "changed": [ { "id": "<id A>", "to": "<hash A1>" } ] }'
+
+[[step]]
+shall = "new --text 'two' -m add --json"
+json = '{ "changed": [ { "id": "<id B>", "to": "<hash B1>" } ] }'
+
+[[step]]
+shall = "link {A} refines {B} -m first"
+
+[[step]]
+shall = "link {B} depends-on {A} -m second --json"
+exit = 2
+json = '{ "error": { "errors": [ { "code": "link-cycle", "ids": "<list>" } ] } }'
+
+[[step]]
+shall = "show {B} --json"
+json = '{ "requirement": { "links": [] } }'

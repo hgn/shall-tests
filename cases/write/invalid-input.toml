@@ -1,0 +1,14 @@
+description = "Input that is invalid in every repository fails with a message only"
+checks = [
+    "strtpqmtksjmhvgn:13885ae64716e7089146670e5036ca6bccac3abf9685cfc403c6b20dbcc5e99a",
+    "vsvxkwvryzmqhmsm:8c4089f3ef199315dd959d8c016edc68c381dc165d3416b8531e80f604806a3c",
+    "wwzqgsrpkjyxjwkj:618b25b3f97b66144fa968f9a8e3a998bd2cd05a8be1faab93dac957a5589828",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text '' -m first --json"
+exit = 2
+json = '{ "error": { "message": "<text>", "errors": "<absent>" } }'

@@ -1,0 +1,28 @@
+description = "Uncommitted changes of other files are neither lost nor committed"
+checks = [
+    "szjvjtjpkryjmryg:3e2b61b7c8f2af00a76e82d577a546d860d8ebfabfbfd6e4d520285b7fea4448",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+write = "staged.txt"
+content = "staged"
+
+[[step]]
+git = "add staged.txt"
+
+[[step]]
+write = "untracked.txt"
+content = "untracked"
+
+[[step]]
+shall = "new --text one -m first"
+
+[[step]]
+git = "status --porcelain"
+stdout = '''
+A  staged.txt
+?? untracked.txt
+'''

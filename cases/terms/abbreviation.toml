@@ -1,0 +1,25 @@
+description = "A term is found by its abbreviation, which no other term can use"
+checks = [
+    "qzpwxkgkgmwhkqjt:90b318e6283c6892bc71729f68647257a3dbc0432db2c9b41c9a326ab9789376",
+    "prnykxptsypzvnhp:55d9027b9b4b0f01ac8f4fa919b9bd0f11057f930764cc052f462bcca9963cb2",
+    "qgwthqvyxwhkpxnv:f375258b97bd98cb63383dc501950ecfdbc8ec41b475fbd5ed303e84f217f778",
+    "strtpqmtksjmhvgn:13885ae64716e7089146670e5036ca6bccac3abf9685cfc403c6b20dbcc5e99a",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "term add 'Main system' --abbreviation MS --description 'The larger one.' -m first"
+
+[[step]]
+shall = "term show ms --json"
+json = '''
+{ "terms": [ { "term": "Main system", "abbreviation": "MS", "status": "active",
+               "description": "The larger one." } ] }
+'''
+
+[[step]]
+shall = "term add ms --description other -m second --json"
+exit = 2
+json = '{ "error": { "message": "<text>", "errors": [ { "code": "term-duplicate", "ids": [] } ] } }'

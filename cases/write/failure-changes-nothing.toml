@@ -1,0 +1,26 @@
+description = "A command that fails leaves the repository unchanged"
+checks = [
+    "gknnrshnyqtjqqkp:fa8f7d6e4661123bea55aed2cb439e531050fc7c2a859a4d0d8ffdbaa3fb095f",
+    "strtpqmtksjmhvgn:13885ae64716e7089146670e5036ca6bccac3abf9685cfc403c6b20dbcc5e99a",
+    "zzwwzztrtrynxshn:7e3dc273811a574495f2becb78433dcab4e0a7b7b172a6f281edcd7d9ce4853a",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit C>"
+
+[[step]]
+shall = "new --text one --group nope -m first --json"
+exit = 2
+json = '{ "error": { "message": "<text>", "errors": [ { "code": "undeclared" } ] } }'
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit C>"
+
+[[step]]
+git = "status --porcelain"
+stdout = ""

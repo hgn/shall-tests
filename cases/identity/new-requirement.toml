@@ -1,0 +1,26 @@
+description = "A new requirement has an ID of 16 letters, the status draft, and the hash of its content as version"
+checks = [
+    "vjmpvzymgwmypswv:5e248095edfea3d6808a162713a4ebce7b781e84c2c72a930f56a94927bf4870",
+    "sqttjzkkntphqvvq:9671670a86afd55189aea3e0e52348472ac8fb51517f442766abee309e4587cb",
+    "gkxzmphnmwjsyhpy:52f30f37c9289cddcdacd5d0dbd3a0cf50671aa973b73bace42a815a91cd3479",
+    "phtmvgmgstvrynnz:830bfbca573700e0195ed8a3c474559682a4cf94cff4f85a458f96eecc164afe",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text 'The service responds within 50 ms.' -m first --json"
+json = '''
+{ "commit": "<commit>",
+  "changed": [ { "id": "<id A>", "from": null, "status": "draft",
+                 "to": "b31fd632b55e25a5d43042b5d2b837ffa297d93d9d1b676c366d1149d770ee0d" } ] }
+'''
+
+[[step]]
+file = "requirements/{A}/requirement.toml"
+json = '''
+{ "id": "<id A>", "status": "draft", "group": [], "labels": [], "rationale": "",
+  "content": { "text": "The service responds within 50 ms." },
+  "link": "<absent>", "attachment": "<absent>" }
+'''

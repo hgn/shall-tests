@@ -1,0 +1,35 @@
+description = "main is the local branch, origin/main the branch at the origin"
+checks = [
+    "ptvmgkwgjvqyjnqp:f4de2c77bc68ccd80356e4c42366974259a62a2110966a09f092db4194b2d584",
+    "mysvssjtspntjzsh:6bf0d217d23eb77792bf31257449acb8f279329aa70d5268f4126e1ae782ada1",
+    "mynyxtpsrxjmttmj:7016e931e0038b890e57a90d0ea75465066b85c95a4041f503aee99408b613e4",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit O>"
+
+[[step]]
+shall = "new --text 'one' -m add --json"
+json = '{ "changed": [ { "id": "<id A>", "to": "<hash A1>" } ] }'
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit L>"
+
+[[step]]
+shall = "diff --since-branch main --json"
+json = '{ "from": { "commit": "{L}" }, "to": null, "new": [] }'
+
+[[step]]
+shall = "diff --since-branch origin/main --json"
+json = '{ "from": { "commit": "{O}" }, "to": null, "new": "<list>" }'
