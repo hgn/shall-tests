@@ -65,16 +65,17 @@ These keys can be added:
 | `env` | Additional environment variables |
 
 `in` starts at the directory of the case, which is the parent of `work`. The paths of `write`,
-`remove` and `file` start at the directory of `in`. None of them can leave the directory of the case.
+`remove` and `file` start at the directory of `in`. None of them can leave the directory of the
+case.
 
 `stdout` is meant for `git`. The text output of `shall` is for people and may change, so a case uses
 it only where a requirement defines the exact output.
 
 ## Environment
 
-Every case runs with the same settings, no matter who runs it: the Git user is
-`Test <test@example.org>`, the first branch is `main`, Git may use local paths as remotes, the locale
-is `C.UTF-8` and the time zone UTC. The settings of the user and variables such as `GIT_DIR` or
+Every case runs with the same settings, no matter who runs it: the Git user is `Test
+<test@example.org>`, the first branch is `main`, Git may use local paths as remotes, the locale is
+`C.UTF-8` and the time zone UTC. The settings of the user and variables such as `GIT_DIR` or
 `SHALL_AGENT` have no effect. There is no terminal, and a step may take 30 seconds.
 
 ## Comparing JSON
@@ -93,8 +94,8 @@ is `C.UTF-8` and the time zone UTC. The settings of the user and variables such 
 
 In JSON a placeholder is always the whole string, in `stdout` it can be a part of the output. A name
 starts with a capital letter, followed by letters and digits. `{A}` in a later step stands for the
-value with this name, also as a part of a string, and `{A:8}` for its first 8 characters. Messages are never compared, since the
-requirements do not define their wording.
+value with this name, also as a part of a string, and `{A:8}` for its first 8 characters. Messages
+are never compared, since the requirements do not define their wording.
 
 ## License
 
