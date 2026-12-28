@@ -1,0 +1,72 @@
+description = "Without a branch nothing can be changed, but everything can be read"
+checks = [
+    "tnpthvqxtgkgnqjy:146ac5afd4855948889fa9ccf7b6086fe7fc4afcde3cc2bfc904963df70c7988",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>"}]}'
+
+[[step]]
+git = "checkout -q --detach"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"
+
+[[step]]
+shall = "new --text three -m add"
+exit = 2
+
+[[step]]
+shall = "modify {A} --text changed -m m"
+exit = 2
+
+[[step]]
+shall = "link {A} refines {B} -m m"
+exit = 2
+
+[[step]]
+shall = "group add gui -m m"
+exit = 2
+
+[[step]]
+shall = "term add Brake --description d -m m"
+exit = 2
+
+[[step]]
+shall = "snapshot new --name s"
+exit = 2
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"
+
+[[step]]
+git = "status --porcelain --untracked-files=all"
+stdout = ""
+
+[[step]]
+shall = "show {A} --json"
+json = '{"requirement": {"id": "req-{A}", "content": {"text": "one"}}}'
+
+[[step]]
+shall = "check --history --json"
+json = '{"errors": []}'
+
+[[step]]
+shall = "outdated {A}:{A1} --json"
+json = '{"current": 1}'
+
+[[step]]
+shall = "plumbing branch main"
+
+[[step]]
+shall = "modify {A} --text changed -m m"
