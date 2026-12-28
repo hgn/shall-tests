@@ -1,0 +1,88 @@
+description = "Fetching fails as long as the commit at which a partner is used is missing"
+checks = [
+    "wqqrtnsgmmphzjqj:76e569041bfe3688157d70de460eb8b845c07fa125a698d443e51678a19c9bec",
+]
+
+[[step]]
+shall = "init"
+in = "sensor"
+
+[[step]]
+shall = "new --text one -m add"
+in = "sensor"
+
+[[step]]
+git = "clone -q --bare sensor short.git"
+in = "."
+
+[[step]]
+shall = "new --text two -m add"
+in = "sensor"
+
+[[step]]
+git = "clone -q --bare sensor full.git"
+in = "."
+
+[[step]]
+git = "init -q --bare origin.git"
+in = "."
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "remote add sensor ../full.git -m partner"
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+git = "clone -q origin.git copy"
+in = "."
+
+[[step]]
+git = "clone -q --bare full.git kept.git"
+in = "."
+
+[[step]]
+remove = "full.git"
+in = "."
+
+[[step]]
+shall = "plumbing fetch --json"
+in = "copy"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "plumbing fetch"
+in = "copy"
+exit = 2
+contains = ["sensor"]
+
+[[step]]
+git = "clone -q --bare short.git full.git"
+in = "."
+
+[[step]]
+shall = "plumbing fetch"
+in = "copy"
+exit = 2
+contains = ["sensor"]
+
+[[step]]
+remove = "full.git"
+in = "."
+
+[[step]]
+git = "clone -q --bare kept.git full.git"
+in = "."
+
+[[step]]
+shall = "plumbing fetch"
+in = "copy"
+
+[[step]]
+shall = "check --json"
+in = "copy"
+json = '{"errors": []}'

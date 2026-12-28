@@ -224,6 +224,26 @@ def test_same_seed_same_actions(tmp_path, name):
     assert journals[0] == journals[1]
 
 
+def test_mixed_reads():
+    agents = importlib.import_module("scenarios.agents")
+
+    def requirement(name, version="1", text="t", links=()):
+        return {
+            "id": name,
+            "version": version,
+            "content": {"text": text},
+            "links": [{"type": "depends-on", "target": t} for t in links],
+            "backlinks": [],
+        }
+
+    seen = {}
+    assert agents.mixed([requirement("a")], seen) == []
+    assert agents.mixed([requirement("a", "2")], seen) == []
+    faults = agents.mixed([requirement("a"), requirement("a", "2", text="", links="b")], seen)
+    assert len(faults) == 4
+    assert agents.mixed([], seen) == ["a requirement that was seen is gone"]
+
+
 def test_anchors_are_listed():
     spec = importlib.util.spec_from_file_location("runner", ROOT / "run-scenarios.py")
     runner = importlib.util.module_from_spec(spec)

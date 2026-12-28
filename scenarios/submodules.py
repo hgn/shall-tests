@@ -19,6 +19,10 @@ RELATIVE = (
     "zvtmhqqmrqmrkxgh:e8fd9e2d65a6fa5dba1e591e76e86f214f2624931b78df3e1913a5c7056fb947",
     "wznjnmnmxmygxrsz:a8ca98e8d724561ee5e87dcacd774f1586c3835ac07a2f80a02e239eab66de9b",
 )
+# fetch fails and names the partners that it cannot fetch or that are still missing afterwards
+INCOMPLETE = (
+    "wqqrtnsgmmphzjqj:76e569041bfe3688157d70de460eb8b845c07fa125a698d443e51678a19c9bec"
+)
 WITHOUT_BRANCH = (
     "tnpthvqxtgkgnqjy:146ac5afd4855948889fa9ccf7b6086fe7fc4afcde3cc2bfc904963df70c7988",
 )
@@ -44,6 +48,7 @@ class System:
         self.current = {}
         self.states = {}
         self.changes = {}
+        self.fetch_faults = []
         for product, partners in PRODUCTS.items():
             origin = land.origin(product)
             # the workspace of the owners, where the relative addresses of partners lead
@@ -130,14 +135,21 @@ class Project:
         if not PRODUCTS[product]:
             return
         sub = self.sub(product)
-        sub.shall("plumbing", "fetch", why=WITHOUT_BRANCH)
-        if not self.missing(product):
+        result = sub.shall("plumbing", "fetch", expect=(0, 2), why=WITHOUT_BRANCH)
+        missing = self.missing(product)
+        if not missing:
+            if result.code:
+                raise landscape.Violation("partners", [product, str(result)], RELATIVE)
             return
-        self.land.note(
-            "a submodule cannot fetch a partner commit that its sibling submodule only has as "
-            "origin/main, plumbing fetch succeeds and remote-missing stays",
-            RELATIVE,
-        )
+        # which partners it is about, the names are data and not wording
+        names = [p for p in PRODUCTS[product] if any(p in message for message in missing)]
+        message = result.data.get("error", {}).get("message", "")
+        if result.code != 2:
+            fault = f"{product}: fetch ends with {result.code} and leaves {names} missing"
+            self.system.fetch_faults.append((fault, str(result)))
+        elif unnamed := [n for n in names if n not in message]:
+            fault = f"{product}: the failed fetch does not name {unnamed}"
+            self.system.fetch_faults.append((fault, str(result)))
         # what a person can do: bring the branch of the siblings up to date
         for partner in PRODUCTS[product]:
             sibling = self.adopt(partner)
@@ -294,3 +306,7 @@ def run(land, rng):
     project.outdated("brake")
     commit("state after work in a submodule")
     project.checkpoint()
+    if system.fetch_faults:
+        faults, examples = zip(*system.fetch_faults)
+        details = ["\n".join(faults), examples[0]]
+        raise landscape.Violation("incomplete fetch", details, [INCOMPLETE])

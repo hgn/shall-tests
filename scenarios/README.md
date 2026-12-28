@@ -45,14 +45,14 @@ also uses `sensor`, so that `vehicle` reaches `sensor` on two ways.
 
 | Name | Kind | What happens | What could go wrong |
 |---|---|---|---|
-| `submodules` | scheduled | A software project includes all five repositories as Git submodules and has code with anchors. Products move on, the project follows later, one by one. An old state of the project is checked out and built again. | Wrong state is compared, old anchors become unknown, a new clone with submodules differs from the old one, relative addresses of partners |
+| `submodules` | scheduled | A software project includes all five repositories as Git submodules and has code with anchors. Products move on, the project follows later, one by one. An old state of the project is checked out and built again. | Wrong state is compared, old anchors become unknown, a new clone with submodules differs from the old one, relative addresses of partners, a fetch that succeeds and leaves a partner missing |
 | `detached` | scheduled | Somebody writes and exchanges inside of a submodule, where no branch is checked out, then the project updates its submodules. | A change is reported as successful and then lost |
 | `partners` | scheduled | `vehicle` and `gateway` use different states of `sensor`. Requirements that others build on are changed and retired. Two people move the same partner at the same time. | Diverging states go unnoticed, or the merge takes the older one |
 | `team` | scheduled | Five people with their own copies create, change, link and retire requirements, exchange at different times, and decide conflicts for one side or the other. | Lost changes, copies that never become equal, decisions that come back |
 | `structure` | scheduled | One person renames groups, labels and fields and removes terms, while others still use them in copies that are days old. | A merge that is invalid, or work that can no longer be sent |
 | `crossing` | scheduled | Two changes that are fine alone but not together: links that form a cycle, a link to something just retired, a declaration removed on one side and used on the other, the same snapshot name twice. | An invalid state reaches the origin, or somebody cannot continue afterwards |
 | `branches` | scheduled | Long-lived branches in their own worktrees are merged in both directions several times. A release is frozen as a snapshot and compared later. | Log entries twice or missing, a wrong common ancestor, a snapshot that changes |
-| `agents` | race | Eight agents write in the same directory at the same time, while others read. | Lost changes, broken index, a reader that sees half a change |
+| `agents` | race | Eight agents write in the same directory at the same time, while others read. | Lost changes, broken index, a reader that sees half a change or fails because of a write |
 | `rush` | race | Eight copies call `shall sync` at the same moment, again and again, until everyone has everything. | Someone fails only because others were faster |
 | `outage` | race | Commands are killed with SIGKILL at random moments, partners cannot be reached, a push is refused. Then work goes on. | A copy that needs repair by hand, a half-finished merge |
 
