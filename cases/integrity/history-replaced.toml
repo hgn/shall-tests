@@ -1,0 +1,46 @@
+description = "Replacement objects of Git do not hide a change of the history"
+checks = [
+    "wrgjvpmpjmmjthtw:b7ad2c99d7a9ebc4cb59e625dce1dc92d727ce88e4411264eddc5073c9c56903",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit G>"
+
+[[step]]
+remove = "requirements/{A}"
+
+[[step]]
+write = "shall.index"
+content = ""
+
+[[step]]
+git = "add -A"
+
+[[step]]
+git = "commit -q -m forged"
+env = { SHALL_COMMIT = "1" }
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit F>"
+
+[[step]]
+shall = "check --history --json"
+exit = 1
+json = '{"errors": [{"code": "history", "ids": ["{A}"]}]}'
+
+[[step]]
+git = "replace {F} {G}"
+
+[[step]]
+shall = "check --history --json"
+exit = 1
+json = '{"errors": [{"code": "history", "ids": ["{A}"]}]}'

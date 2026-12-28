@@ -1,0 +1,111 @@
+description = "Every Shall file has to be committed before a write command"
+checks = [
+    "nkzyqmhzgvjkmznm:c65bf7bef0cf945432667215da9dc3d7b8d3bf57d66b329862aab5878caa4ee1",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "snapshot new --name s1"
+
+[[step]]
+write = "shall.toml"
+content = '''
+# x
+'''
+append = true
+
+[[step]]
+shall = "new --text two -m m --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+git = "checkout -q -- ."
+
+[[step]]
+write = ".gitattributes"
+content = '''
+# x
+'''
+append = true
+
+[[step]]
+shall = "new --text two -m m --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+git = "checkout -q -- ."
+
+[[step]]
+write = "shall.index"
+content = '''
+x
+'''
+append = true
+
+[[step]]
+shall = "new --text two -m m --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+git = "checkout -q -- ."
+
+[[step]]
+write = "requirements/{A}/log.toml"
+content = '''
+# x
+'''
+append = true
+
+[[step]]
+shall = "new --text two -m m --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+git = "checkout -q -- ."
+
+[[step]]
+write = "snapshots/new"
+content = '''
+x
+'''
+
+[[step]]
+shall = "new --text two -m m --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+remove = "snapshots/new"
+
+[[step]]
+write = "terms/new"
+content = '''
+x
+'''
+
+[[step]]
+shall = "new --text two -m m --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+remove = "terms/new"
+
+[[step]]
+write = "other.txt"
+content = '''
+x
+'''
+
+[[step]]
+shall = "new --text two -m m"

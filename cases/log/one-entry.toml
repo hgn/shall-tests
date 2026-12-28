@@ -1,0 +1,52 @@
+description = "A command adds one entry, and nothing is ever taken away"
+checks = [
+    "mmrjtmwzzyxyhnzr:130174dff9ecac9efbbcdf5c9801d92bfea39c442d499ac0bd733e42cc2c1e19",
+    "sqkgmpqnvxvqwhtr:466506059671485d74fa46e7724325c22a46edd2f0ecc662d99dc438c0d0be54",
+    "zsnzwxnwzxhgjgmr:40ac5cf5383cc6418991028cc6a1e3d3c125e6b6ca6bd04adbae7c7380b6a415",
+    "zthwyrmjgqnwzrkj:2cbe82aed6c7d75eb9c9a24e54fb092231596f19ccb5a31bf91dc1cb8ae775b7",
+    "gyrtgnqkpnrwhwmv:b6db6c5406121ef3a5b51505a918cbf49cdcc983f853031143d557f5b24f90eb",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "label add l"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "modify {A} --text two --rationale why --labels l --status active -m second"
+
+[[step]]
+shall = "modify {A} --status retired -m third"
+
+[[step]]
+shall = "show {A} --log --json"
+json = '''
+{"requirement": {"log": [{"id": "<hash L1>"}, {"id": "<hash L2>"}, {"id": "<hash L3>"}]}}
+'''
+
+[[step]]
+file = "requirements/{A}/log.toml"
+json = '''
+{
+  "entry": [
+    {"id": "{L1}", "message": "add"},
+    {"id": "{L2}", "message": "second"},
+    {"id": "{L3}", "message": "third"}
+  ]
+}
+'''
+
+[[step]]
+file = "shall.index"
+text = '''
+{A} {L3}
+'''
+
+[[step]]
+shall = "show {A} --json"
+json = '{"requirement": {"status": "retired"}}'

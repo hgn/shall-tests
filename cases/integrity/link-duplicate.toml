@@ -1,0 +1,86 @@
+description = "The same link twice is an error"
+checks = [
+    "nymmzmkrkxjjrtkg:504ee5cfd38fe32a451b450331c1813e66b0f9a351710b2b9d6796ce4c69eaaa",
+    "xwhkpsqhnjwwmhrk:4bf6ee06a427134cfa05c861b1cf99f39c10e19a21c58fc3bbf21233efbed9ad",
+    "ywyhtpvyrjgvrhpp:774847db1b09e32d43fc61037395fb15fe1ea08de93e62b9cc71f2c7b5cb8257",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/requirement.toml"
+content = '''
+id = "ghjkghjkghjkghjk"
+status = "draft"
+group = []
+labels = []
+rationale = ""
+[content]
+text = "one"
+'''
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/log.toml"
+content = '''
+[[entry]]
+id = "b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a04"
+prev = []
+version = "5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "add"
+[entry.set]
+status = "draft"
+group = []
+labels = []
+rationale = ""
+'''
+
+[[step]]
+write = "requirements/mnpqmnpqmnpqmnpq/requirement.toml"
+content = '''
+id = "mnpqmnpqmnpqmnpq"
+status = "draft"
+group = []
+labels = []
+rationale = ""
+[content]
+text = "two"
+[[link]]
+type = "refines"
+target = "ghjkghjkghjkghjk"
+[[link]]
+type = "refines"
+target = "ghjkghjkghjkghjk"
+'''
+
+[[step]]
+write = "requirements/mnpqmnpqmnpqmnpq/log.toml"
+content = '''
+[[entry]]
+id = "830fd8d74c5a2741582c4a1e0269187bb7ed3ddbd87700dad570ee12e5749743"
+prev = []
+version = "d039f9902822fcdcc6f5c05a7b694296f03ff409e2c30aa401d8eb2f2f55db5f"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "add"
+link-add = ["refines ghjkghjkghjkghjk"]
+[entry.set]
+status = "draft"
+group = []
+labels = []
+rationale = ""
+'''
+
+[[step]]
+write = "shall.index"
+content = '''
+ghjkghjkghjkghjk b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a04
+mnpqmnpqmnpqmnpq 830fd8d74c5a2741582c4a1e0269187bb7ed3ddbd87700dad570ee12e5749743
+'''
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "link-duplicate", "ids": ["mnpqmnpqmnpqmnpq"]}]}'

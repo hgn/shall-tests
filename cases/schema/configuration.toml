@@ -1,0 +1,73 @@
+description = "JSON of the commands for declarations and terms"
+checks = [
+    "xrxzkvzhrrpjgwyp:0deae98f1aef267dca9cf30ce549eaa869c1c424a6a768fc4922fb0cc8b5f6b8",
+    "gkwyygkgvgrgmzqt:d0e36e7c2801a6668aac80f9a67920965f46f3d84a91515ae7b3c244f3f264ce",
+    "qnrnzvpwzxwwgkpp:f3303911c0f0b7ab3aa4e6cc7ba307358cce14ca90e15cb301b8704743bb8e7b",
+    "tgvvnkgmmzwhwvph:6fe03d37fb9d9863cabff27c316dc22a5537aeb849dfa32a3cda2f08c582347b",
+    "zqspxskgtqyzzvwm:5a208856b2a2259e691955edb6b3989763ba36d24c55883051d2a975b423cf1c",
+    "mghmqtgrypmwhqwt:94ac79c766f369d2afede132de2381bfca3246da6d7157c876b5cd5a5fa5ce3f",
+    "hmmpnxmrgpwgqszm:070360294c11debe43a4271bf38402d6353a09a8c424ce838de06deca66680b7",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "group --json"
+schema = "xrxzkvzhrrpjgwyp"
+
+[[step]]
+shall = "group add g --json"
+schema = "xrxzkvzhrrpjgwyp"
+
+[[step]]
+shall = "group remove g --json"
+schema = "xrxzkvzhrrpjgwyp"
+
+[[step]]
+shall = "label --json"
+schema = "gkwyygkgvgrgmzqt"
+
+[[step]]
+shall = "label add l --json"
+schema = "gkwyygkgvgrgmzqt"
+
+[[step]]
+shall = "label remove l --json"
+schema = "gkwyygkgvgrgmzqt"
+
+[[step]]
+shall = "field --json"
+schema = "qnrnzvpwzxwwgkpp"
+
+[[step]]
+shall = "field add x-team --type string --default core --json"
+schema = "qnrnzvpwzxwwgkpp"
+
+[[step]]
+shall = "field remove x-team --json"
+schema = "qnrnzvpwzxwwgkpp"
+
+[[step]]
+shall = "term --json"
+schema = "tgvvnkgmmzwhwvph"
+
+[[step]]
+shall = "term add 'Main system' --abbreviation MS --description d -m m --json"
+schema = "zqspxskgtqyzzvwm"
+
+[[step]]
+shall = "term modify MS --description e -m m --json"
+schema = "zqspxskgtqyzzvwm"
+
+[[step]]
+shall = "term show MS --log --json"
+schema = "tgvvnkgmmzwhwvph"
+
+[[step]]
+shall = "term remove MS -m m --json"
+schema = "zqspxskgtqyzzvwm"
+
+[[step]]
+shall = "term --all --json"
+schema = "tgvvnkgmmzwhwvph"

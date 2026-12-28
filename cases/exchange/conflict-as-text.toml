@@ -1,0 +1,53 @@
+description = "Without a terminal, sync lists conflicts and how to decide them"
+checks = [
+    "jjphwjpggrkzmkyk:c9e907c70bd2e93294eb35342a8dc4f1cc10f43055831ea3ecd7f05542e62f9d",
+    "pqprpyjgsjvymtzz:2d2b095325e9c413be81b882fe1cf51c4429591a33e4def92c316bac0912a834",
+    "qhhrnywzsjzrkzqp:50908df19004abb7d36643785d672c459bfccb6cc5437574081034061ea4c1d1",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+shall = "modify {A} --text 'from here' -m m"
+
+[[step]]
+shall = "sync"
+
+[[step]]
+shall = "modify {A} --text 'from there' -m m"
+in = "other"
+
+[[step]]
+shall = "sync"
+exit = 1
+contains = ["{A:8}", "from here", "from there", "shall sync", "--mine", "--theirs"]
+in = "other"
+
+[[step]]
+git = "status --porcelain --untracked-files=all"
+stdout = ""
+in = "other"
+
+[[step]]
+shall = "show {A} --json"
+json = '{"requirement": {"content": {"text": "from there"}}}'
+in = "other"

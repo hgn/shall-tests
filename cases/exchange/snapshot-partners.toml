@@ -1,0 +1,69 @@
+description = "sync also brings the partner of an old snapshot"
+checks = [
+    "zthxkmphnvsjqpwz:cc13ab7fca50931a5c668583a24ea15152d1711e84e92b240ff732149b669a7a",
+]
+
+[[step]]
+git = "init -q --bare ../partner.git"
+
+[[step]]
+shall = "init"
+in = "partner"
+
+[[step]]
+shall = "new --text shared -m add --json"
+json = '{"changed": [{"id": "<id P>", "to": "<hash P1>"}]}'
+in = "partner"
+
+[[step]]
+shall = "sync ../partner.git"
+in = "partner"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit C1>"
+in = "partner"
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "remote add sys ../partner.git"
+
+[[step]]
+shall = "snapshot new --name s1"
+
+[[step]]
+shall = "modify {P} --text changed -m m"
+in = "partner"
+
+[[step]]
+shall = "sync"
+in = "partner"
+
+[[step]]
+shall = "remote update sys"
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+git = "clone -q origin.git copy"
+in = "."
+
+[[step]]
+shall = "sync"
+in = "copy"
+
+[[step]]
+shall = "show {P} --snapshot s1 --json"
+json = '{"requirement": {"content": {"text": "shared"}}, "errors": "<absent>"}'
+in = "copy"
+
+[[step]]
+shall = "show {P} --json"
+json = '{"requirement": {"content": {"text": "changed"}}}'
+in = "copy"

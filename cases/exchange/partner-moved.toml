@@ -1,0 +1,92 @@
+description = "After a merge the later commit of a partner counts"
+checks = [
+    "hhwhmxpvvshghmrk:a834bc8d751a0ccaa2b10d03e0626bef9f81c9b429d2e738a20de6639e45c2fd",
+]
+
+[[step]]
+git = "init -q --bare ../partner.git"
+
+[[step]]
+shall = "init"
+in = "partner"
+
+[[step]]
+shall = "new --text shared -m add --json"
+json = '{"changed": [{"id": "<id P>", "to": "<hash P1>"}]}'
+in = "partner"
+
+[[step]]
+shall = "sync ../partner.git"
+in = "partner"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit C1>"
+in = "partner"
+
+[[step]]
+shall = "modify {P} --text second -m m"
+in = "partner"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit C2>"
+in = "partner"
+
+[[step]]
+shall = "modify {P} --text third -m m"
+in = "partner"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit C3>"
+in = "partner"
+
+[[step]]
+shall = "sync"
+in = "partner"
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "remote add sys ../partner.git"
+
+[[step]]
+shall = "remote update sys {C1}"
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+shall = "remote update sys {C2}"
+
+[[step]]
+shall = "sync"
+
+[[step]]
+shall = "remote update sys {C3}"
+in = "other"
+
+[[step]]
+shall = "sync"
+in = "other"
+
+[[step]]
+shall = "remote --json"
+json = '{"remotes": [{"commit": "{C3}"}]}'
+in = "other"
+
+[[step]]
+shall = "sync"
+
+[[step]]
+shall = "remote --json"
+json = '{"remotes": [{"commit": "{C3}"}]}'

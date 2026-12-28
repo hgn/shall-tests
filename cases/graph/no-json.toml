@@ -1,0 +1,17 @@
+description = "shall graph has no JSON output"
+checks = [
+    "pynthvrmqjvmrwvw:8ee6a740fdf6e337d9df63a7d95644dac7b2d2da36ed017e493804ae634e38d4",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "graph --json"
+exit = 2
+contains = ["error"]
+lacks = ["{A:8}"]

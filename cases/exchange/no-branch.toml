@@ -1,0 +1,21 @@
+description = "sync needs a branch"
+checks = [
+    "thqykppyzqvmvhkv:b11a6be76a31e5b701b52c390f5b5d032226e07c8274250df911862d1cb6b616",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+git = "checkout -q --detach"
+
+[[step]]
+shall = "sync --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'

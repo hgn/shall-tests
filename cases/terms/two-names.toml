@@ -1,0 +1,21 @@
+description = "The abbreviation is a second name of the same entry"
+checks = [
+    "hysyvpvsmrjqjxnk:560b402753e6664d5362f539df0080a78bd6b19cc393c3b5b9d1be1a1c1d8979",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "term add 'Main system' --abbreviation MS --description first -m m"
+
+[[step]]
+shall = "term modify MS --description second -m m"
+
+[[step]]
+shall = "term show 'Main system' --json"
+json = '{"terms": [{"term": "Main system", "abbreviation": "MS", "description": "second"}]}'
+
+[[step]]
+shall = "term show MS --json"
+json = '{"terms": [{"term": "Main system", "description": "second"}]}'

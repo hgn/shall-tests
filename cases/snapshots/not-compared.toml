@@ -1,0 +1,79 @@
+description = "The state in a snapshot is not checked against its configuration"
+checks = [
+    "wyvyrgytqyjyzppx:183594586bbaad74f9d2b0f8606904132d18fd0f7e5c32aeb13666bcfe35b11e",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "group add g"
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/requirement.toml"
+content = '''
+id = "ghjkghjkghjkghjk"
+status = "draft"
+group = ["g"]
+labels = []
+rationale = ""
+[content]
+text = "one"
+'''
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/log.toml"
+content = '''
+[[entry]]
+id = "53188f05c8d01c0da26eb0af6fcedc55ba6a93b9cea378b9e1e8194c1742886a"
+prev = []
+version = "5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "add"
+[entry.set]
+status = "draft"
+group = ["g"]
+labels = []
+rationale = ""
+'''
+
+[[step]]
+write = "shall.index"
+content = '''
+ghjkghjkghjkghjk 53188f05c8d01c0da26eb0af6fcedc55ba6a93b9cea378b9e1e8194c1742886a
+'''
+
+[[step]]
+write = "snapshots/2026-12-25-f9409ceb/meta.toml"
+content = '''
+id = "f9409cebf14d3176cef45302c9e668e13200821a22406693c46d1fd28ef44d80"
+name = "s1"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+refs = "0ddc17ad28bfd35e0f101311165405a2f0ddff19bd4c98c252eae097cb613e3b"
+config = "295e5e0d240ae508de24a1914f25c60ee50d8cbff6906e0f84bdcde2ed5e29a4"
+'''
+
+[[step]]
+write = "snapshots/2026-12-25-f9409ceb/refs.txt"
+content = '''
+ghjkghjkghjkghjk:5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77 53188f05c8d01c0da26eb0af6fcedc55ba6a93b9cea378b9e1e8194c1742886a
+'''
+
+[[step]]
+write = "snapshots/2026-12-25-f9409ceb/shall.toml"
+content = '''
+spec-version = "0.1"
+'''
+
+[[step]]
+git = "add -A"
+
+[[step]]
+git = "commit -q -m forged"
+env = { SHALL_COMMIT = "1" }
+
+[[step]]
+shall = "check --json"
+json = '{"errors": []}'

@@ -1,0 +1,25 @@
+description = "The text output of shall term is a table"
+checks = [
+    "nkvqtstywwkngyjx:bf9b3b3208cca005b5982eb5b9a1d29eb471826d93fdf07306be77d04a2365a1",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "term add 'Main system' --abbreviation MS --description 'The larger one.' -m m"
+
+[[step]]
+shall = "term add Old --description Gone. -m m"
+
+[[step]]
+shall = "term remove Old -m m"
+
+[[step]]
+shall = "term"
+contains = ["TERM", "ABBREVIATION", "DESCRIPTION", "Main system"]
+lacks = ["Gone."]
+
+[[step]]
+shall = "term --all"
+contains = ["Gone.", "active", "removed"]

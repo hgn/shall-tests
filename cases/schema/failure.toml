@@ -1,0 +1,60 @@
+description = "JSON of a command that fails"
+checks = [
+    "htrmwhmhkhzyqtsp:47e9e2bcfacc683209e0d0c0e6dc5e0444dd35086e383592b8b6e553f94dc70d",
+    "mghmqtgrypmwhqwt:94ac79c766f369d2afede132de2381bfca3246da6d7157c876b5cd5a5fa5ce3f",
+    "hmmpnxmrgpwgqszm:070360294c11debe43a4271bf38402d6353a09a8c424ce838de06deca66680b7",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "group add g"
+
+[[step]]
+shall = "new --text one --group g -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+shall = "show qqqqqqqqqqqqqqqq --json"
+exit = 2
+schema = "htrmwhmhkhzyqtsp"
+
+[[step]]
+shall = "new --text '' -m m --json"
+exit = 2
+schema = "htrmwhmhkhzyqtsp"
+
+[[step]]
+shall = "nonsense --json"
+exit = 2
+schema = "htrmwhmhkhzyqtsp"
+
+[[step]]
+shall = "group remove g --json"
+exit = 2
+schema = "htrmwhmhkhzyqtsp"
+
+[[step]]
+shall = "link {A} refines {B} -m m"
+
+[[step]]
+shall = "link {B} refines {A} -m m --json"
+exit = 2
+schema = "htrmwhmhkhzyqtsp"
+
+[[step]]
+write = "requirements/{A}/requirement.toml"
+content = '''
+bogus = 1
+'''
+append = true
+
+[[step]]
+shall = "new --text x -m m --json"
+exit = 2
+schema = "htrmwhmhkhzyqtsp"

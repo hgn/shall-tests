@@ -1,0 +1,65 @@
+description = "JSON of the plumbing commands"
+checks = [
+    "gksrwqnsypjhvyjm:ee5bd83fc5f558783293b7ca848083c1174426ef22017f8edc34ed1decaf3fb6",
+    "swmgggwnxwnrjqqj:5e803312f14523df699526a805b742fb6581b3a49d7f094217c80e7c6a917816",
+    "hqkqrzprmhpkxkmq:9911f62d3137b79c0b793cc54394285f7a5a6d1c4d5b859ddefd794b87e58603",
+    "xvkxqqhshpvyhwvk:f4997ddf2ced699bb39f1aed4599216df900a6a71d6b390b821a8c3a9f432c34",
+    "hwqsrnqqtjgxjwsr:f505d9f598501c09b6e4bde76dbacecd8accc270e8106de388653be83d7ef037",
+    "mghmqtgrypmwhqwt:94ac79c766f369d2afede132de2381bfca3246da6d7157c876b5cd5a5fa5ce3f",
+    "hmmpnxmrgpwgqszm:070360294c11debe43a4271bf38402d6353a09a8c424ce838de06deca66680b7",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "plumbing apply -m m --json"
+stdin = '''
+new --text two
+'''
+schema = "gksrwqnsypjhvyjm"
+
+[[step]]
+shall = "plumbing branch --json"
+schema = "swmgggwnxwnrjqqj"
+
+[[step]]
+shall = "plumbing branch side --json"
+schema = "swmgggwnxwnrjqqj"
+
+[[step]]
+shall = "modify {A} --text side -m m"
+
+[[step]]
+shall = "plumbing branch main --json"
+schema = "swmgggwnxwnrjqqj"
+
+[[step]]
+shall = "modify {A} --text main -m m"
+
+[[step]]
+shall = "plumbing merge side --json"
+exit = 1
+schema = "hqkqrzprmhpkxkmq"
+
+[[step]]
+shall = "plumbing merge side --theirs {A} -m m --json"
+schema = "hqkqrzprmhpkxkmq"
+
+[[step]]
+shall = "plumbing fetch --json"
+schema = "xvkxqqhshpvyhwvk"
+
+[[step]]
+shall = "plumbing push --json"
+schema = "hwqsrnqqtjgxjwsr"

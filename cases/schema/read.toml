@@ -1,0 +1,151 @@
+description = "JSON of the commands that read"
+checks = [
+    "grxzpgzmtvsjpxzr:93621ae7f513d879b129c5f412a86199b2a03886d4293fe32ee8d79d6663b52c",
+    "mgtmrpspyrnhtgtk:115019c6d2dc4e6a4d7ffc2be426b5788c48559d037b6d78af62a88a3631a118",
+    "mjvytzrrqtvxsqhp:ffc791d9426cdbf9ddf55f7b039e22a7757eaa5cd311b531ef5508126b4d64e4",
+    "kysrnyntxnzprpzk:36c5d12ec8d785d25a5abbc3fe70c76c2959a59f588fab2e686f569eb1a2e153",
+    "tyjxqvtxzhxyvpns:f14116e1571574e6b82c419d5dbffacce2aff50d871ef49b55a620d547a67e18",
+    "ntmjpprzwsgtwhhp:63a319fa2dc2b0864999e634822f91178ba157464ca615c0c55f58cb19b819be",
+    "trvxjpmywzkytzkq:0e331e7f2f70b7dc9d7b2a62c23805a22a6d3fc12d9985762bea98d777da5988",
+    "mghmqtgrypmwhqwt:94ac79c766f369d2afede132de2381bfca3246da6d7157c876b5cd5a5fa5ce3f",
+    "hmmpnxmrgpwgqszm:070360294c11debe43a4271bf38402d6353a09a8c424ce838de06deca66680b7",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "group add g"
+
+[[step]]
+shall = "field add x-team --type string --default core"
+
+[[step]]
+shall = "new --text one --group g --rationale why -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+shall = "list --json"
+schema = "mgtmrpspyrnhtgtk"
+
+[[step]]
+shall = "snapshot --json"
+schema = "ntmjpprzwsgtwhhp"
+
+[[step]]
+shall = "snapshot new --name s1 --description d --json"
+schema = "trvxjpmywzkytzkq"
+
+[[step]]
+shall = "snapshot --json"
+schema = "ntmjpprzwsgtwhhp"
+
+[[step]]
+shall = "link {B} refines {A} -m m"
+
+[[step]]
+shall = "attach {A} - --name n --type text/plain --description d -m m"
+stdin = '''
+x
+'''
+
+[[step]]
+shall = "attach {A} - --name c --type text/plain --description d --content -m m"
+stdin = '''
+y
+'''
+
+[[step]]
+shall = "modify {A} --formal 'x > 1' --formal-language math -m m"
+
+[[step]]
+shall = "new --text three -m add --json"
+json = '{"changed": [{"id": "<id C>", "to": "<hash C1>"}]}'
+
+[[step]]
+shall = "show {A} --json"
+schema = "grxzpgzmtvsjpxzr"
+
+[[step]]
+shall = "show {A} --full --log --versions --json"
+schema = "grxzpgzmtvsjpxzr"
+
+[[step]]
+shall = "show {A}:{A1} --json"
+schema = "grxzpgzmtvsjpxzr"
+
+[[step]]
+shall = "show {A} --snapshot s1 --full --json"
+schema = "grxzpgzmtvsjpxzr"
+
+[[step]]
+shall = "list --full --all --json"
+schema = "mgtmrpspyrnhtgtk"
+
+[[step]]
+shall = "list --snapshot s1 --json"
+schema = "mgtmrpspyrnhtgtk"
+
+[[step]]
+shall = "diff --since-snapshot s1 --json"
+schema = "mjvytzrrqtvxsqhp"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit E>"
+
+[[step]]
+shall = "diff --since-snapshot s1 --until-commit {E} --json"
+schema = "mjvytzrrqtvxsqhp"
+
+[[step]]
+shall = "show {A} --json"
+json = '{"requirement": {"version": "<hash A2>"}}'
+
+[[step]]
+shall = "diff {A}:{A1} {A}:{A2} --json"
+schema = "mjvytzrrqtvxsqhp"
+
+[[step]]
+shall = "outdated {A}:{A1} {C}:{C1} qqqqqqqqqqqqqqqq:{A1} --json"
+exit = 1
+schema = "tyjxqvtxzhxyvpns"
+
+[[step]]
+shall = "outdated --snapshot s1 {A}:{A1} --json"
+schema = "tyjxqvtxzhxyvpns"
+
+[[step]]
+shall = "modify {A} --status retired -m m"
+
+[[step]]
+shall = "check --json"
+schema = "kysrnyntxnzprpzk"
+
+[[step]]
+shall = "check --history --json"
+schema = "kysrnyntxnzprpzk"
+
+[[step]]
+write = "requirements/{A}/requirement.toml"
+content = '''
+bogus = 1
+'''
+append = true
+
+[[step]]
+shall = "check --json"
+exit = 1
+schema = "kysrnyntxnzprpzk"
+
+[[step]]
+shall = "show {A} --json"
+schema = "grxzpgzmtvsjpxzr"
+
+[[step]]
+shall = "list --all --json"
+schema = "mgtmrpspyrnhtgtk"

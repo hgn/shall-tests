@@ -1,0 +1,33 @@
+description = "outdated reports the errors of a requirement also if the anchor is current"
+checks = [
+    "kyzytphqvzrmqkjg:65914b060fd13afeea3c3dc51db7d736d2ac6524eccb563f9d176abd0eb50590",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+write = "requirements/{A}/requirement.toml"
+content = '''
+bogus = 1
+'''
+append = true
+
+[[step]]
+git = "add -A"
+
+[[step]]
+git = "commit -q -m forged"
+env = { SHALL_COMMIT = "1" }
+
+[[step]]
+shall = "outdated {A}:{A1} --json"
+json = '{"current": 1, "outdated": [], "errors": [{"code": "format", "ids": ["{A}"]}]}'

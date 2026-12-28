@@ -1,0 +1,36 @@
+description = "A snapshot keeps the configuration of its time"
+checks = [
+    "gpkyztrxxrksmzwq:9b98b75fa9a4d5fa4a40329cbf56a5ce0d00e67dc192fea64a4c5e62b2bd0cbe",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "group add g"
+
+[[step]]
+shall = "new --text one --group g -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "snapshot new --name s1"
+
+[[step]]
+shall = "modify {A} --group '' -m m"
+
+[[step]]
+shall = "group remove g"
+
+[[step]]
+shall = "check --json"
+json = '{"errors": []}'
+
+[[step]]
+shall = "list --snapshot s1 --group g --json"
+json = '{"requirements": [{"id": "{A}", "group": ["g"]}]}'
+
+[[step]]
+shall = "list --group g --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'

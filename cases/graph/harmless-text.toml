@@ -1,0 +1,16 @@
+description = "Text in a requirement cannot become a script"
+checks = [
+    "pwpzjwygxghxwykq:69ec05c9a27fcac43f80042c600ca6c6d2dd7bf197918faaa22d5d24370c4eb1",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text '</script><script>window.x=1</script><img src=x onerror=y>' -m m --json"
+json = '{"changed": [{"id": "<id A>"}]}'
+
+[[step]]
+shall = "graph"
+contains = ["{A:8}"]
+lacks = ["</script><script>window.x=1", "<img src=x onerror=y>"]

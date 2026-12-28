@@ -1,0 +1,216 @@
+description = "The entries of a log form one connected history"
+checks = [
+    "vxtppkhqjmmjnqkp:c9de8213d7851fb0c9385fc79324f29c42558fd436dbc25b5ec41fe7997d1d62",
+    "qvvpzgptzkpjzyys:135296370f1c3c4552bb2bdca43b351e9fc33b51f155cbe944ea65cf54ad178e",
+    "gqgjqvjgvyjzkgzt:82b6744947492e9807250fc0e9065a124dc11afdb4b4f7cac76aba30922a97f8",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/requirement.toml"
+content = '''
+id = "ghjkghjkghjkghjk"
+status = "draft"
+group = []
+labels = []
+rationale = ""
+[content]
+text = "one"
+'''
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/log.toml"
+content = '''
+[[entry]]
+id = "b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a04"
+prev = []
+version = "5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "add"
+[entry.set]
+status = "draft"
+group = []
+labels = []
+rationale = ""
+[[entry]]
+id = "f46975b8609633a2a0e203d192d6d3c78187ab77e50e9312a30a5588511e2a43"
+prev = []
+version = "5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "again"
+[entry.set]
+status = "draft"
+group = []
+labels = []
+rationale = ""
+'''
+
+[[step]]
+write = "shall.index"
+content = '''
+ghjkghjkghjkghjk f46975b8609633a2a0e203d192d6d3c78187ab77e50e9312a30a5588511e2a43
+'''
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "log-structure", "ids": ["ghjkghjkghjkghjk"]}]}'
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/requirement.toml"
+content = '''
+id = "ghjkghjkghjkghjk"
+status = "draft"
+group = []
+labels = []
+rationale = ""
+[content]
+text = "one"
+'''
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/log.toml"
+content = '''
+[[entry]]
+id = "b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a04"
+prev = []
+version = "5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "add"
+[entry.set]
+status = "draft"
+group = []
+labels = []
+rationale = ""
+[[entry]]
+id = "d3f6ecb5b46ebd32ada2e46ea982305c81c18ca4c9bf3f442378ce406631b8f6"
+prev = ["0000000000000000000000000000000000000000000000000000000000000000"]
+version = "5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "unknown"
+[entry.set]
+status = "draft"
+group = []
+labels = []
+rationale = ""
+'''
+
+[[step]]
+write = "shall.index"
+content = '''
+ghjkghjkghjkghjk d3f6ecb5b46ebd32ada2e46ea982305c81c18ca4c9bf3f442378ce406631b8f6
+'''
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "log-structure", "ids": ["ghjkghjkghjkghjk"]}]}'
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/requirement.toml"
+content = '''
+id = "ghjkghjkghjkghjk"
+status = "draft"
+group = []
+labels = []
+rationale = ""
+[content]
+text = "one"
+'''
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/log.toml"
+content = '''
+[[entry]]
+id = "1a2def941d7a726686791bbb136c198d6d1e52ac0b5af77cb626afe9edda5e25"
+prev = ["b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a04"]
+version = "5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "second"
+[entry.set]
+rationale = ""
+[[entry]]
+id = "b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a04"
+prev = []
+version = "5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "add"
+[entry.set]
+status = "draft"
+group = []
+labels = []
+rationale = ""
+'''
+
+[[step]]
+write = "shall.index"
+content = '''
+ghjkghjkghjkghjk b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a04
+'''
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "log-structure", "ids": ["ghjkghjkghjkghjk"]}]}'
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/requirement.toml"
+content = '''
+id = "ghjkghjkghjkghjk"
+status = "draft"
+group = []
+labels = []
+rationale = ""
+[content]
+text = "one"
+'''
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/log.toml"
+content = '''
+[[entry]]
+id = "b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a04"
+prev = []
+version = "5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "add"
+[entry.set]
+status = "draft"
+group = []
+labels = []
+rationale = ""
+[[entry]]
+id = "0d4502530aae3b33a38c1aeeda0bfb4356a7bd707c8091d2d10b99e07f2625e2"
+prev = ["b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a04"]
+version = "5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "x"
+[[entry]]
+id = "d749e057bb7e95a4e0c6be8d41bff17e2724573998c268e309ce93bfe56292b2"
+prev = ["b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a04"]
+version = "5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "y"
+'''
+
+[[step]]
+write = "shall.index"
+content = '''
+ghjkghjkghjkghjk d749e057bb7e95a4e0c6be8d41bff17e2724573998c268e309ce93bfe56292b2
+'''
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "log-structure", "ids": ["ghjkghjkghjkghjk"]}]}'

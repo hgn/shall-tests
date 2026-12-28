@@ -1,0 +1,26 @@
+description = "The names of what was left out are sorted"
+checks = [
+    "ksgvygwyvmjgrgqp:e5c08b2f13ed1596041c1a38205bfb6bd98b060208b173bfcb52e69250627b3a",
+    "kxqwynszjszjkngy:b53573aa4f3d7782464ebda0aaf68b40b806cbb3dec524137333ad8412f33dd1",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+shall = "link {B} refines {A} -m l"
+
+[[step]]
+shall = "modify {A} --text changed --rationale why -m m"
+
+[[step]]
+shall = "show {A} --json"
+json = '{"requirement": {"omitted": ["backlinks", "log", "rationale", "versions"]}}'

@@ -1,0 +1,47 @@
+description = "A stored string that is not normalized is an error"
+checks = [
+    "mnsjyshrxrvwtrxg:5882765791af3a58cc074d2b010b3a2046e8cd92d9df9041ca98dffc7db80f01",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/requirement.toml"
+content = '''
+id = "ghjkghjkghjkghjk"
+status = "draft"
+group = []
+labels = []
+rationale = ""
+[content]
+text = "café"
+'''
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/log.toml"
+content = '''
+[[entry]]
+id = "0a2bb87835f6107aa3819619ddfecf2dae921479f12628c921173c4aac93b7e9"
+prev = []
+version = "747fa934aa290c52fbc6bfd5a6b1e87253d651728f7a68c7ddb79f1ec750358d"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "add"
+[entry.set]
+status = "draft"
+group = []
+labels = []
+rationale = ""
+'''
+
+[[step]]
+write = "shall.index"
+content = '''
+ghjkghjkghjkghjk 0a2bb87835f6107aa3819619ddfecf2dae921479f12628c921173c4aac93b7e9
+'''
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "format", "ids": ["ghjkghjkghjkghjk"]}]}'

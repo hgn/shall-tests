@@ -1,0 +1,23 @@
+description = "prime names what an agent has to know"
+checks = [
+    "ktzgsqqwmgqgjrqr:ac21cc5505e91dde7d4d645f4860ed21381571f60ea7ae1ac6ee838913f1d064",
+    "zmnjrsmkmqhvsjnj:a2b66176a514baf83d474ac016f05602e713e6ed9d6c79e8322b6d5a131965fc",
+    "qtsxsqvkwqtxqtyr:2a8288cbda11c780e9df716b80b8c1f4a7fd938860edeece6cc115e3e23c124e",
+    "nywgyzwhmzrpszrs:ad40e7ef49ecb34ac3725d95f1c2ca9ab5623bd382725ad12e02d7c24442eeda",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "group add engine"
+
+[[step]]
+shall = "label add safety"
+
+[[step]]
+shall = "field add x-team --type string --default core"
+
+[[step]]
+shall = "prime"
+contains = ["draft", "active", "rejected", "retired", "refines", "depends-on", "replaces", "snapshot", "anchor", "rationale", "SHALL_AGENT", "--json", "shall term --json", "engine", "safety", "x-team"]

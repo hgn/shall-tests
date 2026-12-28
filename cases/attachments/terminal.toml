@@ -1,0 +1,34 @@
+description = "Binary data is never written to a terminal"
+checks = [
+    "mwjnrvmkrskwvrpw:506bbd7f504a2e5afbfcc552016ab52c87bbe153bdace9f414753f0882c82a77",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "attach {A} - --name binary --type application/x-data --description d -m m"
+stdin = "a\u0001b\n"
+
+[[step]]
+shall = "attach {A} - --name plain --type text/plain --description d -m m"
+stdin = '''
+hello
+'''
+
+[[step]]
+shall = "show {A} --attachment binary"
+
+[[step]]
+shall = "show {A} --attachment binary"
+exit = 2
+terminal = true
+
+[[step]]
+shall = "show {A} --attachment plain"
+terminal = true
+contains = ["hello"]

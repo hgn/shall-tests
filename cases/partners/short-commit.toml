@@ -1,0 +1,50 @@
+description = "The commit of a partner is stored in full"
+checks = [
+    "jryrzpkgtkzjphkv:438e47bc3b2b8b548d999dbe9cbcda905a50e23e4e5ca8b105350eca23fe428e",
+]
+
+[[step]]
+git = "init -q --bare ../partner.git"
+
+[[step]]
+shall = "init"
+in = "partner"
+
+[[step]]
+shall = "new --text shared -m add --json"
+json = '{"changed": [{"id": "<id P>", "to": "<hash P1>"}]}'
+in = "partner"
+
+[[step]]
+shall = "sync ../partner.git"
+in = "partner"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit C1>"
+in = "partner"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "remote add sys ../partner.git"
+
+[[step]]
+file = "shall.toml"
+json = '{"remote": [{"name": "sys", "url": "../partner.git", "commit": "{C1}"}]}'
+
+[[step]]
+write = "shall.toml"
+content = '''
+spec-version = "0.1"
+[[remote]]
+name = "sys"
+url = "../partner.git"
+commit = "{C1:8}"
+'''
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "format"}]}'

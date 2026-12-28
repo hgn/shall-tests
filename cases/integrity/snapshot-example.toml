@@ -1,0 +1,44 @@
+description = "The hashes of the example are right"
+checks = [
+    "xtxjrkhnsptgppwx:f45b569625ba5f443f0f405c34c9b3e523059a1330a9c107954420e12c8c7c1a",
+    "nwjpqvjwssnzkgyv:70414b39ce302e74d065d29df5ac613dda29754c155bc47a03013c166f80d5fe",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+write = "snapshots/2027-01-16-8f05a338/meta.toml"
+content = '''
+id = "8f05a338e03ebb532cd9375b77bec85176a16bb2c37fce0bab62d8d44ac729ad"
+name = "release-1.0"
+description = "As delivered."
+date = 2027-01-16T08:00:00Z
+author = "Hagen <hagen@example.org>"
+refs = "97cbd462184f3516d80d67f0574e4d77daae508224c825ffdf5511c846d7366c"
+config = "5eb0eb30f038dd7232bf725ae51e2841657bbae34afce170404a7334ba48b727"
+'''
+
+[[step]]
+write = "snapshots/2027-01-16-8f05a338/refs.txt"
+content = '''
+kzstpwhynjxqvgry:0d6ee7369bd088f0ee6f912a19a6a4c5d36c1c381e91f38656a19c233dbbabb9 30aebdf0f427d930e9ef70e748f84f6f3c3561fb6184db63a334b2a865bf8df5
+'''
+
+[[step]]
+write = "snapshots/2027-01-16-8f05a338/shall.toml"
+content = '''
+spec-version = "0.1"
+groups = [["gui"], ["gui", "left"]]
+labels = ["llr"]
+
+[field.x-team]
+type = "string"
+default = ""
+content = false
+'''
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "snapshot-ref"}]}'

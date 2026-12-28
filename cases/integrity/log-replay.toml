@@ -1,0 +1,145 @@
+description = "Replaying a log leads to the current state"
+checks = [
+    "wssrjrtjrpyykwmp:c6f64d5be35a0e9c4de143c4bd82cd2897aa94b7ef925b29e8f784a375634942",
+    "phxqwxgntpkqrtnz:7279dea96e53bc38124f4b0e8413b9591e6284790403978fd4482b5dd5b694fd",
+    "zwnttmnmtvmzqsyw:66826868088514e414c9e6e8c73e1b3a40adcb4bc9a3bcdf308b1616a533d435",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/requirement.toml"
+content = '''
+id = "ghjkghjkghjkghjk"
+status = "draft"
+group = []
+labels = []
+rationale = ""
+[content]
+text = "one"
+'''
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/log.toml"
+content = '''
+[[entry]]
+id = "b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a04"
+prev = []
+version = "5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "add"
+[entry.set]
+status = "draft"
+group = []
+labels = []
+rationale = ""
+[[entry]]
+id = "55e0aee8aa344889f93c946ea1ed4bfe0d098d1e07ee28f4f5c0014b16197ad1"
+prev = ["b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a04"]
+version = "5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "x"
+link-remove = ["refines mnpqmnpqmnpqmnpq"]
+'''
+
+[[step]]
+write = "shall.index"
+content = '''
+ghjkghjkghjkghjk 55e0aee8aa344889f93c946ea1ed4bfe0d098d1e07ee28f4f5c0014b16197ad1
+'''
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "log-replay", "ids": ["ghjkghjkghjkghjk"]}]}'
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/requirement.toml"
+content = '''
+id = "ghjkghjkghjkghjk"
+status = "active"
+group = []
+labels = []
+rationale = ""
+[content]
+text = "one"
+'''
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/log.toml"
+content = '''
+[[entry]]
+id = "b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a04"
+prev = []
+version = "5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "add"
+[entry.set]
+status = "draft"
+group = []
+labels = []
+rationale = ""
+'''
+
+[[step]]
+write = "shall.index"
+content = '''
+ghjkghjkghjkghjk b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a04
+'''
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "log-replay", "ids": ["ghjkghjkghjkghjk"]}]}'
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/requirement.toml"
+content = '''
+id = "ghjkghjkghjkghjk"
+status = "active"
+group = []
+labels = []
+rationale = ""
+[content]
+text = "one"
+'''
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/log.toml"
+content = '''
+[[entry]]
+id = "b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a04"
+prev = []
+version = "5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "add"
+[entry.set]
+status = "draft"
+group = []
+labels = []
+rationale = ""
+[[entry]]
+id = "fa237f5375f0e35e8fe50ad2aa282d56742f325e8c7aa88772a1b3aad291a8e9"
+prev = ["b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a04"]
+version = "5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "x"
+[entry.set]
+status = "active"
+'''
+
+[[step]]
+write = "shall.index"
+content = '''
+ghjkghjkghjkghjk fa237f5375f0e35e8fe50ad2aa282d56742f325e8c7aa88772a1b3aad291a8e9
+'''
+
+[[step]]
+shall = "check --json"
+json = '{"errors": []}'

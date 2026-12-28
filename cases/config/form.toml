@@ -1,0 +1,56 @@
+description = "The form of shall.toml"
+checks = [
+    "txnpqzrjpvsghjzs:75035f75f59f9b4da3efe518fdd5d7bdf92e94213f526cd0db60b0bfbdaf2fac",
+    "ppqzzxwtgknjmxjw:3770671e3c3df535e6be94638defb4738b718af8be07db7c1ef88ea76f3addb1",
+]
+
+[[step]]
+git = "init -q --bare ../partner.git"
+
+[[step]]
+shall = "init"
+in = "partner"
+
+[[step]]
+shall = "new --text shared -m add --json"
+json = '{"changed": [{"id": "<id P>", "to": "<hash P1>"}]}'
+in = "partner"
+
+[[step]]
+shall = "sync ../partner.git"
+in = "partner"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit C1>"
+in = "partner"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "group add gui"
+
+[[step]]
+shall = "group add gui:left"
+
+[[step]]
+shall = "label add llr"
+
+[[step]]
+shall = "field add x-team --type string --default core"
+
+[[step]]
+shall = "remote add sys ../partner.git"
+
+[[step]]
+file = "shall.toml"
+json = '''
+{
+  "spec-version": "0.1",
+  "groups": [["gui"], ["gui", "left"]],
+  "labels": ["llr"],
+  "field": {"x-team": {"type": "string", "default": "core", "content": false}},
+  "remote": [{"name": "sys", "url": "../partner.git", "commit": "{C1}"}]
+}
+'''

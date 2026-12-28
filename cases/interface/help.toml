@@ -1,0 +1,18 @@
+description = "help and version"
+checks = [
+    "hnhwnxrywvsghprx:7c0529b4edb741965ef823a5ce22138d49a4693150f8f9cc5667d261afd85ec1",
+    "qnzmnsktzmmqzgnr:cd523612dc08a73a15c39b3e0b12aed2805da957100d5d9f7aeccb3d8a5afac6",
+    "shrzvnwpxjyrtpth:7d73443c44c7744c7433bf9548cbcf008744b49598a0d918491ea701170d5957",
+]
+
+[[step]]
+shall = "--version"
+contains = ["0.1"]
+
+[[step]]
+shall = "--help"
+contains = ["init", "clone", "new", "modify", "link", "unlink", "attach", "detach", "show", "list", "graph", "diff", "outdated", "check", "recover", "sync", "remote", "snapshot", "group", "label", "field", "term", "prime", "shall plumbing"]
+
+[[step]]
+shall = "plumbing --help"
+contains = ["apply", "branch", "merge", "fetch", "push"]

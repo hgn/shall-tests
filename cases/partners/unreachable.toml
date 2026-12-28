@@ -1,0 +1,54 @@
+description = "A partner that cannot be reached does not stop the exchange"
+checks = [
+    "kjjxmgpqyjrkhjms:df847c7a02a14f2309762eb0f701edb04668a6b6b19b79e19b1b1ea88574b53b",
+    "qtqtsysrqrjmxxwk:cddfd3636341df203947d3efffaf7cab2875e453c370e6434d45fccaa682c7fe",
+]
+
+[[step]]
+git = "init -q --bare ../partner.git"
+
+[[step]]
+shall = "init"
+in = "partner"
+
+[[step]]
+shall = "new --text shared -m add --json"
+json = '{"changed": [{"id": "<id P>", "to": "<hash P1>"}]}'
+in = "partner"
+
+[[step]]
+shall = "sync ../partner.git"
+in = "partner"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit C1>"
+in = "partner"
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "remote add sys ../partner.git"
+
+[[step]]
+remove = "../partner.git"
+
+[[step]]
+shall = "sync ../origin.git --json"
+json = '{"notices": [{"code": "remote-unreachable"}]}'
+
+[[step]]
+shall = "show {P} --json"
+json = '{"requirement": {"content": {"text": "shared"}}}'
+
+[[step]]
+git = "--git-dir=../origin.git rev-parse main"
+stdout = "<commit H>"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit H>"

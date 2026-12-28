@@ -1,0 +1,31 @@
+description = "JSON of shall recover"
+checks = [
+    "msswrtjgjgjqppgq:6439c33be6604c622efd1028fa4efaf2d1f62194c85d57b10178b5c0ce669cd5",
+    "mghmqtgrypmwhqwt:94ac79c766f369d2afede132de2381bfca3246da6d7157c876b5cd5a5fa5ce3f",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "recover --json"
+schema = "msswrtjgjgjqppgq"
+
+[[step]]
+write = "requirements/{A}/requirement.toml"
+content = '''
+bogus = 1
+'''
+append = true
+
+[[step]]
+shall = "recover --discard --dry-run --json"
+schema = "msswrtjgjgjqppgq"
+
+[[step]]
+shall = "recover --discard --json"
+schema = "msswrtjgjgjqppgq"

@@ -1,0 +1,152 @@
+description = "Which commands are write commands"
+checks = [
+    "nmtkxthyhwhmvxsy:2b9b92045784cbcbe2be1e85026bfb1d3182aefb5cdb93f58499969fedc112d5",
+    "snkvwyzqtvvpgrhg:31d516ea5271fb5eb92b48c0ee05d70ae15926f10c9cb68e5cdbcacbcb8f6bcc",
+]
+
+[[step]]
+git = "init -q --bare ../partner.git"
+
+[[step]]
+shall = "init"
+in = "partner"
+
+[[step]]
+shall = "new --text shared -m add --json"
+json = '{"changed": [{"id": "<id P>", "to": "<hash P1>"}]}'
+in = "partner"
+
+[[step]]
+shall = "sync ../partner.git"
+in = "partner"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit C1>"
+in = "partner"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+shall = "remote add sys ../partner.git"
+
+[[step]]
+write = "requirements/{A}/requirement.toml"
+content = '''
+bogus = 1
+'''
+append = true
+
+[[step]]
+git = "add -A"
+
+[[step]]
+git = "commit -q -m forged"
+env = { SHALL_COMMIT = "1" }
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit F>"
+
+[[step]]
+shall = "new --text x -m m"
+exit = 2
+
+[[step]]
+shall = "modify {B} --text x -m m"
+exit = 2
+
+[[step]]
+shall = "link {B} refines {A} -m m"
+exit = 2
+
+[[step]]
+shall = "attach {B} - --name n --type text/plain --description d -m m"
+stdin = '''
+x
+'''
+exit = 2
+
+[[step]]
+shall = "group add g"
+exit = 2
+
+[[step]]
+shall = "label add l"
+exit = 2
+
+[[step]]
+shall = "field add x-a --type string --default ''"
+exit = 2
+
+[[step]]
+shall = "remote update sys"
+exit = 2
+
+[[step]]
+shall = "remote remove sys"
+exit = 2
+
+[[step]]
+shall = "term add T --description d -m m"
+exit = 2
+
+[[step]]
+shall = "term modify MUST --description d -m m"
+exit = 2
+
+[[step]]
+shall = "term remove MUST -m m"
+exit = 2
+
+[[step]]
+shall = "snapshot new --name s"
+exit = 2
+
+[[step]]
+shall = "plumbing apply -m m"
+stdin = '''
+new --text x
+'''
+exit = 2
+
+[[step]]
+shall = "plumbing branch b"
+exit = 2
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit F>"
+
+[[step]]
+shall = "group"
+
+[[step]]
+shall = "label"
+
+[[step]]
+shall = "field"
+
+[[step]]
+shall = "remote"
+
+[[step]]
+shall = "snapshot"
+
+[[step]]
+shall = "plumbing branch"
+
+[[step]]
+shall = "recover"
+
+[[step]]
+shall = "new --text x -m m"

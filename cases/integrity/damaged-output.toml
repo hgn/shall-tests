@@ -1,0 +1,34 @@
+description = "Reading works in a damaged repository and reports the errors"
+checks = [
+    "gyyyhjxkrzwnjsjp:e77db0d2e59717c2deb442ad72bf77aad2f60c6d49184fa8158ef51465ca0497",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+write = "requirements/{A}/requirement.toml"
+content = '''
+bogus = 1
+'''
+append = true
+
+[[step]]
+shall = "show {A} --json"
+json = '{"errors": [{"code": "format", "ids": ["{A}"]}]}'
+
+[[step]]
+shall = "show {B} --json"
+json = '{"requirement": {"id": "{B}"}, "errors": "<absent>"}'
+
+[[step]]
+shall = "list --json"
+json = '{"errors": [{"code": "format", "ids": ["{A}"]}]}'

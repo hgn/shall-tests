@@ -1,0 +1,53 @@
+description = "JSON of the commands that change requirements"
+checks = [
+    "stprsngmxjgtjqwn:1e4f741139722894a1fffc0cbffb07871d0b245c7b8bb2e6ac74eb4bae1e0d8a",
+    "jpprywntqtmnznnh:5c2675b77466a08c2f41f6c97275d7782ff162681c156359350aec5b047136f0",
+    "rjgywhkxkpymgymw:4d7131801257afed000b7f72beafd148bab231d1a3866e8387bec7d3a01dd19a",
+    "qmxqxwjgswnzyvrz:e22c7f9c9de8e579f377e0d64ae2094f7d9da5558d5cc167c9d2764ad09b34c9",
+    "jjnrxkjxggnwwxyj:b236c0aba210159c6f69a49549d1244d7b3e93eac27d4b3739de1de3d1dc6586",
+    "ptphhmxnmpxjypzs:e1363e4edfc513e1b569091eed6fc05599bd6f1cdf14bc1d27d1a11cc598ba81",
+    "gppyzznxjxjpvgyy:85b36c6c38fc9fad994d5320473723fbf9da323ac1c84e43315ace2d442ceb4c",
+    "mghmqtgrypmwhqwt:94ac79c766f369d2afede132de2381bfca3246da6d7157c876b5cd5a5fa5ce3f",
+    "hmmpnxmrgpwgqszm:070360294c11debe43a4271bf38402d6353a09a8c424ce838de06deca66680b7",
+]
+
+[[step]]
+shall = "init --json"
+schema = "stprsngmxjgtjqwn"
+
+[[step]]
+shall = "new --text one -m m --json"
+schema = "jpprywntqtmnznnh"
+json = '{"changed": [{"id": "<id A>"}]}'
+
+[[step]]
+shall = "new --text two --rationale why -m m --json"
+schema = "jpprywntqtmnznnh"
+json = '{"changed": [{"id": "<id B>"}]}'
+
+[[step]]
+shall = "link {B} refines {A} -m m --json"
+schema = "qmxqxwjgswnzyvrz"
+
+[[step]]
+shall = "modify {A} --text changed --status active -m m --json"
+schema = "rjgywhkxkpymgymw"
+
+[[step]]
+shall = "modify {A} --text changed -m m --json"
+schema = "rjgywhkxkpymgymw"
+
+[[step]]
+shall = "unlink {B} refines {A} -m m --json"
+schema = "jjnrxkjxggnwwxyj"
+
+[[step]]
+shall = "attach {A} - --name n --type text/plain --description d -m m --json"
+stdin = '''
+x
+'''
+schema = "ptphhmxnmpxjypzs"
+
+[[step]]
+shall = "detach {A} n -m m --json"
+schema = "gppyzznxjxjpvgyy"

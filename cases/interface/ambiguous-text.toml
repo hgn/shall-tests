@@ -1,0 +1,83 @@
+description = "A shortened value is as long as it has to be"
+checks = [
+    "xghmmtpkvgghnsxs:d19301c2d0b082fff4f8440c3703cb19cb7d8b399e8181928798e8fe62e4fd93",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/requirement.toml"
+content = '''
+id = "ghjkghjkghjkghjk"
+status = "draft"
+group = []
+labels = []
+rationale = ""
+[content]
+text = "one"
+'''
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/log.toml"
+content = '''
+[[entry]]
+id = "b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a04"
+prev = []
+version = "5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "add"
+[entry.set]
+status = "draft"
+group = []
+labels = []
+rationale = ""
+'''
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjw/requirement.toml"
+content = '''
+id = "ghjkghjkghjkghjw"
+status = "draft"
+group = []
+labels = []
+rationale = ""
+[content]
+text = "two"
+'''
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjw/log.toml"
+content = '''
+[[entry]]
+id = "c950f90e1dad41d1678d356ff15636cf02c249e00a6d48b302a90d41be20f307"
+prev = []
+version = "d039f9902822fcdcc6f5c05a7b694296f03ff409e2c30aa401d8eb2f2f55db5f"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "add"
+[entry.set]
+status = "draft"
+group = []
+labels = []
+rationale = ""
+'''
+
+[[step]]
+write = "shall.index"
+content = '''
+ghjkghjkghjkghjk b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a04
+ghjkghjkghjkghjw c950f90e1dad41d1678d356ff15636cf02c249e00a6d48b302a90d41be20f307
+'''
+
+[[step]]
+git = "add -A"
+
+[[step]]
+git = "commit -q -m forged"
+env = { SHALL_COMMIT = "1" }
+
+[[step]]
+shall = "list"
+contains = ["ghjkghjkghjkghjk:", "ghjkghjkghjkghjw:"]

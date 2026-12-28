@@ -1,0 +1,87 @@
+description = "Partners of partners are found, and different versions are reported"
+checks = [
+    "twrhnwmjxhpkwghq:154cc84b47096f5554ddc9d4a5838c73edbddf6f36cff838301445dc3c483342",
+    "hwkknkknspkthsht:94e5916defdc2a6f5ad539d29490134047c1430e07dff531df41583a0afb8bab",
+    "zyqxxgrqnwjjjkqs:2c3d069b6433728f31578da7829d089fe2e03422c70258eeffb36d91f9c6a0c9",
+    "zvtmhqqmrqmrkxgh:e8fd9e2d65a6fa5dba1e591e76e86f214f2624931b78df3e1913a5c7056fb947",
+]
+
+[[step]]
+git = "init -q --bare ../deep/base.git"
+
+[[step]]
+git = "init -q --bare ../deep/first.git"
+
+[[step]]
+git = "init -q --bare ../deep/second.git"
+
+[[step]]
+shall = "init"
+in = "deep/base"
+
+[[step]]
+shall = "new --text shared -m add --json"
+json = '{"changed": [{"id": "<id P>", "to": "<hash P1>"}]}'
+in = "deep/base"
+
+[[step]]
+shall = "sync ../base.git"
+in = "deep/base"
+
+[[step]]
+shall = "init"
+in = "deep/first"
+
+[[step]]
+shall = "remote add base ../base.git"
+in = "deep/first"
+
+[[step]]
+shall = "sync ../first.git"
+in = "deep/first"
+
+[[step]]
+shall = "modify {P} --text changed -m m"
+in = "deep/base"
+
+[[step]]
+shall = "sync"
+in = "deep/base"
+
+[[step]]
+shall = "init"
+in = "deep/second"
+
+[[step]]
+shall = "remote add base ../base.git"
+in = "deep/second"
+
+[[step]]
+shall = "sync ../second.git"
+in = "deep/second"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "remote add first ../deep/first.git"
+
+[[step]]
+shall = "show {P} --json"
+json = '{"requirement": {"content": {"text": "shared"}}}'
+
+[[step]]
+shall = "check --json"
+lacks = ["diverging"]
+json = '{"errors": []}'
+
+[[step]]
+shall = "remote add second ../deep/second.git"
+
+[[step]]
+shall = "check --json"
+json = '{"errors": [], "notices": [{"code": "diverging", "ids": ["{P}"]}]}'
+
+[[step]]
+shall = "show {P} --json"
+json = '{"requirement": {"content": {"text": "shared"}}}'

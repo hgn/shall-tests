@@ -1,0 +1,125 @@
+description = "Names and IDs are sorted"
+checks = [
+    "ksgvygwyvmjgrgqp:e5c08b2f13ed1596041c1a38205bfb6bd98b060208b173bfcb52e69250627b3a",
+    "jqstqhjtkthrxxjx:f836d5452f74cb218554f378e5da378c785ad21c97cfc0a2bddf8ef142091517",
+    "sjhzhjyxtqsvsspk:a6c391b95c08a7b59e9841c34168d68fe5ff56e1b3b4846960113e736eba8377",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/requirement.toml"
+content = '''
+id = "ghjkghjkghjkghjk"
+status = "draft"
+group = []
+labels = []
+rationale = ""
+[content]
+text = "one"
+[[link]]
+type = "refines"
+target = "rstvrstvrstvrstv"
+'''
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/log.toml"
+content = '''
+[[entry]]
+id = "bdf720e8fec297339c9bc7bc939ea9de3df5dc19c4d0e07fb2db5210e1f93e0d"
+prev = []
+version = "5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "add"
+link-add = ["refines rstvrstvrstvrstv"]
+[entry.set]
+status = "draft"
+group = []
+labels = []
+rationale = ""
+'''
+
+[[step]]
+write = "requirements/mnpqmnpqmnpqmnpq/requirement.toml"
+content = '''
+id = "mnpqmnpqmnpqmnpq"
+status = "draft"
+group = []
+labels = []
+rationale = ""
+[content]
+text = "two"
+[[link]]
+type = "refines"
+target = "ghjkghjkghjkghjk"
+'''
+
+[[step]]
+write = "requirements/mnpqmnpqmnpqmnpq/log.toml"
+content = '''
+[[entry]]
+id = "830fd8d74c5a2741582c4a1e0269187bb7ed3ddbd87700dad570ee12e5749743"
+prev = []
+version = "d039f9902822fcdcc6f5c05a7b694296f03ff409e2c30aa401d8eb2f2f55db5f"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "add"
+link-add = ["refines ghjkghjkghjkghjk"]
+[entry.set]
+status = "draft"
+group = []
+labels = []
+rationale = ""
+'''
+
+[[step]]
+write = "requirements/rstvrstvrstvrstv/requirement.toml"
+content = '''
+id = "rstvrstvrstvrstv"
+status = "draft"
+group = []
+labels = []
+rationale = ""
+[content]
+text = "three"
+[[link]]
+type = "depends-on"
+target = "mnpqmnpqmnpqmnpq"
+'''
+
+[[step]]
+write = "requirements/rstvrstvrstvrstv/log.toml"
+content = '''
+[[entry]]
+id = "e561c18f63b85a3585475f46f555ff9b72a09b8c1f9eb36311cd49e52cfd7dcf"
+prev = []
+version = "7289ef177599601c39f837023523f4df16ac9af986199b25fd5bd2575ef5ae6f"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "add"
+link-add = ["depends-on mnpqmnpqmnpqmnpq"]
+[entry.set]
+status = "draft"
+group = []
+labels = []
+rationale = ""
+'''
+
+[[step]]
+write = "shall.index"
+content = '''
+ghjkghjkghjkghjk bdf720e8fec297339c9bc7bc939ea9de3df5dc19c4d0e07fb2db5210e1f93e0d
+mnpqmnpqmnpqmnpq 830fd8d74c5a2741582c4a1e0269187bb7ed3ddbd87700dad570ee12e5749743
+rstvrstvrstvrstv e561c18f63b85a3585475f46f555ff9b72a09b8c1f9eb36311cd49e52cfd7dcf
+'''
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '''
+{
+  "errors": [{"code": "link-cycle", "ids": ["ghjkghjkghjkghjk", "mnpqmnpqmnpqmnpq", "rstvrstvrstvrstv"]}]
+}
+'''

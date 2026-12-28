@@ -1,0 +1,68 @@
+description = "A changed partner can affect a requirement, its own changes are not listed"
+checks = [
+    "trjgqnpghhqythtx:5945a3e864f884accc800902ce08fa4a4d6b86436c94b946131a138db98421bc",
+    "hvwthhpvwyhwrqkh:9f6c420cb0ddccf842627335c5fd7ba12ba5794effe739a89d2db6d9d12bb11f",
+]
+
+[[step]]
+git = "init -q --bare ../partner.git"
+
+[[step]]
+shall = "init"
+in = "partner"
+
+[[step]]
+shall = "new --text shared -m add --json"
+json = '{"changed": [{"id": "<id P>", "to": "<hash P1>"}]}'
+in = "partner"
+
+[[step]]
+shall = "sync ../partner.git"
+in = "partner"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit C1>"
+in = "partner"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "remote add sys ../partner.git"
+
+[[step]]
+shall = "link {A} refines {P} -m l"
+
+[[step]]
+shall = "snapshot new --name before"
+
+[[step]]
+shall = "modify {P} --text changed -m m"
+in = "partner"
+
+[[step]]
+shall = "new --text more -m m"
+in = "partner"
+
+[[step]]
+shall = "sync"
+in = "partner"
+
+[[step]]
+shall = "remote update sys"
+
+[[step]]
+shall = "diff --since-snapshot before --json"
+json = '''
+{
+  "new": [],
+  "missing": [],
+  "changed": [],
+  "affected": [{"id": "{A}", "links": [{"type": "refines", "target": "{P}"}]}]
+}
+'''

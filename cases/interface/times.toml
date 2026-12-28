@@ -1,0 +1,30 @@
+description = "modified is the time of the last change of any kind"
+checks = [
+    "njhprvzsrvymzkrz:86e3707b4934e498b80939812ba2058ddc9ddd976e1dda756ccb50b9f0b70167",
+    "kvqqvvrtrqgwpyxh:61f0a4955e2c75452fb197784d85db8e94ed3c65badd830f439a2305941df894",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+env = { GIT_AUTHOR_DATE = "2026-12-25T18:00:00Z" }
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+env = { GIT_AUTHOR_DATE = "2026-12-25T18:00:00Z" }
+
+[[step]]
+shall = "link {A} refines {B} -m l"
+env = { GIT_AUTHOR_DATE = "2026-12-26T14:05:46+02:00" }
+
+[[step]]
+shall = "show {A} --json"
+json = '{"requirement": {"modified": "2026-12-26T12:05:46Z"}}'
+
+[[step]]
+shall = "show {B} --json"
+json = '{"requirement": {"modified": "2026-12-25T18:00:00Z"}}'

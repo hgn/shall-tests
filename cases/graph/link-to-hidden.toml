@@ -1,0 +1,25 @@
+description = "A link that leads out of the selection is still named"
+checks = [
+    "tgrpgyjvwmvhnxvs:cde4719b448940b4812dae66abd7d20efef14e0f20323ad90437c1f5173b90b7",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text target -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "modify {A} --text 'the hidden one' -m m"
+
+[[step]]
+shall = "new --text second -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+shall = "link {B} refines {A} -m l"
+
+[[step]]
+shall = "graph --filter 'req.content.text == \"second\"'"
+contains = ["{A:8}", "the hidden one"]

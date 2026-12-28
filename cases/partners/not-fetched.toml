@@ -1,0 +1,91 @@
+description = "A partner that is missing is reported and does not stop the work"
+checks = [
+    "gtyqngnxkwnxphwt:1c908647ff4de42d8bc34eb79a6c7a245ead2209c633a7672f1cb5737b9cc802",
+    "pqnsqsxsxsknpjsh:38acf8b64a100220100ab1dfc38aa0332644bb0a868c4c460c3dcd1c5581d564",
+    "njystvhrvnnnxnvp:a53ef7a4071a2fc47652b00fde4b07cc3973f2ba4ab43cf7716db782e0518dd9",
+    "zrshmswnnvsmskzw:86e2f36de418c7c60410fc1174b733b03a07d3e74bce9cb412e09b71961fa6ee",
+    "jmkvnjmtqzryvjgn:a7b9d68387b8b1c85fcb56729d4e514f03da00ca9aad1d31bf91258b8b9e8f06",
+]
+
+[[step]]
+git = "init -q --bare ../partner.git"
+
+[[step]]
+shall = "init"
+in = "partner"
+
+[[step]]
+shall = "new --text shared -m add --json"
+json = '{"changed": [{"id": "<id P>", "to": "<hash P1>"}]}'
+in = "partner"
+
+[[step]]
+shall = "sync ../partner.git"
+in = "partner"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit C1>"
+in = "partner"
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "remote add sys ../partner.git"
+
+[[step]]
+shall = "link {A} refines {P} -m l"
+
+[[step]]
+shall = "snapshot new --name s1"
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+git = "clone -q origin.git copy"
+in = "."
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "remote-missing"}]}'
+in = "copy"
+
+[[step]]
+shall = "show {A} --snapshot s1 --json"
+json = '{"requirement": {"id": "{A}"}, "errors": [{"code": "remote-missing"}]}'
+in = "copy"
+
+[[step]]
+shall = "new --text new -m m --json"
+json = '{"changed": [{"id": "<id B>"}]}'
+in = "copy"
+
+[[step]]
+shall = "link {B} refines qqqqqqqqqqqqqqqq -m l --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+in = "copy"
+
+[[step]]
+shall = "recover --json"
+json = '{"commit": null}'
+in = "copy"
+
+[[step]]
+shall = "sync"
+in = "copy"
+
+[[step]]
+shall = "check --json"
+json = '{"errors": []}'
+in = "copy"

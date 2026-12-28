@@ -1,0 +1,81 @@
+description = "A merge that cannot be sent is kept and sent later"
+checks = [
+    "hjqmsktynsymtpwm:27ba0978dbe5d6e297f6914cb68b10f1ee4d4d2f2d8160a011298b305d79189c",
+    "pqstrnpryqytnsrp:d9dad8f703d8a2df32a98fd8fa4120eec4178746796c48fd314877a48221190c",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+shall = "modify {A} --text here -m m"
+
+[[step]]
+shall = "sync"
+
+[[step]]
+shall = "modify {B} --text there -m m"
+in = "other"
+
+[[step]]
+git = "--git-dir=../origin.git config receive.maxInputSize 1"
+
+[[step]]
+shall = "sync --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+in = "other"
+
+[[step]]
+shall = "show {A} --json"
+json = '{"requirement": {"content": {"text": "here"}}}'
+in = "other"
+
+[[step]]
+shall = "show {B} --json"
+json = '{"requirement": {"content": {"text": "there"}}}'
+in = "other"
+
+[[step]]
+git = "status --porcelain"
+stdout = ""
+in = "other"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit M>"
+in = "other"
+
+[[step]]
+git = "--git-dir=../origin.git config --unset receive.maxInputSize"
+
+[[step]]
+shall = "sync"
+in = "other"
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit M>"
+in = "other"
+
+[[step]]
+git = "--git-dir=../origin.git rev-parse main"
+stdout = "{M}"

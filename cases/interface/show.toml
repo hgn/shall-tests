@@ -1,0 +1,42 @@
+description = "show outputs a requirement with its links, a rationale can be empty"
+checks = [
+    "knxwggrvykwthnjy:990dceed41b4a19b873d8e6fd239223d2a09aca44f67d7a15e4bd6d84ce11612",
+    "sztjsryhvkykwzrw:8ac394655b90cc86a594bd7995497bd884c8e4aadbf1b4a50d2db207c96ab9cb",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one --rationale why -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+shall = "link {A} depends-on {B} -m m"
+
+[[step]]
+shall = "show {A} --full --json"
+json = '''
+{
+  "requirement": {"id": "{A}", "rationale": "why", "links": [{"type": "depends-on", "target": "{B}"}]}
+}
+'''
+
+[[step]]
+shall = "show {A}:{A1} --json"
+json = '''
+{
+  "requirement": {"id": "{A}", "version": "{A1}", "links": [{"type": "depends-on", "target": "{B}"}]}
+}
+'''
+
+[[step]]
+shall = "modify {A} --rationale '' -m m"
+
+[[step]]
+shall = "show {A} --full --json"
+json = '{"requirement": {"rationale": ""}}'

@@ -1,0 +1,45 @@
+description = "clone examines the history and still succeeds"
+checks = [
+    "tvxqhvqpjxnvqsgp:ad83c1d5763ba6dc2a50f0e21d25e0e4e63528ae649167bef27dbde2fe7143bf",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+write = "requirements/{A}/requirement.toml"
+content = '''
+bogus = 1
+'''
+append = true
+
+[[step]]
+git = "add -A"
+
+[[step]]
+git = "commit -q -m forged"
+env = { SHALL_COMMIT = "1" }
+
+[[step]]
+git = "revert --no-edit HEAD"
+env = { SHALL_COMMIT = "1" }
+
+[[step]]
+git = "push -q ../origin.git main"
+
+[[step]]
+shall = "clone origin.git copy --json"
+json = '{"notices": [{"code": "history-repaired", "ids": ["{A}"]}]}'
+in = "."
+
+[[step]]
+shall = "show {A} --json"
+json = '{"requirement": {"id": "{A}"}}'
+in = "copy"

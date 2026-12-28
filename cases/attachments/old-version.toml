@@ -1,0 +1,66 @@
+description = "An old anchor leads to the attachment of the old content"
+checks = [
+    "pxprqxqjzywphnwy:039476b2e82c66c7df764162fcb2b1fee009c24f678cf906b8ec2bfe561a9dd3",
+    "rmhvsnywhswvkrhv:fce8b0811f505589d82b145df6206a0761a2ec83847b9d32845cbf5b025f5c2e",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "attach {A} - --name rule --type text/plain --description d --content -m m"
+stdin = '''
+old
+'''
+
+[[step]]
+shall = "show {A} --json"
+json = '''
+{"requirement": {"version": "<hash A2>", "content": {"attachment": [{"hash": "<hash F>"}]}}}
+'''
+
+[[step]]
+shall = "detach {A} rule -m m"
+
+[[step]]
+shall = "attach {A} - --name rule --type text/plain --description d -m m"
+stdin = '''
+new
+'''
+
+[[step]]
+shall = "attach {A} - --name extra --type text/plain --description d -m m"
+stdin = '''
+extra
+'''
+
+[[step]]
+git = "-c core.pager=cat rev-parse --is-inside-work-tree"
+stdout = "true"
+
+[[step]]
+shall = "show {A}:{A2} --json"
+json = '''
+{
+  "current": false,
+  "requirement": {"content": {"attachment": [{"name": "rule", "hash": "{F}"}]}}
+}
+'''
+
+[[step]]
+write = "requirements/{A}/attachments/{F}"
+content = '''
+more
+'''
+append = true
+
+[[step]]
+shall = "show {A}:{A2} --attachment rule"
+exit = 2
+
+[[step]]
+shall = "show {A}:{A2} --attachment extra"

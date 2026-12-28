@@ -1,0 +1,168 @@
+description = "A snapshot names only what exists"
+checks = [
+    "nwjpqvjwssnzkgyv:70414b39ce302e74d065d29df5ac613dda29754c155bc47a03013c166f80d5fe",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/requirement.toml"
+content = '''
+id = "ghjkghjkghjkghjk"
+status = "draft"
+group = []
+labels = []
+rationale = ""
+[content]
+text = "one"
+'''
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/log.toml"
+content = '''
+[[entry]]
+id = "b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a04"
+prev = []
+version = "5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "add"
+[entry.set]
+status = "draft"
+group = []
+labels = []
+rationale = ""
+'''
+
+[[step]]
+write = "requirements/mnpqmnpqmnpqmnpq/requirement.toml"
+content = '''
+id = "mnpqmnpqmnpqmnpq"
+status = "draft"
+group = []
+labels = []
+rationale = ""
+[content]
+text = "two"
+'''
+
+[[step]]
+write = "requirements/mnpqmnpqmnpqmnpq/log.toml"
+content = '''
+[[entry]]
+id = "c950f90e1dad41d1678d356ff15636cf02c249e00a6d48b302a90d41be20f307"
+prev = []
+version = "d039f9902822fcdcc6f5c05a7b694296f03ff409e2c30aa401d8eb2f2f55db5f"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "add"
+[entry.set]
+status = "draft"
+group = []
+labels = []
+rationale = ""
+'''
+
+[[step]]
+write = "shall.index"
+content = '''
+ghjkghjkghjkghjk b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a04
+mnpqmnpqmnpqmnpq c950f90e1dad41d1678d356ff15636cf02c249e00a6d48b302a90d41be20f307
+'''
+
+[[step]]
+write = "snapshots/2026-12-25-91be921b/meta.toml"
+content = '''
+id = "91be921b80ad6e783bc51c575bf1c9c6ce9fce01feb386156d4ca4e0b9dd433c"
+name = "s1"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+refs = "14e73653b7ed18d82cb5c1a7353e68a76569788c318ad85e52df6814ff88edea"
+config = "295e5e0d240ae508de24a1914f25c60ee50d8cbff6906e0f84bdcde2ed5e29a4"
+'''
+
+[[step]]
+write = "snapshots/2026-12-25-91be921b/refs.txt"
+content = '''
+ghjkghjkghjkghjk:5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77 b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a04
+mnpqmnpqmnpqmnpq:d039f9902822fcdcc6f5c05a7b694296f03ff409e2c30aa401d8eb2f2f55db5f c950f90e1dad41d1678d356ff15636cf02c249e00a6d48b302a90d41be20f307
+'''
+
+[[step]]
+write = "snapshots/2026-12-25-91be921b/shall.toml"
+content = '''
+spec-version = "0.1"
+'''
+
+[[step]]
+git = "add -A"
+
+[[step]]
+git = "commit -q -m forged"
+env = { SHALL_COMMIT = "1" }
+
+[[step]]
+shall = "check --json"
+json = '{"errors": []}'
+
+[[step]]
+write = "snapshots/2026-12-25-1be01752/meta.toml"
+content = '''
+id = "1be01752b47f3989e9b6cbdfda03fe6a1e969163054d397c29e9935ae3e6a009"
+name = "s2"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+refs = "c7ed196bb21a4929de2c8390a75c6419306596f70711b2f1b8461eb31b74439e"
+config = "295e5e0d240ae508de24a1914f25c60ee50d8cbff6906e0f84bdcde2ed5e29a4"
+'''
+
+[[step]]
+write = "snapshots/2026-12-25-1be01752/refs.txt"
+content = '''
+ghjkghjkghjkghjk:5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77 c950f90e1dad41d1678d356ff15636cf02c249e00a6d48b302a90d41be20f307
+mnpqmnpqmnpqmnpq:d039f9902822fcdcc6f5c05a7b694296f03ff409e2c30aa401d8eb2f2f55db5f c950f90e1dad41d1678d356ff15636cf02c249e00a6d48b302a90d41be20f307
+'''
+
+[[step]]
+write = "snapshots/2026-12-25-1be01752/shall.toml"
+content = '''
+spec-version = "0.1"
+'''
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "snapshot-ref"}]}'
+
+[[step]]
+git = "clean -q -f -d"
+
+[[step]]
+write = "snapshots/2026-12-25-38fb31d9/meta.toml"
+content = '''
+id = "38fb31d9551b8b0348a3f78b55a9343ba862bbe0357196e76403dd8de80c46cc"
+name = "s3"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+refs = "98ad3343025446654c01d54e4340307f31b94f2ebb6d8c42a4583f21f252804c"
+config = "295e5e0d240ae508de24a1914f25c60ee50d8cbff6906e0f84bdcde2ed5e29a4"
+'''
+
+[[step]]
+write = "snapshots/2026-12-25-38fb31d9/refs.txt"
+content = '''
+ghjkghjkghjkghjk:d039f9902822fcdcc6f5c05a7b694296f03ff409e2c30aa401d8eb2f2f55db5f b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a04
+mnpqmnpqmnpqmnpq:d039f9902822fcdcc6f5c05a7b694296f03ff409e2c30aa401d8eb2f2f55db5f c950f90e1dad41d1678d356ff15636cf02c249e00a6d48b302a90d41be20f307
+'''
+
+[[step]]
+write = "snapshots/2026-12-25-38fb31d9/shall.toml"
+content = '''
+spec-version = "0.1"
+'''
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "snapshot-ref"}]}'

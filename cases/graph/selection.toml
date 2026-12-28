@@ -1,0 +1,73 @@
+description = "The options of shall graph are those of shall list"
+checks = [
+    "kqzpjxkwtjhxxwjm:a779c1fdacb168354ec7c5f868de91a065aa5140ab4df74231dd402ca9821707",
+    "pzhstpwmnsjzshnk:ef4a53a5db9b2e48c51e21da9028897c448bd9daab0e87d2c69b7c0298c32dbd",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "group add g"
+
+[[step]]
+shall = "label add l"
+
+[[step]]
+shall = "new --text first --group g --labels l -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text second -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+shall = "new --text third -m add --json"
+json = '{"changed": [{"id": "<id C>", "to": "<hash C1>"}]}'
+
+[[step]]
+shall = "snapshot new --name s1"
+
+[[step]]
+shall = "modify {C} --status rejected -m m"
+
+[[step]]
+shall = "new --text fourth -m add --json"
+json = '{"changed": [{"id": "<id N>", "to": "<hash N1>"}]}'
+
+[[step]]
+shall = "graph"
+contains = ["{A:8}", "{B:8}", "{N:8}"]
+lacks = ["{C:8}"]
+
+[[step]]
+shall = "graph --all"
+contains = ["{C:8}"]
+
+[[step]]
+shall = "graph --snapshot s1"
+contains = ["{A:8}", "{C:8}"]
+lacks = ["{N:8}"]
+
+[[step]]
+shall = "graph --group g"
+contains = ["{A:8}"]
+lacks = ["{B:8}"]
+
+[[step]]
+shall = "graph --labels l"
+contains = ["{A:8}"]
+lacks = ["{B:8}"]
+
+[[step]]
+shall = "graph --filter 'req.content.text == \"second\"'"
+contains = ["{B:8}"]
+lacks = ["{A:8}"]
+
+[[step]]
+shall = "graph --group none"
+exit = 2
+
+[[step]]
+shall = "graph --filter 'nonsense('"
+exit = 2

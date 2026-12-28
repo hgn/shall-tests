@@ -1,0 +1,52 @@
+description = "A shallow clone can only be examined up to its end"
+checks = [
+    "mypsknppsytrrmkn:151c2810adaa5cd7b96d088b7e1d6ed095ee71e5195c937669bc2773d2bd97b4",
+    "ynwkzqkxmprhggyv:225478d7734c9555660459e69d88538459c2d1dedf40bc6189b362b9cffd04da",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+git = "rev-parse --path-format=absolute --git-common-dir"
+stdout = "<text D>"
+
+[[step]]
+git = "clone -q --depth 1 file://{D} copy"
+in = "."
+
+[[step]]
+shall = "check --history --json"
+json = '{"errors": [], "notices": [{"code": "history-incomplete"}]}'
+in = "copy"
+
+[[step]]
+write = "requirements/{A}/requirement.toml"
+content = '''
+bogus = 1
+'''
+append = true
+in = "copy"
+
+[[step]]
+git = "add -A"
+in = "copy"
+
+[[step]]
+git = "commit -q -m forged"
+in = "copy"
+env = { SHALL_COMMIT = "1" }
+
+[[step]]
+shall = "recover --history --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+in = "copy"

@@ -1,0 +1,11 @@
+description = "prime names the commands for the daily work"
+checks = [
+    "grkmnnqnjwrnmmpy:5e68c61da066fca5d6eb06529fc0e55a08b00d4d4441c0bde44cf75728d3ea37",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "prime"
+contains = ["shall list", "shall show", "shall new", "shall modify", "shall sync"]
