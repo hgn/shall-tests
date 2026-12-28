@@ -1,5 +1,6 @@
 """Commands are killed, a partner is gone, a push is refused. Then work goes on."""
 
+import shlex
 import shutil
 import signal
 import time
@@ -35,9 +36,36 @@ SIGNALS = {"KILL": signal.SIGKILL, "INT": signal.SIGINT, "TERM": signal.SIGTERM}
 COMMANDS = ("new", "modify", "sync", "snapshot")
 
 
+def shield_server(land, copy):
+    """Let the receiving end of a push of this copy survive a signal, return its lock.
+
+    The origin is a local directory, so git-receive-pack belongs to the process group of the
+    command and would die with it, leaving its locks in the origin. A real origin is another
+    machine that does not notice the signal. setsid moves it out of the group. flock takes the
+    lock before that and passes it on, so it is held as long as the server side runs.
+    """
+    lock = land.root / "receive-pack.lock"
+    wrapper = land.root / "receive-pack"
+    setup = land.actor("setup", ".")
+    setup.write(
+        wrapper.name,
+        f'#!/bin/sh\nexec flock -s {shlex.quote(str(lock))} setsid -w git-receive-pack "$@"\n',
+    )
+    setup.run(["chmod", "+x", str(wrapper)])
+    copy.git("config", "remote.origin.receivepack", shlex.quote(str(wrapper)))
+    return lock
+
+
+def wait_for_server(copy, lock):
+    result = copy.run(["flock", "-w", "20", str(lock), "true"])
+    if result.code:
+        raise RuntimeError(f"the server side of a push does not end:\n{result}")
+
+
 class Outage:
     def __init__(self, land, rng, olaf, pia):
         self.land, self.rng, self.olaf, self.pia = land, rng, olaf, pia
+        self.server = shield_server(land, olaf)
         self.count = 0
         # how long each command takes, the moment of a signal is chosen within that
         self.duration = {}
@@ -80,6 +108,8 @@ class Outage:
         result = olaf.run(
             ["shall", *args, "-m", message, "--json"], interrupt=(SIGNALS[name], delay)
         )
+        # a push that was under way still finishes or gives up
+        wait_for_server(olaf, self.server)
         what = f"shall {kind} with SIG{name}"
         descends = land.probe.git(olaf.path, "merge-base", "--is-ancestor", before, "HEAD")
         if descends.code:

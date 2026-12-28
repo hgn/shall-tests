@@ -224,6 +224,24 @@ def test_same_seed_same_actions(tmp_path, name):
     assert journals[0] == journals[1]
 
 
+@pytest.mark.parametrize("shielded", [False, True])
+def test_push_killed_while_the_origin_holds_locks(land, pair, shielded):
+    """The hook kills the client in the middle of the update of the refs, without any timing."""
+    one, _ = pair
+    outage = importlib.import_module("scenarios.outage")
+    lock = outage.shield_server(land, one) if shielded else None
+    one.modify("brake-1", "--text", "to be pushed")
+    origin = land.upstream[one.path]
+    group = land.root / "group"
+    hook = origin / "hooks" / "reference-transaction"
+    hook.write_text(f'#!/bin/sh\n[ "$1" != prepared ] || kill -s KILL -- "-$(cat {group})"\n')
+    hook.chmod(0o755)
+    one.run(["sh", "-c", f"echo $$ > {group}; exec git push -q origin main"])
+    if shielded:
+        outage.wait_for_server(one, lock)
+    assert bool(list(origin.rglob("*.lock"))) != shielded
+
+
 def test_mixed_reads():
     agents = importlib.import_module("scenarios.agents")
 
