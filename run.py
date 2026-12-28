@@ -3,15 +3,18 @@
 
 import argparse
 import datetime
+import fcntl
 import json
 import os
 import re
 import shlex
 import shutil
 import signal
+import struct
 import subprocess
 import sys
 import tempfile
+import termios
 import threading
 import time
 import tomllib
@@ -22,10 +25,27 @@ TIMEOUT = 30
 SIGNALS = {"INT": signal.SIGINT, "TERM": signal.SIGTERM}
 # interrupted runs per step: a command of 100 ms takes about 10 s for all of them
 RUNS = 40
+# how long a command must still be waiting while the runner holds shall.lock
+LOCKED_WAIT = 1
+REQUIREMENTS = Path(__file__).resolve().parent / "requirements"
+# the requirement that the definitions shared by all schemas are attached to
+COMMON_SCHEMA = "mghmqtgrypmwhqwt"
 ACTIONS = ("shall", "git", "write", "remove", "file")
 # the keys each kind of step accepts in addition to its action and "in"
 OPTIONS = {
-    "shall": {"exit", "json", "stdout", "stdin", "env", "interrupt"},
+    "shall": {
+        "exit",
+        "json",
+        "stdout",
+        "stdin",
+        "env",
+        "interrupt",
+        "schema",
+        "contains",
+        "lacks",
+        "terminal",
+        "locked",
+    },
     "git": {"exit", "stdout", "stdin", "env"},
     "write": {"content", "append"},
     "remove": set(),
@@ -317,6 +337,163 @@ def match_stdout(expected, actual, names):
     return match_text(expected.removesuffix("\n"), actual.removesuffix("\n"), names, "stdout")
 
 
+# JSON Schema, only the keywords that the attached schemas use
+
+ANNOTATIONS = {"$schema", "title", "description", "contentEncoding"}
+SCHEMA_TYPES = {
+    "null": lambda v: v is None,
+    "boolean": lambda v: isinstance(v, bool),
+    "object": lambda v: isinstance(v, dict),
+    "array": lambda v: isinstance(v, list),
+    "string": lambda v: isinstance(v, str),
+    "integer": lambda v: type(v) is int or (isinstance(v, float) and v.is_integer()),
+}
+SUBSCHEMA = ("items", "not", "additionalProperties", "propertyNames")
+SUBSCHEMA_LISTS = ("allOf", "anyOf", "oneOf")
+SUBSCHEMA_MAPS = ("$defs", "properties", "patternProperties")
+PLAIN = ("enum", "required", "dependentRequired", "uniqueItems", "pattern", "minimum")
+LENGTHS = ("minLength", "maxLength", "minItems", "maxItems")
+
+
+def ecma(pattern):
+    """In a schema "$" is the very end, in Python it can also precede a final line break."""
+    if pattern.endswith("$") and not pattern.endswith("\\$"):
+        return pattern[:-1] + r"\Z"
+    return pattern
+
+
+def resolve(reference, document, documents):
+    name, _, pointer = reference.partition("#/$defs/")
+    target = name or document
+    try:
+        return documents[target]["$defs"][pointer], target
+    except KeyError:
+        raise CaseError(f"unsupported or unknown $ref {reference!r}") from None
+
+
+def check_schema(schema, document, documents):
+    """Refuse whatever the validator below would silently skip."""
+    if not isinstance(schema, dict):
+        raise CaseError(f"unsupported schema {schema!r}")
+    for key, value in schema.items():
+        if key in SUBSCHEMA:
+            check_schema(value, document, documents)
+        elif key in SUBSCHEMA_LISTS:
+            for child in value:
+                check_schema(child, document, documents)
+        elif key in SUBSCHEMA_MAPS:
+            for child in value.values():
+                check_schema(child, document, documents)
+        elif key == "$ref":
+            resolve(value, document, documents)
+        elif key == "type":
+            for name in [value] if isinstance(value, str) else value:
+                if name not in SCHEMA_TYPES:
+                    raise CaseError(f"unsupported type {name!r} in a schema")
+        elif key not in ANNOTATIONS and key not in PLAIN and key not in LENGTHS:
+            raise CaseError(f"unsupported keyword {key!r} in a schema")
+
+
+def schema_errors(value, schema, document, documents, path=""):
+    """Yield one line for every way in which value does not satisfy schema."""
+    where = path or "(top level)"
+
+    def below(child, subschema, key):
+        return schema_errors(child, subschema, document, documents, join_path(path, key))
+
+    def here(subschema):
+        return list(schema_errors(value, subschema, document, documents, path))
+
+    if "$ref" in schema:
+        target, other = resolve(schema["$ref"], document, documents)
+        yield from schema_errors(value, target, other, documents, path)
+    if "type" in schema:
+        names = [schema["type"]] if isinstance(schema["type"], str) else schema["type"]
+        if not any(SCHEMA_TYPES[name](value) for name in names):
+            yield f"{where}: expected type {' or '.join(names)}, got {show(value)}"
+    if "enum" in schema and not any(same_scalar(e, value) for e in schema["enum"]):
+        yield f"{where}: {show(value)} is not one of {show(schema['enum'])}"
+    for subschema in schema.get("allOf", []):
+        yield from here(subschema)
+    if "anyOf" in schema:
+        results = [here(s) for s in schema["anyOf"]]
+        if all(results):
+            yield f"{where}: fits none of anyOf, closest: {min(results, key=len)[0]}"
+    if "oneOf" in schema:
+        results = [here(s) for s in schema["oneOf"]]
+        fitting = sum(not r for r in results)
+        if fitting != 1:
+            closest = f", closest: {min(results, key=len)[0]}" if not fitting else ""
+            yield f"{where}: fits {fitting} of oneOf instead of exactly one{closest}"
+    if "not" in schema and not here(schema["not"]):
+        yield f"{where}: must not satisfy {show(schema['not'])}"
+
+    if isinstance(value, str):
+        if len(value) < schema.get("minLength", 0):
+            yield f"{where}: shorter than {schema['minLength']}: {show(value)}"
+        if len(value) > schema.get("maxLength", len(value)):
+            yield f"{where}: longer than {schema['maxLength']}: {show(value)}"
+        if "pattern" in schema and not re.search(ecma(schema["pattern"]), value):
+            yield f"{where}: {show(value)} does not match {schema['pattern']}"
+    elif isinstance(value, (int, float)) and not isinstance(value, bool):
+        if "minimum" in schema and value < schema["minimum"]:
+            yield f"{where}: {value} is less than {schema['minimum']}"
+    elif isinstance(value, list):
+        if len(value) < schema.get("minItems", 0):
+            yield f"{where}: fewer than {schema['minItems']} entries"
+        if len(value) > schema.get("maxItems", len(value)):
+            yield f"{where}: more than {schema['maxItems']} entries"
+        unique = {json.dumps(v, sort_keys=True) for v in value}
+        if schema.get("uniqueItems") and len(unique) != len(value):
+            yield f"{where}: entries are not unique: {show(value)}"
+        if "items" in schema:
+            for index, child in enumerate(value):
+                yield from below(child, schema["items"], index)
+    elif isinstance(value, dict):
+        for key in schema.get("required", []):
+            if key not in value:
+                yield f"{where}: the key {key!r} is missing"
+        for key, others in schema.get("dependentRequired", {}).items():
+            for other in others:
+                if key in value and other not in value:
+                    yield f"{where}: {key!r} needs the key {other!r}"
+        for key, child in value.items():
+            if "propertyNames" in schema:
+                yield from below(key, schema["propertyNames"], key)
+            matched = False
+            if key in schema.get("properties", {}):
+                matched = True
+                yield from below(child, schema["properties"][key], key)
+            for pattern, subschema in schema.get("patternProperties", {}).items():
+                if re.search(ecma(pattern), key):
+                    matched = True
+                    yield from below(child, subschema, key)
+            if not matched and "additionalProperties" in schema:
+                yield from below(child, schema["additionalProperties"], key)
+
+
+def attached_schema(identifier):
+    directory = REQUIREMENTS / "requirements" / identifier
+    try:
+        data = tomllib.loads((directory / "requirement.toml").read_text(encoding="utf-8"))
+        found = [
+            a for a in data["content"].get("attachment", []) if a["type"] == "application/json"
+        ]
+        if len(found) != 1:
+            raise CaseError(f"requirement {identifier} has no single attached JSON schema")
+        return parse_json((directory / "attachments" / found[0]["hash"]).read_text("utf-8"))
+    except (OSError, KeyError, ValueError) as error:
+        raise CaseError(f"cannot read the schema of requirement {identifier}: {error}") from None
+
+
+def load_schema(identifier):
+    """Return the documents that validating against the schema of a requirement needs."""
+    documents = {"": attached_schema(identifier), "common.json": attached_schema(COMMON_SCHEMA)}
+    for name, schema in documents.items():
+        check_schema(schema, name, documents)
+    return documents
+
+
 # loading and validation
 
 
@@ -400,7 +577,7 @@ def check_relative(path, what):
         raise CaseError(f"{what} must be a relative path, got {path!r}")
 
 
-def check_step(step, bound, kinds):
+def check_step(step, bound, kinds, checked):
     if not isinstance(step, dict):
         raise CaseError("a step must be a table")
     actions = [key for key in ACTIONS if key in step]
@@ -412,7 +589,7 @@ def check_step(step, bound, kinds):
         raise CaseError(f"unknown key {unknown[0]!r}")
     if misplaced := sorted(set(step) - OPTIONS[action] - {action, "in"}):
         raise CaseError(f"key {misplaced[0]!r} makes no sense for a {action!r} step")
-    for key in (action, "in", "json", "stdout", "stdin", "content", "text"):
+    for key in (action, "in", "json", "stdout", "stdin", "content", "text", "schema"):
         if key in step and not isinstance(step[key], str):
             raise CaseError(f"{key!r} must be a string")
     if "exit" in step and (type(step["exit"]) is not int or not 0 <= step["exit"] <= 255):
@@ -435,10 +612,28 @@ def check_step(step, bound, kinds):
     if "interrupt" in step:
         if step["interrupt"] not in list(SIGNALS):
             raise CaseError('\'interrupt\' must be "INT" or "TERM"')
-        if excluded := sorted({"exit", "json", "stdout"} & set(step)):
+        others = {"exit", "json", "stdout", "schema", "contains", "lacks", "terminal", "locked"}
+        if excluded := sorted(others & set(step)):
             raise CaseError(f"'interrupt' and {excluded[0]!r} cannot both be given")
+    for key in ("contains", "lacks"):
+        parts = step.get(key, ["-"])
+        if not isinstance(parts, list) or not parts:
+            raise CaseError(f"{key!r} must be a non-empty list of strings")
+        if not all(isinstance(p, str) and p for p in parts):
+            raise CaseError(f"{key!r} must be a non-empty list of strings")
+    for key in ("terminal", "locked"):
+        if not isinstance(step.get(key, False), bool):
+            raise CaseError(f"{key!r} must be true or false")
+    if "schema" in step and "stdout" in step:
+        raise CaseError("'schema' and 'stdout' cannot both be given")
 
     step = dict(step)
+    if "schema" in step:
+        if not re.fullmatch(FORMS["id"], step["schema"]):
+            raise CaseError(f"'schema' must be a requirement ID, got {step['schema']!r}")
+        if step["schema"] not in checked:
+            raise CaseError(f"the requirement of 'schema' must be in 'checks': {step['schema']}")
+        step["schema"] = load_schema(step["schema"])
     if "json" in step:
         try:
             step["json"] = parse_json(step["json"])
@@ -450,6 +645,8 @@ def check_step(step, bound, kinds):
         step.get("text", ""),
         *strings_of(step.get("json")),
         *env.values(),
+        *step.get("contains", []),
+        *step.get("lacks", []),
     ]
     for name, length in sorted({use for text in used for use in USE.findall(text)}):
         if length and not 1 <= int(length) <= 64:
@@ -502,7 +699,7 @@ def load_case(path):
     bound, kinds, steps = set(), {}, []
     for number, step in enumerate(data["step"], 1):
         try:
-            steps.append(check_step(step, bound, kinds))
+            steps.append(check_step(step, bound, kinds, {a.split(":")[0] for a in checks}))
         except CaseError as error:
             raise CaseError(f"step {number}: {error}") from None
     return {"path": path, "checks": checks, "steps": steps}
@@ -546,7 +743,9 @@ def entry(root, path):
 def make_environment(tmp):
     dropped = ("GIT_", "SHALL_", "XDG_", "LC_")
     env = {k: v for k, v in os.environ.items() if not k.startswith(dropped)}
-    for key in ("LANGUAGE", "EDITOR", "VISUAL", "PAGER", "FORCE_COLOR", "CLICOLOR_FORCE"):
+    dropped = ("LANGUAGE", "EDITOR", "VISUAL", "PAGER", "FORCE_COLOR", "CLICOLOR_FORCE")
+    # a terminal step has its own size, which these would override
+    for key in (*dropped, "COLUMNS", "LINES"):
         env.pop(key, None)
     (tmp / "home").mkdir()
     # an interrupted program leaves temporary files, which go away with the case
@@ -591,26 +790,81 @@ def wait_for_group(process):
     kill_group(process)
 
 
-def run_command(argv, cwd, env, stdin, interrupt=None):
+def open_terminal():
+    """Return both ends of a pseudo terminal that passes output through unchanged."""
+    master, slave = os.openpty()
+    attributes = termios.tcgetattr(slave)
+    attributes[1] &= ~termios.OPOST
+    termios.tcsetattr(slave, termios.TCSANOW, attributes)
+    fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
+    return master, slave
+
+
+def drain(master, chunks):
+    try:
+        while chunk := os.read(master, 65536):
+            chunks.append(chunk)
+    except OSError:
+        # Linux reports the end of a pseudo terminal as an I/O error
+        pass
+    os.close(master)
+
+
+def hold_lock(cwd, root, env):
+    """Take the flock that write commands use, return the open file that holds it."""
+    code, out, err = git(cwd, env, "rev-parse", "--git-common-dir")
+    if code:
+        raise StepFailure(f"'locked' needs a repository: {err.strip()}")
+    lock = inside(root, cwd / out.removesuffix("\n") / "shall.lock").open("a")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError as error:
+        lock.close()
+        raise StepFailure(f"cannot lock shall.lock before the command: {error}") from None
+    return lock
+
+
+def state(cwd, env):
+    """What a write command must not touch before it holds the lock: HEAD and the status."""
+    head = git(cwd, env, "rev-parse", "--verify", "HEAD")[1].strip()
+    # without optional locks, looking does not rewrite the index
+    status = git(cwd, env, "--no-optional-locks", "status", "--porcelain", "--untracked-files=all")
+    return head, status[1]
+
+
+def run_command(argv, cwd, env, stdin, interrupt=None, terminal=False, lock=None, check=None):
     """Return (exit code, stdout, stderr) of a process that has no terminal.
 
     interrupt is (signal, delay in seconds): signal the process group if it still runs then.
+    With terminal, stdout is a pseudo terminal. lock is a held lock that the command has to wait
+    for, it is released after LOCKED_WAIT seconds. check is called just before that and returns
+    what is wrong by then, or nothing.
     """
+    master, slave = open_terminal() if terminal else (None, None)
     try:
         process = subprocess.Popen(
             argv,
             cwd=cwd,
             env=env,
             stdin=subprocess.DEVNULL if stdin is None else subprocess.PIPE,
-            stdout=subprocess.PIPE,
+            stdout=slave if terminal else subprocess.PIPE,
             stderr=subprocess.PIPE,
             start_new_session=True,
         )
     except (OSError, ValueError) as error:
+        if terminal:
+            os.close(master)
+            os.close(slave)
         raise StepFailure(f"cannot start {argv[0]}: {error}") from None
+    if terminal:
+        os.close(slave)
+        chunks = []
+        reader = threading.Thread(target=drain, args=(master, chunks), daemon=True)
+        reader.start()
     with running_lock:
         running.add(process)
-    timed_out = False
+    timed_out = ended_early = False
+    changed = None
     try:
         data = None if stdin is None else stdin.encode()
         try:
@@ -623,18 +877,37 @@ def run_command(argv, cwd, env, stdin, interrupt=None):
                     # the input is already on its way and must not be passed twice
                     out, err = process.communicate(timeout=TIMEOUT)
                 wait_for_group(process)
+            elif lock:
+                try:
+                    out, err = process.communicate(data, timeout=LOCKED_WAIT)
+                    ended_early = True
+                except subprocess.TimeoutExpired:
+                    changed = check and check()
+                    lock.close()
+                    out, err = process.communicate(timeout=TIMEOUT)
             else:
                 out, err = process.communicate(data, timeout=TIMEOUT)
         except subprocess.TimeoutExpired:
             timed_out = True
             kill_group(process)
             out, err = process.communicate()
+        if terminal:
+            reader.join(TIMEOUT)
+            if reader.is_alive():
+                timed_out = True
+                kill_group(process)
+                reader.join()
+            out = b"".join(chunks)
     finally:
         with running_lock:
             running.discard(process)
     result = (process.returncode, out.decode(errors="replace"), err.decode(errors="replace"))
     if timed_out:
         raise StepFailure(f"timeout after {TIMEOUT} s", result)
+    if ended_early:
+        raise StepFailure("the command did not wait while shall.lock was locked", result)
+    if changed:
+        raise StepFailure(changed, result)
     return result
 
 
@@ -753,6 +1026,53 @@ def run_interrupted(step, program, root, cwd, env, extra, stdin, argv, report):
     replace_tree(after, root)
 
 
+def unchanged_check(cwd, env):
+    """Remember the state and return a function that says how it differs by the time of a call."""
+    before = state(cwd, env)
+
+    def check():
+        now = state(cwd, env)
+        found = [
+            f"{what} was {show(old)}, is {show(new)}"
+            for what, old, new in zip(("HEAD", "git status"), before, now)
+            if old != new
+        ]
+        if found:
+            return "the command changed the repository while shall.lock was locked: " + ", ".join(
+                found
+            )
+        return None
+
+    return check
+
+
+def match_output(step, out, names):
+    """Check the standard output of a command and return the names bound afterwards."""
+    actual = None
+    if "json" in step or "schema" in step:
+        try:
+            actual = parse_json(out)
+        except ValueError as error:
+            raise StepFailure(f"stdout is not valid JSON: {error}") from None
+    if documents := step.get("schema"):
+        if not isinstance(actual, dict):
+            raise StepFailure(f"stdout is not a JSON object: {show(actual)}")
+        if errors := list(schema_errors(actual, documents[""], "", documents)):
+            more = [f"... and {len(errors) - 10} more"] if len(errors) > 10 else []
+            raise StepFailure("\n".join(["against the schema:", *errors[:10], *more]))
+    for key, wanted in (("contains", True), ("lacks", False)):
+        for part in step.get(key, []):
+            part = substitute(part, names)
+            if (part in out) != wanted:
+                problem = "does not contain" if wanted else "contains"
+                raise StepFailure(f"{key}: stdout {problem} {show(part)}")
+    if "stdout" in step:
+        return match_stdout(step["stdout"], out, names)
+    if "json" in step:
+        return match_json(step["json"], actual, names)
+    return names
+
+
 def run_step(step, program, root, env, names, report):
     """Run one step and return the names bound afterwards. report collects what to print."""
     action = next(key for key in ACTIONS if key in step)
@@ -780,7 +1100,16 @@ def run_step(step, program, root, env, names, report):
             if "interrupt" in step:
                 run_interrupted(step, program, root, cwd, env, extra, stdin, argv, report)
                 return names
-            result = run_command(argv, cwd, env | extra, stdin)
+            lock = hold_lock(cwd, root, env) if step.get("locked") else None
+            check = unchanged_check(cwd, env) if lock else None
+            try:
+                terminal = step.get("terminal", False)
+                result = run_command(
+                    argv, cwd, env | extra, stdin, terminal=terminal, lock=lock, check=check
+                )
+            finally:
+                if lock:
+                    lock.close()
         except StepFailure as failure:
             if len(failure.args) > 1:
                 report["result"] = failure.args[1]
@@ -789,14 +1118,7 @@ def run_step(step, program, root, env, names, report):
         expected_code = step.get("exit", 0)
         if code != expected_code:
             raise StepFailure(f"exit code: expected {expected_code}, got {code}")
-        if "stdout" in step:
-            return match_stdout(step["stdout"], out, names)
-        if "json" in step:
-            try:
-                actual = parse_json(out)
-            except ValueError as error:
-                raise StepFailure(f"stdout is not valid JSON: {error}") from None
-            return match_json(step["json"], actual, names)
+        return match_output(step, out, names)
     elif action == "write":
         path = inside(root, f"{cwd}/{target}")
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -889,17 +1211,16 @@ def restore_signals():
 
 def print_coverage(program, cases):
     """Print the IDs of the active requirements that no case names."""
-    requirements = Path(__file__).resolve().parent / "requirements"
     with tempfile.TemporaryDirectory() as tmp:
         env = make_environment(Path(tmp).resolve())
         try:
-            code, out, err = run_command([str(program), "list", "--json"], requirements, env, None)
+            code, out, err = run_command([str(program), "list", "--json"], REQUIREMENTS, env, None)
             if code:
                 raise StepFailure(f"exit code {code}: {(out + err).strip()}")
             listed = parse_json(out)["requirements"]
             active = {r["id"] for r in listed if r["status"] == "active"}
         except (StepFailure, OSError, ValueError, KeyError, TypeError) as error:
-            print(f"error: cannot list {requirements}: {error}", file=sys.stderr)
+            print(f"error: cannot list {REQUIREMENTS}: {error}", file=sys.stderr)
             return 2
     named = {anchor.split(":")[0] for case in cases for anchor in case["checks"]}
     for identifier in sorted(active - named):

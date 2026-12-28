@@ -65,10 +65,33 @@ These keys can be added:
 | `in` | The directory, `work` if it is not given. It is created if necessary |
 | `env` | Additional environment variables |
 | `interrupt` | `"INT"` or `"TERM"`: interrupt a `shall` command with this signal |
+| `schema` | The ID of a requirement: the output is a JSON object that fits its attached schema |
+| `contains` | A list of texts that all occur in the output |
+| `lacks` | A list of texts of which none occurs in the output |
+| `terminal` | `terminal = true`: the output goes to a terminal |
+| `locked` | `locked = true`: another writer holds the lock of the repository at first |
 
 `in` starts at the directory of the case, which is the parent of `work`. The paths of `write`,
 `remove` and `file` start at the directory of `in`. None of them can leave the directory of the
 case.
+
+`schema`, `contains`, `lacks`, `terminal` and `locked` are only for `shall` steps.
+
+`schema` reads the schema from `requirements/`, not from the program. The requirement has to be in
+`checks`. The runner knows only the keywords of JSON Schema that the schemas use, and a schema with
+another one makes the case invalid.
+
+`contains` and `lacks` are for text output of which a requirement fixes a part. A case never tests
+wording that no requirement defines. Names such as `{A:8}` are replaced, placeholders such as
+`<date>` are not.
+
+With `terminal`, only the standard output is a terminal, 80 columns wide, which passes the bytes on
+unchanged. The input stays as it is and there is no terminal to ask questions on.
+
+With `locked`, the runner holds an exclusive `flock` on `shall.lock` in the Git directory that all
+worktrees share, and creates the file if it is missing. The command must still be running after one
+second, and until then `HEAD` and `git status` must stay as they were. Then the runner releases the
+lock, and the command has to end as the other keys say.
 
 `stdout` is meant for `git`. The text output of `shall` is for people and may change, so a case uses
 it only where a requirement defines the exact output.
@@ -76,7 +99,8 @@ it only where a requirement defines the exact output.
 ## Interrupted commands
 
 A step with `interrupt` checks that a write command, whenever a signal arrives, either completes its
-change or leaves the repository as a failed command does. It cannot have `exit`, `json` or `stdout`.
+change or leaves the repository as a failed command does. It cannot have `exit` or any key about the
+output, the terminal or the lock.
 Before the step, the repository must have a commit and nothing uncommitted.
 
 The runner keeps a copy of the directory of the case and measures the command once without a signal.

@@ -3,6 +3,7 @@
 
 import contextlib
 import io
+import json
 import signal
 import subprocess
 import sys
@@ -38,6 +39,18 @@ elif command == "sleep":
     time.sleep(60)
 elif command == "link":
     os.symlink(args[0], args[1])
+elif command == "terminal":
+    columns = os.get_terminal_size(1).columns if os.isatty(1) else 0
+    try:
+        open("/dev/tty")
+        tty = "controlling"
+    except OSError:
+        tty = "none"
+    print(os.isatty(1), columns, os.isatty(0), os.isatty(2), tty)
+elif command == "bytes":
+    sys.stdout.write("a\\nb")
+elif command == "big":
+    print("x" * 1000000 + "end")
 elif command == "fail":
     print("some output")
     print("some diagnostics", file=sys.stderr)
@@ -78,6 +91,22 @@ elif command == "new" and kind != "idle":
     signal.pthread_sigmask(signal.SIG_BLOCK, signals)
     change()
     signal.pthread_sigmask(signal.SIG_UNBLOCK, signals)
+"""
+
+
+# waits for the lock of the repository, or ignores it
+LOCKER = """#!/usr/bin/env python3
+import fcntl, subprocess, sys
+if sys.argv[1] == "init":
+    subprocess.run(["git", "init", "-q"], check=True)
+elif sys.argv[1] in ("wait", "commits", "writes"):
+    # the last two change the repository first and wait afterwards
+    if sys.argv[1] == "commits":
+        subprocess.run(["git", "commit", "-q", "--allow-empty", "-m", "early"], check=True)
+    if sys.argv[1] == "writes":
+        open("early", "w").close()
+    with open(".git/shall.lock", "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
 """
 
 
@@ -416,6 +445,133 @@ stdout = "none"
         code, out, err = self.main("--coverage", str(self.fake), str(case))
         self.assertEqual((code, out), (0, ID_B + "\n"))
         self.assertIn("1 of 2 active", err)
+
+    def schema(self, schema, common=None):
+        """Put a schema and the shared definitions where the runner reads them."""
+        root = self.tmp / "requirements"
+        for identifier, content in ((ID_A, schema), (run.COMMON_SCHEMA, common or {"$defs": {}})):
+            directory = root / "requirements" / identifier
+            (directory / "attachments").mkdir(parents=True, exist_ok=True)
+            (directory / "attachments" / HASH).write_text(json.dumps(content), encoding="utf-8")
+            (directory / "requirement.toml").write_text(
+                f'[[content.attachment]]\ntype = "application/json"\nhash = "{HASH}"\n',
+                encoding="utf-8",
+            )
+        patch = mock.patch.object(run, "REQUIREMENTS", root)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def test_schema(self):
+        self.schema(
+            {
+                "type": "object",
+                "properties": {"id": {"$ref": "common.json#/$defs/id"}},
+                "required": ["id"],
+            },
+            {"$defs": {"id": {"type": "string", "pattern": "^g+$"}}},
+        )
+        step = '[[step]]\nshall = """echo \'{}\'"""\nschema = "' + ID_A + '"\n'
+        self.assertIsNone(self.run_steps(step.format('{"id": "gg", "more": 1}')))
+        for output, message in (
+            ('{"id": "gh"}', 'id: "gh" does not match'),
+            ('{"id": "g\\\\n"}', "does not match"),
+            ("{}", "the key 'id' is missing"),
+            ("[]", "not a JSON object"),
+            ("x", "not valid JSON"),
+        ):
+            with self.subTest(output):
+                self.assertIn(message, self.run_steps(step.format(output)))
+
+    def test_schema_keywords(self):
+        cases = (
+            ({"type": ["string", "null"]}, None, 1),
+            ({"type": "integer"}, 1.0, True),
+            ({"enum": ["a"]}, "a", "b"),
+            ({"anyOf": [{"type": "null"}, {"minimum": 2}]}, 2, 1),
+            ({"oneOf": [{"required": ["a"]}, {"required": ["b"]}]}, {"a": 1}, {"a": 1, "b": 1}),
+            ({"allOf": [{"not": {"required": ["a"]}}]}, {}, {"a": 1}),
+            ({"minLength": 1, "maxLength": 2}, "ab", "abc"),
+            ({"minItems": 1, "maxItems": 2, "uniqueItems": True}, [1, True], [1, 1]),
+            ({"items": {"type": "string"}}, ["a"], [1]),
+            ({"dependentRequired": {"a": ["b"]}}, {"b": 1}, {"a": 1}),
+            ({"propertyNames": {"pattern": "^x-"}}, {"x-a": 1}, {"a": 1}),
+            (
+                {"patternProperties": {"^x-": {}}, "additionalProperties": {"type": "null"}},
+                {"x-a": 1, "b": None},
+                {"b": 1},
+            ),
+        )
+        for schema, good, bad in cases:
+            with self.subTest(schema):
+                documents = {"": schema}
+                run.check_schema(schema, "", documents)
+                self.assertEqual(list(run.schema_errors(good, schema, "", documents)), [])
+                self.assertNotEqual(list(run.schema_errors(bad, schema, "", documents)), [])
+
+    def test_schema_is_validated_with_the_case(self):
+        step = '[[step]]\nshall = "x"\nschema = "{}"\n'
+        for schema, identifier, message in (
+            ({"const": 1}, ID_A, "unsupported keyword 'const'"),
+            ({"properties": {"a": {"format": "x"}}}, ID_A, "unsupported keyword 'format'"),
+            ({"type": "number"}, ID_A, "unsupported type"),
+            ({"$ref": "other.json#/$defs/a"}, ID_A, "unknown \\$ref"),
+            ({}, ID_B, "must be in 'checks'"),
+            ({}, "x", "must be a requirement ID"),
+        ):
+            self.schema(schema)
+            with self.subTest(message), self.assertRaisesRegex(run.CaseError, message):
+                run.load_case(self.case(step.format(identifier)))
+
+    def test_contains_and_lacks(self):
+        step = f'[[step]]\nshall = "echo {ID_A}"\nstdout = "<id A>"\n'
+        step += "[[step]]\nshall = \"echo 'id {A:8} <date>'\"\n"
+        good = 'contains = ["{A:8} <date>", "id"]\nlacks = ["<id>"]\n'
+        self.assertIsNone(self.run_steps(step + good))
+        self.assertIn("does not contain", self.run_steps(step + 'contains = ["{A}"]\n'))
+        self.assertIn("lacks: stdout contains", self.run_steps(step + 'lacks = ["{A:4}"]\n'))
+
+    def test_terminal(self):
+        steps = '[[step]]\nshall = "terminal"\nstdin = "x"\n{}stdout = "{}"\n'
+        self.assertIsNone(
+            self.run_steps(steps.format("terminal = true\n", "True 80 False False none"))
+        )
+        self.assertIsNone(self.run_steps(steps.format("", "False 0 False False none")))
+        exact = '[[step]]\nshall = "bytes"\nterminal = true\ncontains = ["a\\nb"]\n'
+        self.assertIsNone(self.run_steps(exact + 'lacks = ["\\r"]\n'))
+        big = '[[step]]\nshall = "big"\nterminal = true\ncontains = ["end"]\n'
+        self.assertIsNone(self.run_steps(big))
+
+    def test_locked(self):
+        steps = '[[step]]\nshall = "init"\n[[step]]\nshall = "{}"\nlocked = true\n'
+        self.fake = self.tmp / "locker"
+        self.fake.write_text(LOCKER, encoding="utf-8")
+        self.fake.chmod(0o755)
+        with mock.patch.object(run, "LOCKED_WAIT", 0.3):
+            self.assertIsNone(self.run_steps(steps.format("wait")))
+            self.assertIn("did not wait", self.run_steps(steps.format("barge")))
+            self.assertIn("HEAD was", self.run_steps(steps.format("commits")))
+            self.assertIn("git status was", self.run_steps(steps.format("writes")))
+            report = self.run_steps(steps.format("wait") + "exit = 1\n")
+            self.assertIn("expected 1, got 0", report)
+        self.assertIn(
+            "needs a repository", self.run_steps('[[step]]\nshall = "wait"\nlocked = true\n')
+        )
+
+    def test_new_keys_are_validated(self):
+        step = '[[step]]\nshall = "x"\n'
+        interrupt = step + 'interrupt = "INT"\n'
+        invalid = {
+            "non-empty list": step + "contains = []\n",
+            "list of strings": step + 'lacks = [""]\n',
+            "true or false": step + "terminal = 1\n",
+            "makes no sense": '[[step]]\ngit = "status"\nlocked = true\n',
+            "used before": step + 'contains = ["{A}"]\n',
+        }
+        for key in ('contains = ["a"]', 'lacks = ["a"]', "terminal = true", "locked = true"):
+            invalid[f"and '{key.split()[0]}'"] = f"{interrupt}{key}\n"
+        for message, steps in invalid.items():
+            with self.subTest(message), self.assertRaisesRegex(run.CaseError, message):
+                run.load_case(self.case(steps))
 
     def main(self, *argv):
         out, err = io.StringIO(), io.StringIO()
