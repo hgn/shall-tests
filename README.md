@@ -18,7 +18,13 @@ that disagrees with a case reports it and does not change it.
 When requirements change, `shall outdated` names the cases to look at again:
 
 ```
-cd requirements && ../run.py --anchors | shall outdated -
+cd requirements && (../run.py --anchors; ../run-scenarios.py --anchors) | shall outdated -
+```
+
+Longer stories with several people, agents and repositories are in [scenarios](scenarios/README.md):
+
+```
+./run-scenarios.py /path/to/shall
 ```
 
 ## A case
