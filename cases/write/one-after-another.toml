@@ -1,7 +1,7 @@
 description = "A write command waits for the one before it"
 checks = [
     "kmyktspqtzhghjhr:770278763faf972b30af641d05f49435a0ce896000303314fa642266e95274d0",
-    "ywmxmtwwgwpmrkzt:527a5fc1b30ef9c7b0496654749eeb0ccd2e7f6dcda127fb5f0b355e897cb6cd",
+    "ywmxmtwwgwpmrkzt:4442007ed673cda9d2464d371b4592001b1f8f70942ebc012252485a583559a9",
 ]
 
 [[step]]
