@@ -57,7 +57,7 @@ json = '''
   "commit": null,
   "conflicts": [
     {
-      "id": "{A}",
+      "id": "req-{A}",
       "mine": {"content": {"text": "one"}, "rationale": "there"},
       "theirs": {"content": {"text": "here"}, "rationale": ""}
     }

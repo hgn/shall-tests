@@ -39,7 +39,7 @@ in = "other"
 [[step]]
 shall = "sync"
 exit = 1
-contains = ["{A:8}", "from here", "from there", "shall sync", "--mine", "--theirs"]
+contains = ["req-{A:8}", "from here", "from there", "shall sync", "--mine", "--theirs"]
 in = "other"
 
 [[step]]

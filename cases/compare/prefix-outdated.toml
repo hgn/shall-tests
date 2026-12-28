@@ -1,0 +1,46 @@
+description = "outdated takes both forms and repeats unknown anchors as given"
+checks = [
+    "zqmrrzqrvpzrszgj:5a076446fcc6281143c74be1caa66697fe6090d4c8487a6b3ce835dd5dc89bef",
+    "gnykrqqtksgxgvxy:7183e00256dba98b67f4a7656e1acdca3e5a941267d74f19c6c120fbdf76d301",
+    "ssvnnyhmgsvjxgjz:7f4af6e3e2e979e89b7430fb39761bf26d460003ea49b6e8004fd2d628575703",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+shall = "new --text three -m add --json"
+json = '{"changed": [{"id": "<id C>", "to": "<hash C1>"}]}'
+
+[[step]]
+shall = "modify {A} --text changed -m reason"
+
+[[step]]
+shall = "modify {B} --text changed -m reason"
+
+[[step]]
+shall = "outdated - --json"
+stdin = '''
+{A}:{A1} req-{B}:{B1}
+req-gggggggg:1234 hhhhhhhh:1234	req-{C:4}:{C1:4}
+'''
+exit = 1
+json = '''
+{
+  "current": 1,
+  "outdated": [
+    {"anchor": "req-{A}:{A1}", "results": ["changed"]},
+    {"anchor": "req-{B}:{B1}", "results": ["changed"]},
+    {"anchor": "req-gggggggg:1234", "results": ["unknown"]},
+    {"anchor": "hhhhhhhh:1234", "results": ["unknown"]}
+  ]
+}
+'''

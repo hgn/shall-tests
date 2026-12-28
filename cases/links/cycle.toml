@@ -1,5 +1,6 @@
 description = "A link that would close a cycle is refused"
 checks = [
+    "htrmwhmhkhzyqtsp:47e9e2bcfacc683209e0d0c0e6dc5e0444dd35086e383592b8b6e553f94dc70d",
     "jqstqhjtkthrxxjx:f836d5452f74cb218554f378e5da378c785ad21c97cfc0a2bddf8ef142091517",
     "sjhzhjyxtqsvsspk:a6c391b95c08a7b59e9841c34168d68fe5ff56e1b3b4846960113e736eba8377",
     "strtpqmtksjmhvgn:13885ae64716e7089146670e5036ca6bccac3abf9685cfc403c6b20dbcc5e99a",
@@ -23,6 +24,7 @@ shall = "link {A} refines {B} -m first"
 shall = "link {B} depends-on {A} -m second --json"
 exit = 2
 json = '{ "error": { "errors": [ { "code": "link-cycle", "ids": "<list>" } ] } }'
+schema = "htrmwhmhkhzyqtsp"
 
 [[step]]
 shall = "show {B} --json"

@@ -83,4 +83,4 @@ mnpqmnpqmnpqmnpq 830fd8d74c5a2741582c4a1e0269187bb7ed3ddbd87700dad570ee12e574974
 [[step]]
 shall = "check --json"
 exit = 1
-json = '{"errors": [{"code": "link-duplicate", "ids": ["mnpqmnpqmnpqmnpq"]}]}'
+json = '{"errors": [{"code": "link-duplicate", "ids": ["req-mnpqmnpqmnpqmnpq"]}]}'

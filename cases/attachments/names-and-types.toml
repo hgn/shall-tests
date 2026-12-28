@@ -69,4 +69,4 @@ shall = "attach {A} - --name input --type text/plain --description d -m a --json
 stdin = '''
 x
 '''
-json = '{"changed": [{"id": "{A}"}]}'
+json = '{"changed": [{"id": "req-{A}"}]}'

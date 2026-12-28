@@ -54,7 +54,7 @@ ghjkghjkghjkghjk 55e0aee8aa344889f93c946ea1ed4bfe0d098d1e07ee28f4f5c0014b16197ad
 [[step]]
 shall = "check --json"
 exit = 1
-json = '{"errors": [{"code": "log-replay", "ids": ["ghjkghjkghjkghjk"]}]}'
+json = '{"errors": [{"code": "log-replay", "ids": ["req-ghjkghjkghjkghjk"]}]}'
 
 [[step]]
 write = "requirements/ghjkghjkghjkghjk/requirement.toml"
@@ -94,7 +94,7 @@ ghjkghjkghjkghjk b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a0
 [[step]]
 shall = "check --json"
 exit = 1
-json = '{"errors": [{"code": "log-replay", "ids": ["ghjkghjkghjkghjk"]}]}'
+json = '{"errors": [{"code": "log-replay", "ids": ["req-ghjkghjkghjkghjk"]}]}'
 
 [[step]]
 write = "requirements/ghjkghjkghjkghjk/requirement.toml"

@@ -22,7 +22,7 @@ shall = "modify {B} --status retired -m m"
 
 [[step]]
 shall = "check --json"
-json = '{"errors": [], "notices": [{"code": "inactive-target", "ids": ["{A}"]}]}'
+json = '{"errors": [], "notices": [{"code": "inactive-target", "ids": ["req-{A}"]}]}'
 
 [[step]]
 shall = "new --text three -m m"
@@ -48,4 +48,4 @@ env = { SHALL_COMMIT = "1" }
 [[step]]
 shall = "new --text four -m m --json"
 exit = 2
-json = '{"error": {"message": "<text>", "errors": [{"code": "format", "ids": ["{A}"]}]}}'
+json = '{"error": {"message": "<text>", "errors": [{"code": "format", "ids": ["req-{A}"]}]}}'

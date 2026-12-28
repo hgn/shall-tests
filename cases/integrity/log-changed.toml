@@ -35,4 +35,4 @@ rationale = ""
 [[step]]
 shall = "check --json"
 exit = 1
-json = '{"errors": [{"code": "log-hash", "ids": ["{A}"]}]}'
+json = '{"errors": [{"code": "log-hash", "ids": ["req-{A}"]}]}'

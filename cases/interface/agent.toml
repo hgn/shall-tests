@@ -14,7 +14,7 @@ env = { SHALL_AGENT = "robot" }
 
 [[step]]
 shall = "modify {A} --text two -m second --json"
-json = '{"changed": [{"id": "{A}"}]}'
+json = '{"changed": [{"id": "req-{A}"}]}'
 env = { SHALL_AGENT = "" }
 
 [[step]]

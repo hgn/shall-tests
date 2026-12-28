@@ -18,11 +18,11 @@ json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
 
 [[step]]
 shall = "link {B} refines {A} -m l --json"
-json = '{"notices": [{"code": "inactive-target", "ids": ["{B}"]}]}'
+json = '{"notices": [{"code": "inactive-target", "ids": ["req-{B}"]}]}'
 
 [[step]]
 shall = "check --json"
-json = '{"errors": [], "notices": [{"code": "inactive-target", "ids": ["{B}"]}]}'
+json = '{"errors": [], "notices": [{"code": "inactive-target", "ids": ["req-{B}"]}]}'
 
 [[step]]
 shall = "modify {B} --status rejected -m r"

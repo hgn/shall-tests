@@ -1,0 +1,49 @@
+description = "Files hold IDs without req-, however they were given"
+checks = [
+    "gnykrqqtksgxgvxy:7183e00256dba98b67f4a7656e1acdca3e5a941267d74f19c6c120fbdf76d301",
+    "zqmrrzqrvpzrszgj:5a076446fcc6281143c74be1caa66697fe6090d4c8487a6b3ce835dd5dc89bef",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+
+[[step]]
+shall = "link req-{A} refines req-{B} -m l"
+
+[[step]]
+shall = "modify req-{A} --text changed -m m"
+
+[[step]]
+file = "requirements/{A}/requirement.toml"
+json = '{"id": "{A}", "link": [{"type": "refines", "target": "{B}"}]}'
+
+[[step]]
+file = "requirements/{A}/log.toml"
+json = '{"entry": [{}, {"link-add": ["refines {B}"]}, {}]}'
+
+[[step]]
+file = "requirements/req-{A}"
+absent = true
+
+[[step]]
+git = "grep -E 'req-[ghjkmnpqrstvwxyz]{16}' -- shall.index requirements"
+exit = 1
+stdout = ""
+
+[[step]]
+shall = "unlink req-{A} refines req-{B} -m u"
+
+[[step]]
+shall = "show req-{A} --log --json"
+json = '''
+{"requirement": {"log": [{}, {"link-add": ["refines req-{B}"]}, {},
+                         {"link-remove": ["refines req-{B}"]}]}}
+'''

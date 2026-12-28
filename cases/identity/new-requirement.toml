@@ -20,7 +20,7 @@ json = '''
 [[step]]
 file = "requirements/{A}/requirement.toml"
 json = '''
-{ "id": "<id A>", "status": "draft", "group": [], "labels": [], "rationale": "",
+{ "id": "{A}", "status": "draft", "group": [], "labels": [], "rationale": "",
   "content": { "text": "The service responds within 50 ms." },
   "link": "<absent>", "attachment": "<absent>" }
 '''

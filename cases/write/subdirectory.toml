@@ -12,10 +12,10 @@ json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
 
 [[step]]
 shall = "show {A} --json"
-json = '{"requirement": {"id": "{A}"}}'
+json = '{"requirement": {"id": "req-{A}"}}'
 in = "work/some/directory"
 
 [[step]]
 shall = "modify {A} --text two -m second --json"
-json = '{"changed": [{"id": "{A}"}]}'
+json = '{"changed": [{"id": "req-{A}"}]}'
 in = "work/some/directory"

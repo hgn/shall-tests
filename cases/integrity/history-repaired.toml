@@ -29,4 +29,4 @@ env = { SHALL_COMMIT = "1" }
 
 [[step]]
 shall = "check --history --json"
-json = '{"errors": [], "notices": [{"code": "history-repaired", "ids": ["{A}"]}]}'
+json = '{"errors": [], "notices": [{"code": "history-repaired", "ids": ["req-{A}"]}]}'

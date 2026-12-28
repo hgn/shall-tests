@@ -120,6 +120,6 @@ shall = "check --json"
 exit = 1
 json = '''
 {
-  "errors": [{"code": "link-cycle", "ids": ["ghjkghjkghjkghjk", "mnpqmnpqmnpqmnpq", "rstvrstvrstvrstv"]}]
+  "errors": [{"code": "link-cycle", "ids": ["req-ghjkghjkghjkghjk", "req-mnpqmnpqmnpqmnpq", "req-rstvrstvrstvrstv"]}]
 }
 '''

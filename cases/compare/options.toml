@@ -53,7 +53,7 @@ json = '{"error": {"message": "<text>"}}'
 
 [[step]]
 shall = "diff --since-commit {C1:7} --until-snapshot s1 --json"
-json = '{"from": {"commit": "{C1}"}, "to": {"snapshot": "{S}"}, "new": ["{A}"]}'
+json = '{"from": {"commit": "{C1}"}, "to": {"snapshot": "{S}"}, "new": ["req-{A}"]}'
 
 [[step]]
 git = "tag v1 {C1}"

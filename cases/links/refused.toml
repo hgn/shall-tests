@@ -41,7 +41,7 @@ json = '{"error": {"message": "<text>", "errors": "<absent>"}}'
 [[step]]
 shall = "link {A} refines {A} -m l --json"
 exit = 2
-json = '{"error": {"message": "<text>", "errors": [{"code": "link-cycle", "ids": ["{A}"]}]}}'
+json = '{"error": {"message": "<text>", "errors": [{"code": "link-cycle", "ids": ["req-{A}"]}]}}'
 
 [[step]]
 shall = "unlink {A} refines {B} -m l --json"

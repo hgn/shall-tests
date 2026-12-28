@@ -39,7 +39,7 @@ append = true
 [[step]]
 shall = "check --json"
 exit = 1
-json = '{"errors": [{"code": "attachment-hash", "ids": ["{A}"]}]}'
+json = '{"errors": [{"code": "attachment-hash", "ids": ["req-{A}"]}]}'
 
 [[step]]
 remove = "requirements/{A}/attachments/{N}"
@@ -47,7 +47,7 @@ remove = "requirements/{A}/attachments/{N}"
 [[step]]
 shall = "check --json"
 exit = 1
-json = '{"errors": [{"code": "attachment-missing", "ids": ["{A}"]}]}'
+json = '{"errors": [{"code": "attachment-missing", "ids": ["req-{A}"]}]}'
 
 [[step]]
 write = "requirements/{A}/attachments/{N}"
@@ -69,7 +69,7 @@ text = "edited"
 [[step]]
 shall = "check --json"
 exit = 1
-json = '{"errors": [{"code": "version-hash", "ids": ["{A}"]}]}'
+json = '{"errors": [{"code": "version-hash", "ids": ["req-{A}"]}]}'
 
 [[step]]
 remove = "requirements/{A}/versions/{A1}.toml"
@@ -77,4 +77,4 @@ remove = "requirements/{A}/versions/{A1}.toml"
 [[step]]
 shall = "check --json"
 exit = 1
-json = '{"errors": [{"code": "version-missing", "ids": ["{A}"]}]}'
+json = '{"errors": [{"code": "version-missing", "ids": ["req-{A}"]}]}'

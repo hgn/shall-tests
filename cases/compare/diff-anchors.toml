@@ -23,8 +23,8 @@ shall = "snapshot new --name s1"
 shall = "diff {A}:{A1} {A} --json"
 json = '''
 {
-  "from": {"anchor": "{A}:{A1}", "content": {"text": "one"}},
-  "to": {"anchor": "{A}:{A2}", "content": {"text": "two"}}
+  "from": {"anchor": "req-{A}:{A1}", "content": {"text": "one"}},
+  "to": {"anchor": "req-{A}:{A2}", "content": {"text": "two"}}
 }
 '''
 

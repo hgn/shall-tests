@@ -48,5 +48,5 @@ in = "other"
 
 [[step]]
 shall = "show {A} --snapshot {S1} --json"
-json = '{"requirement": {"id": "{A}"}}'
+json = '{"requirement": {"id": "req-{A}"}}'
 in = "other"

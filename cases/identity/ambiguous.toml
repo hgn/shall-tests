@@ -89,8 +89,8 @@ json = '{"error": {"message": "<text>"}}'
 
 [[step]]
 shall = "show ghjkghjkw --json"
-json = '{"requirement": {"id": "ghjkghjkwwwwwwww"}}'
+json = '{"requirement": {"id": "req-ghjkghjkwwwwwwww"}}'
 
 [[step]]
 shall = "list"
-contains = ["ghjkghjkg:5a16", "ghjkghjkw:d039"]
+contains = ["req-ghjkghjkg:5a16", "req-ghjkghjkw:d039"]

@@ -59,7 +59,7 @@ exit = 1
 json = '''
 {
   "current": 0,
-  "outdated": [{"results": ["changed"], "current": "{P}:{P2}", "messages": ["reason"]}]
+  "outdated": [{"results": ["changed"], "current": "req-{P}:{P2}", "messages": ["reason"]}]
 }
 '''
 

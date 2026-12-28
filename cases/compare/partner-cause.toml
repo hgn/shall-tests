@@ -63,6 +63,6 @@ json = '''
   "new": [],
   "missing": [],
   "changed": [],
-  "affected": [{"id": "{A}", "links": [{"type": "refines", "target": "{P}"}]}]
+  "affected": [{"id": "req-{A}", "links": [{"type": "refines", "target": "req-{P}"}]}]
 }
 '''

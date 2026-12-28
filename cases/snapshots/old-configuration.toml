@@ -28,7 +28,7 @@ json = '{"errors": []}'
 
 [[step]]
 shall = "list --snapshot s1 --group g --json"
-json = '{"requirements": [{"id": "{A}", "group": ["g"]}]}'
+json = '{"requirements": [{"id": "req-{A}", "group": ["g"]}]}'
 
 [[step]]
 shall = "list --group g --json"

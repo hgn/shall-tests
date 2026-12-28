@@ -30,4 +30,4 @@ env = { SHALL_COMMIT = "1" }
 
 [[step]]
 shall = "outdated {A}:{A1} --json"
-json = '{"current": 1, "outdated": [], "errors": [{"code": "format", "ids": ["{A}"]}]}'
+json = '{"current": 1, "outdated": [], "errors": [{"code": "format", "ids": ["req-{A}"]}]}'

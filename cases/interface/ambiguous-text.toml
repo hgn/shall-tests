@@ -80,4 +80,4 @@ env = { SHALL_COMMIT = "1" }
 
 [[step]]
 shall = "list"
-contains = ["ghjkghjkghjkghjk:", "ghjkghjkghjkghjw:"]
+contains = ["req-ghjkghjkghjkghjk:", "req-ghjkghjkghjkghjw:"]

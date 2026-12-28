@@ -29,7 +29,7 @@ shall = "show {A} --json"
 json = '''
 {
   "requirement": {
-    "id": "{A}",
+    "id": "req-{A}",
     "attachment": [],
     "links": [],
     "group": [],
@@ -45,7 +45,7 @@ json = '''
 shall = "show {A} --full --json"
 json = '''
 {
-  "requirement": {"backlinks": [{"type": "refines", "source": "{B}"}], "rationale": "", "omitted": ["log"]}
+  "requirement": {"backlinks": [{"type": "refines", "source": "req-{B}"}], "rationale": "", "omitted": ["log"]}
 }
 '''
 
@@ -53,7 +53,7 @@ json = '''
 shall = "show {B} --json"
 json = '''
 {
-  "requirement": {"links": [{"type": "refines", "target": "{A}"}], "omitted": ["log", "rationale"]}
+  "requirement": {"links": [{"type": "refines", "target": "req-{A}"}], "omitted": ["log", "rationale"]}
 }
 '''
 

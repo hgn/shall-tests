@@ -58,4 +58,4 @@ shall = "check"
 [[step]]
 shall = "check --history --json"
 exit = 1
-json = '{"errors": [{"code": "history", "ids": ["{B}"]}]}'
+json = '{"errors": [{"code": "history", "ids": ["req-{B}"]}]}'

@@ -23,12 +23,12 @@ json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
 [[step]]
 shall = "group remove net --json"
 exit = 2
-json = '{"error": {"message": "<text>", "errors": [{"code": "undeclared", "ids": ["{A}"]}]}}'
+json = '{"error": {"message": "<text>", "errors": [{"code": "undeclared", "ids": ["req-{A}"]}]}}'
 
 [[step]]
 shall = "label remove hlr --json"
 exit = 2
-json = '{"error": {"message": "<text>", "errors": [{"code": "undeclared", "ids": ["{A}"]}]}}'
+json = '{"error": {"message": "<text>", "errors": [{"code": "undeclared", "ids": ["req-{A}"]}]}}'
 
 [[step]]
 shall = "modify {A} --group '' --labels '' -m clear"

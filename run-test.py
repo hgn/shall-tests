@@ -19,6 +19,9 @@ ID_A = "g" * 16
 ID_B = "h" * 16
 HASH = "0" * 64
 ANCHOR = f"{ID_A}:{HASH}"
+# as shall outputs them
+REQ_A = f"req-{ID_A}"
+REQ_B = f"req-{ID_B}"
 
 FAKE = """#!/usr/bin/env python3
 import os, sys, time
@@ -159,7 +162,7 @@ class MatcherTest(unittest.TestCase):
         return str(caught.exception)
 
     def test_extra_keys_are_ignored_and_names_bound(self):
-        names = self.check({"id": "<id A>"}, {"id": ID_A, "more": 1})
+        names = self.check({"id": "<id A>"}, {"id": REQ_A, "more": 1})
         self.assertEqual(names, {"A": ID_A})
 
     def test_path_of_the_difference(self):
@@ -183,7 +186,7 @@ class MatcherTest(unittest.TestCase):
     def test_unordered_matching_backtracks(self):
         # taking the first fit for "<id A>" would leave no entry for {A} further down
         expected = {"errors": [{"id": "<id A>"}, {"id": "<id B>"}], "first": "<id A>"}
-        names = self.check(expected, {"errors": [{"id": ID_A}, {"id": ID_B}], "first": ID_B})
+        names = self.check(expected, {"errors": [{"id": REQ_A}, {"id": REQ_B}], "first": REQ_B})
         self.assertEqual(names, {"A": ID_B, "B": ID_A})
 
     def test_order_is_free_only_in_the_output_and_its_error(self):
@@ -208,7 +211,7 @@ class MatcherTest(unittest.TestCase):
             self.assertIn(f"errors[1].{key}[0]: expected 1, got 2", message)
 
     def test_unordered_without_assignment(self):
-        message = self.mismatch({"notices": ["<id A>", "<id A>"]}, {"notices": [ID_A, ID_B]})
+        message = self.mismatch({"notices": ["<id A>", "<id A>"]}, {"notices": [REQ_A, REQ_B]})
         self.assertIn("no one-to-one assignment", message)
 
     def test_unordered_names_the_closest_entry(self):
@@ -229,6 +232,17 @@ class MatcherTest(unittest.TestCase):
         self.check({"a": "{A:V}"}, {"a": "{A:V}"}, names)
         run.match_stdout("s-{A:8} <hash>", f"s-{short} {HASH}", names)
 
+    def test_an_output_id_needs_the_prefix_and_is_bound_without_it(self):
+        for placeholder in ("<id>", "<id A>"):
+            self.mismatch({"a": placeholder}, {"a": ID_A})
+            with self.assertRaises(run.StepFailure):
+                run.match_stdout(placeholder, ID_A, {})
+        self.assertEqual(run.match_stdout("x <id A>", f"x {REQ_A}", {}), {"A": ID_A})
+        run.match_stdout("<id A> {A}", f"{REQ_A} {ID_A}", {"A": ID_A})
+        message = self.mismatch({"a": "<id A>"}, {"a": REQ_B}, {"A": ID_A})
+        self.assertIn(f'expected <id A> = "{REQ_A}" (bound earlier)', message)
+        self.check({"a": "req-{A}"}, {"a": REQ_A}, {"A": ID_A})
+
     def test_a_value_that_looks_like_a_placeholder_stays_literal(self):
         self.mismatch({"a": "{T}"}, {"a": "anything"}, {"T": "<text>"})
         self.check({"a": "{T}"}, {"a": "<text>"}, {"T": "<text>"})
@@ -236,8 +250,8 @@ class MatcherTest(unittest.TestCase):
     def test_stdout(self):
         names = run.match_stdout("<commit C>\n", "1" * 40 + "\n", {})
         self.assertEqual(run.match_stdout("at {C}", "at " + "1" * 40, names), names)
-        run.match_stdout("<id A> <id A>", f"{ID_A} {ID_A}", {})
-        for actual in (f"{ID_A} {ID_B}", f" {ID_A} {ID_A}", f"{ID_A} {ID_A}\n\n"):
+        run.match_stdout("<id A> <id A>", f"{REQ_A} {REQ_A}", {})
+        for actual in (f"{REQ_A} {REQ_B}", f" {REQ_A} {REQ_A}", f"{REQ_A} {REQ_A}\n\n"):
             with self.assertRaises(run.StepFailure):
                 run.match_stdout("<id A> <id A>", actual, {})
 
@@ -301,7 +315,7 @@ class CaseTest(unittest.TestCase):
         self.assertIsNone(
             self.run_steps(f"""
 [[step]]
-shall = "echo {ID_A}"
+shall = "echo {REQ_A}"
 stdout = "<id A>"
 [[step]]
 shall = "echo '{{\\"id\\": \\"{{A}}\\"}}'"
@@ -379,9 +393,9 @@ stdout = "none"
         self.assertEqual((outside / "f").read_text(encoding="utf-8"), "keep")
 
     def test_file_text_is_exact(self):
-        write = '[[step]]\nwrite = "f"\ncontent = "a\\r\\n' + ID_A + '\\n"\n'
+        write = '[[step]]\nwrite = "f"\ncontent = "a\\r\\n' + REQ_A + '\\n"\n'
         read = '[[step]]\nfile = "f"\ntext = "a\\r\\n<id A>\\n"\n'
-        again = '[[step]]\nfile = "f"\ntext = "a\\r\\n{A}\\n"\n'
+        again = '[[step]]\nfile = "f"\ntext = "a\\r\\nreq-{A}\\n"\n'
         self.assertIsNone(self.run_steps(write + read + again))
         for wrong in ("a\\r\\n<id>", "a\\n<id>\\n", "a\\r\\n<id>\\n\\n"):
             with self.subTest(wrong):
@@ -474,7 +488,7 @@ stdout = "none"
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
     def test_coverage(self):
-        listed = [(ID_A, "active"), (ID_B, "active"), ("j" * 16, "draft")]
+        listed = [(REQ_A, "active"), (REQ_B, "active"), ("req-" + "j" * 16, "draft")]
         answer = {"requirements": [{"id": i, "status": s} for i, s in listed]}
         self.fake.write_text(
             f"#!/usr/bin/env python3\nimport json\nprint(json.dumps({answer}))\n",
@@ -562,7 +576,7 @@ stdout = "none"
                 run.load_case(self.case(step.format(identifier)))
 
     def test_contains_and_lacks(self):
-        step = f'[[step]]\nshall = "echo {ID_A}"\nstdout = "<id A>"\n'
+        step = f'[[step]]\nshall = "echo {REQ_A}"\nstdout = "<id A>"\n'
         step += "[[step]]\nshall = \"echo 'id {A:8} <date>'\"\n"
         good = 'contains = ["{A:8} <date>", "id"]\nlacks = ["<id>"]\n'
         self.assertIsNone(self.run_steps(step + good))
@@ -646,10 +660,10 @@ stdout = "none"
         )
 
     def test_sort(self):
-        first = '[[step]]\nshall = "echo {}"\nstdout = "<id A>"\n'.format("h" * 16)
+        first = f'[[step]]\nshall = "echo {REQ_B}"\nstdout = "<id A>"\n'
         second = '[[step]]\nshall = "echo {}"\nstdout = "<id B>"\nsort = ["A", "B"]\n'
         check = f'[[step]]\nshall = "echo \'{{A}} {{B}}\'"\nstdout = "{ID_A} {ID_B}"\n'
-        self.assertIsNone(self.run_steps(first + second.format(ID_A) + check))
+        self.assertIsNone(self.run_steps(first + second.format(REQ_A) + check))
         for keys, message in (
             ('sort = ["A"]', "at least two"),
             ('sort = ["A", "A"]', "at least two"),

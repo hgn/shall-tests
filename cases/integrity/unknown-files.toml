@@ -37,7 +37,7 @@ x
 [[step]]
 shall = "check --json"
 exit = 1
-json = '{"errors": [{"code": "format", "ids": ["{A}"]}]}'
+json = '{"errors": [{"code": "format", "ids": ["req-{A}"]}]}'
 
 [[step]]
 remove = "requirements/{A}/junk.txt"

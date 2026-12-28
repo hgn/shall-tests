@@ -26,6 +26,6 @@ shall = "outdated {A}:{A1} --json"
 exit = 1
 json = '''
 { "current": 0,
-  "outdated": [ { "anchor": "{A}:{A1}", "results": ["changed"], "current": "{A}:{A2}",
+  "outdated": [ { "anchor": "req-{A}:{A1}", "results": ["changed"], "current": "req-{A}:{A2}",
                   "status": "draft", "messages": ["the reason"] } ] }
 '''

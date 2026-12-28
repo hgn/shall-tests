@@ -42,7 +42,7 @@ in = "other"
 answers = []
 exit = 1
 env = { SHALL_AGENT = "robot" }
-contains = ["{A:8}"]
+contains = ["req-{A:8}"]
 
 [[step]]
 git = "rev-parse HEAD"

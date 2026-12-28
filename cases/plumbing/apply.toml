@@ -1,5 +1,6 @@
 description = "Several operations make one commit and one log entry per requirement"
 checks = [
+    "gksrwqnsypjhvyjm:ee5bd83fc5f558783293b7ca848083c1174426ef22017f8edc34ed1decaf3fb6",
     "hjsrwkwkqhthszxz:11730afb2471052a2d0833457b103c05a86ad42f02063e526a5bcb494c525560",
     "nsqtmrgqvgjtztqw:09d76722d322c7c452ad230cc25fb7154df29fc53c38661f573842d53042a7ee",
     "wmxtmvsvhktvzptg:a2dcfe4ce18431e44b076663610ffc94fb0d8ae0a2eae2ebf7518372b3d43b94",
@@ -33,6 +34,7 @@ link {B} refines {A}
 new --text three
 '''
 json = '{"commit": "<commit>", "changed": "<list>"}'
+schema = "gksrwqnsypjhvyjm"
 
 [[step]]
 git = "rev-list --count HEAD"
@@ -52,4 +54,4 @@ json = '''
 
 [[step]]
 shall = "show {B} --json"
-json = '{"requirement": {"links": [{"type": "refines", "target": "{A}"}]}}'
+json = '{"requirement": {"links": [{"type": "refines", "target": "req-{A}"}]}}'

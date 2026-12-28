@@ -22,7 +22,7 @@ shall = "link {A} depends-on {B} -m m"
 shall = "show {A} --full --json"
 json = '''
 {
-  "requirement": {"id": "{A}", "rationale": "why", "links": [{"type": "depends-on", "target": "{B}"}]}
+  "requirement": {"id": "req-{A}", "rationale": "why", "links": [{"type": "depends-on", "target": "req-{B}"}]}
 }
 '''
 
@@ -30,7 +30,7 @@ json = '''
 shall = "show {A}:{A1} --json"
 json = '''
 {
-  "requirement": {"id": "{A}", "version": "{A1}", "links": [{"type": "depends-on", "target": "{B}"}]}
+  "requirement": {"id": "req-{A}", "version": "{A1}", "links": [{"type": "depends-on", "target": "req-{B}"}]}
 }
 '''
 

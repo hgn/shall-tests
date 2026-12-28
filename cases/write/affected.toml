@@ -28,7 +28,7 @@ shall = "link {C} depends-on {A} -m l"
 
 [[step]]
 shall = "modify {A} --text 'new goal' -m second --json"
-json = '{"notices": [{"code": "affected", "ids": ["{B}"]}]}'
+json = '{"notices": [{"code": "affected", "ids": ["req-{B}"]}]}'
 
 [[step]]
 shall = "modify {A} --rationale why -m third --json"
@@ -37,5 +37,5 @@ json = '{"notices": "<absent>"}'
 [[step]]
 shall = "modify {A} --status retired -m fourth --json"
 json = '''
-{"notices": [{"code": "affected", "ids": ["{B}"]}, {"code": "inactive-target", "ids": ["{B}"]}]}
+{"notices": [{"code": "affected", "ids": ["req-{B}"]}, {"code": "inactive-target", "ids": ["req-{B}"]}]}
 '''

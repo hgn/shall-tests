@@ -48,10 +48,10 @@ json = '''
   "requirement": {
     "log": [
       {"link-add": "<absent>"},
-      {"link-add": ["refines {A}"], "set": "<absent>"},
-      {"link-add": ["depends-on {A}"]},
-      {"link-remove": ["refines {A}"]},
-      {"link-remove": ["depends-on {A}"]}
+      {"link-add": ["refines req-{A}"], "set": "<absent>"},
+      {"link-add": ["depends-on req-{A}"]},
+      {"link-remove": ["refines req-{A}"]},
+      {"link-remove": ["depends-on req-{A}"]}
     ]
   }
 }

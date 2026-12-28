@@ -31,27 +31,27 @@ shall = "link {B} refines {A} -m l"
 
 [[step]]
 shall = "list --filter 'req.status == \"active\"' --json"
-json = '{"requirements": [{"id": "{A}"}]}'
+json = '{"requirements": [{"id": "req-{A}"}]}'
 
 [[step]]
 shall = "list --filter 'req[\"x-team\"] == \"net\" && req.content[\"x-prio\"] == 5' --json"
-json = '{"requirements": [{"id": "{B}"}]}'
+json = '{"requirements": [{"id": "req-{B}"}]}'
 
 [[step]]
-shall = "list --filter 'req.links.exists(l, l.type == \"refines\" && l.target == \"{A}\")' --json"
-json = '{"requirements": [{"id": "{B}"}]}'
+shall = "list --filter 'req.links.exists(l, l.type == \"refines\" && l.target == \"req-{A}\")' --json"
+json = '{"requirements": [{"id": "req-{B}"}]}'
 
 [[step]]
 shall = "list --filter '!req.backlinks.exists(l, l.type == \"refines\")' --json"
-json = '{"requirements": [{"id": "{B}"}]}'
+json = '{"requirements": [{"id": "req-{B}"}]}'
 
 [[step]]
 shall = "list --filter 'req.content.formal == \"\" && size(req.attachment) == 0 && size(req.content.attachment) == 0 && req.content.text == \"one\"' --json"
-json = '{"requirements": [{"id": "{A}"}]}'
+json = '{"requirements": [{"id": "req-{A}"}]}'
 
 [[step]]
-shall = "list --filter 'req.modified > \"2000-01-01\" && timestamp(req.modified) > timestamp(\"2000-01-01T00:00:00Z\") && req.id == \"{A}\"' --json"
-json = '{"requirements": [{"id": "{A}"}]}'
+shall = "list --filter 'req.modified > \"2000-01-01\" && timestamp(req.modified) > timestamp(\"2000-01-01T00:00:00Z\") && req.id == \"req-{A}\"' --json"
+json = '{"requirements": [{"id": "req-{A}"}]}'
 
 [[step]]
 shall = "list --filter 'false && req.unknown == 1' --json"

@@ -58,7 +58,7 @@ ghjkghjkghjkghjk f46975b8609633a2a0e203d192d6d3c78187ab77e50e9312a30a5588511e2a4
 [[step]]
 shall = "check --json"
 exit = 1
-json = '{"errors": [{"code": "log-structure", "ids": ["ghjkghjkghjkghjk"]}]}'
+json = '{"errors": [{"code": "log-structure", "ids": ["req-ghjkghjkghjkghjk"]}]}'
 
 [[step]]
 write = "requirements/ghjkghjkghjkghjk/requirement.toml"
@@ -110,7 +110,7 @@ ghjkghjkghjkghjk d3f6ecb5b46ebd32ada2e46ea982305c81c18ca4c9bf3f442378ce406631b8f
 [[step]]
 shall = "check --json"
 exit = 1
-json = '{"errors": [{"code": "log-structure", "ids": ["ghjkghjkghjkghjk"]}]}'
+json = '{"errors": [{"code": "log-structure", "ids": ["req-ghjkghjkghjkghjk"]}]}'
 
 [[step]]
 write = "requirements/ghjkghjkghjkghjk/requirement.toml"
@@ -159,7 +159,7 @@ ghjkghjkghjkghjk b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a0
 [[step]]
 shall = "check --json"
 exit = 1
-json = '{"errors": [{"code": "log-structure", "ids": ["ghjkghjkghjkghjk"]}]}'
+json = '{"errors": [{"code": "log-structure", "ids": ["req-ghjkghjkghjkghjk"]}]}'
 
 [[step]]
 write = "requirements/ghjkghjkghjkghjk/requirement.toml"
@@ -213,4 +213,4 @@ ghjkghjkghjkghjk d749e057bb7e95a4e0c6be8d41bff17e2724573998c268e309ce93bfe56292b
 [[step]]
 shall = "check --json"
 exit = 1
-json = '{"errors": [{"code": "log-structure", "ids": ["ghjkghjkghjkghjk"]}]}'
+json = '{"errors": [{"code": "log-structure", "ids": ["req-ghjkghjkghjkghjk"]}]}'

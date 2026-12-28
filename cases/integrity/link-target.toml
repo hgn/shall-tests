@@ -34,4 +34,4 @@ content = '''
 [[step]]
 shall = "check --json"
 exit = 1
-json = '{"errors": [{"code": "link-target", "ids": ["{B}"]}]}'
+json = '{"errors": [{"code": "link-target", "ids": ["req-{B}"]}]}'

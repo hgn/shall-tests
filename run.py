@@ -67,14 +67,20 @@ OPTIONS = {
     "remove": set(),
     "file": {"json", "text", "absent"},
 }
+# the ID as the files of a repository have it, which is also what a name stands for
+ID = r"[ghjkmnpqrstvwxyz]{16}"
+# what shall puts in front of an ID wherever it outputs one
+PREFIX = "req-"
+# the forms of the values that a program outputs
 FORMS = {
-    "id": r"[ghjkmnpqrstvwxyz]{16}",
+    "id": PREFIX + ID,
     "hash": r"[0-9a-f]{64}",
     "commit": r"(?:[0-9a-f]{64}|[0-9a-f]{40})",
     "date": r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ",
     "text": r".+",
 }
-ANCHOR = re.compile(f"{FORMS['id']}:{FORMS['hash']}")
+# the anchors in "checks" are input of shall, which takes them without the prefix
+ANCHOR = re.compile(f"{ID}:{FORMS['hash']}")
 # names start with a capital so that git syntax such as HEAD^{commit} stays literal
 NAME = r"[A-Z][A-Za-z0-9]*"
 # {A} is the whole value, {A:8} its first 8 characters
@@ -192,11 +198,12 @@ def solve(expected, actual, names):
     elif found := parse_placeholder(expected):
         kind, name = found.groups()
         if isinstance(actual, str) and re.fullmatch(FORMS[kind], actual, re.DOTALL):
+            value = actual.removeprefix(PREFIX) if kind == "id" else actual
             if name is None:
                 yield names
             elif name not in names:
-                yield {**names, name: actual}
-            elif names[name] == actual:
+                yield {**names, name: value}
+            elif names[name] == value:
                 yield names
     elif same_scalar(expected, actual):
         yield names
@@ -272,10 +279,8 @@ def explain(expected, actual, names, path=""):
         return f"{where}: no difference found"
     found = parse_placeholder(expected)
     if found and found[2] in names:
-        return (
-            f"{where}: expected {expected} = {show(names[found[2]])} (bound earlier), "
-            f"got {show(actual)}"
-        )
+        value = (PREFIX if found[1] == "id" else "") + names[found[2]]
+        return f"{where}: expected {expected} = {show(value)} (bound earlier), got {show(actual)}"
     return f"{where}: expected {show(expected)}, got {show(actual)}"
 
 
@@ -325,13 +330,15 @@ def match_text(expected, actual, names, label):
         if found := PLACEHOLDER.fullmatch(part):
             kind, name = found.groups()
             wanted.append(part)
+            # the prefix stays outside of the group, a name holds the ID without it
+            prefix, form = (PREFIX, ID) if kind == "id" else ("", FORMS[kind])
             if name in names:
-                pattern.append(re.escape(names[name]))
+                pattern.append(prefix + re.escape(names[name]))
             elif name in groups:
-                pattern.append(f"(?P={name})")
+                pattern.append(f"{prefix}(?P={name})")
             elif name:
                 groups.add(name)
-                pattern.append(f"(?P<{name}>{FORMS[kind]})")
+                pattern.append(f"{prefix}(?P<{name}>{form})")
             else:
                 pattern.append(f"(?:{FORMS[kind]})")
         else:
@@ -731,7 +738,7 @@ def check_step(step, bound, kinds, checked):
 
     step = dict(step)
     if "schema" in step:
-        if not re.fullmatch(FORMS["id"], step["schema"]):
+        if not re.fullmatch(ID, step["schema"]):
             raise CaseError(f"'schema' must be a requirement ID, got {step['schema']!r}")
         if step["schema"] not in checked:
             raise CaseError(f"the requirement of 'schema' must be in 'checks': {step['schema']}")
@@ -861,10 +868,13 @@ def make_environment(tmp):
     # an interrupted program leaves temporary files, which go away with the case
     (tmp / "tmp").mkdir()
     config = tmp / "gitconfig"
+    # after a commit, Git would start a detached maintenance run, whose lock file can still be
+    # there when a step looks for locks that the program left
     config.write_text(
         "[user]\n\tname = Test\n\temail = test@example.org\n"
         "[init]\n\tdefaultBranch = main\n"
-        '[protocol "file"]\n\tallow = always\n',
+        '[protocol "file"]\n\tallow = always\n'
+        "[maintenance]\n\tauto = false\n",
         encoding="utf-8",
     )
     env |= {
@@ -1493,7 +1503,7 @@ def print_coverage(program, cases):
             if code:
                 raise StepFailure(f"exit code {code}: {(out + err).strip()}")
             listed = parse_json(out)["requirements"]
-            active = {r["id"] for r in listed if r["status"] == "active"}
+            active = {r["id"].removeprefix(PREFIX) for r in listed if r["status"] == "active"}
         except (StepFailure, OSError, ValueError, KeyError, TypeError) as error:
             print(f"error: cannot list {REQUIREMENTS}: {error}", file=sys.stderr)
             return 2

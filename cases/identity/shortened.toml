@@ -13,11 +13,11 @@ json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
 
 [[step]]
 shall = "show {A:4} --json"
-json = '{"requirement": {"id": "{A}"}}'
+json = '{"requirement": {"id": "req-{A}"}}'
 
 [[step]]
 shall = "show {A:4}:{A1:4} --json"
-json = '{"requirement": {"id": "{A}", "version": "{A1}"}}'
+json = '{"requirement": {"id": "req-{A}", "version": "{A1}"}}'
 
 [[step]]
 shall = "show {A:3} --json"

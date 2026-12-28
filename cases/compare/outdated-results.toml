@@ -43,13 +43,13 @@ json = '''
   "current": 1,
   "outdated": [
     {
-      "anchor": "{A}:{A1}",
+      "anchor": "req-{A}:{A1}",
       "results": ["changed", "ended"],
-      "current": "{A}:{A2}",
+      "current": "req-{A}:{A2}",
       "status": "retired",
       "messages": ["reason"]
     },
-    {"anchor": "{B}:{B1}", "results": ["ended"], "status": "rejected", "messages": "<absent>"},
+    {"anchor": "req-{B}:{B1}", "results": ["ended"], "status": "rejected", "messages": "<absent>"},
     {
       "anchor": "gggggggg:1234",
       "results": ["unknown"],

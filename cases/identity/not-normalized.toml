@@ -44,4 +44,4 @@ ghjkghjkghjkghjk 0a2bb87835f6107aa3819619ddfecf2dae921479f12628c921173c4aac93b7e
 [[step]]
 shall = "check --json"
 exit = 1
-json = '{"errors": [{"code": "format", "ids": ["ghjkghjkghjkghjk"]}]}'
+json = '{"errors": [{"code": "format", "ids": ["req-ghjkghjkghjkghjk"]}]}'

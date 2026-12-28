@@ -12,5 +12,5 @@ json = '{"changed": [{"id": "<id A>"}]}'
 
 [[step]]
 shall = "graph"
-contains = ["{A:8}"]
+contains = ["req-{A:8}"]
 lacks = ["</script><script>window.x=1", "<img src=x onerror=y>"]

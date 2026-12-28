@@ -1,0 +1,39 @@
+description = "req- does not count for the length of a shortened ID"
+checks = [
+    "zqmrrzqrvpzrszgj:5a076446fcc6281143c74be1caa66697fe6090d4c8487a6b3ce835dd5dc89bef",
+    "yjzrnjwjhmyhvmkv:1354d4b54596261a4e10384431aee337ffdee2b06470372e16a95af925a78b57",
+    "gnykrqqtksgxgvxy:7183e00256dba98b67f4a7656e1acdca3e5a941267d74f19c6c120fbdf76d301",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+
+[[step]]
+shall = "show req-{A:4} --json"
+json = '{"requirement": {"id": "req-{A}"}}'
+
+[[step]]
+shall = "show {A:4} --json"
+json = '{"requirement": {"id": "req-{A}"}}'
+
+[[step]]
+shall = "show req-{A:4}:{A1:4} --json"
+json = '{"requirement": {"id": "req-{A}", "version": "{A1}"}}'
+
+[[step]]
+shall = "show req-{A:3} --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "show {A:3} --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "modify req-{A:4} --text two -m m --json"
+json = '{"changed": [{"id": "req-{A}"}]}'

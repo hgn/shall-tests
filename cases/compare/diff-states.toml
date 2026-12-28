@@ -44,10 +44,10 @@ json = '''
 {
   "from": {"snapshot": "{S1}"},
   "to": null,
-  "new": ["{C}"],
+  "new": ["req-{C}"],
   "missing": [],
-  "changed": [{"id": "{A}", "fields": ["rationale"]}],
-  "affected": [{"id": "{B}"}]
+  "changed": [{"id": "req-{A}", "fields": ["rationale"]}],
+  "affected": [{"id": "req-{B}"}]
 }
 '''
 
@@ -62,8 +62,8 @@ json = '''
   "from": {"snapshot": "{S2}"},
   "to": {"snapshot": "{S1}"},
   "new": [],
-  "missing": ["{C}"],
-  "changed": [{"id": "{A}"}],
-  "affected": [{"id": "{B}"}]
+  "missing": ["req-{C}"],
+  "changed": [{"id": "req-{A}"}],
+  "affected": [{"id": "req-{B}"}]
 }
 '''

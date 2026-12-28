@@ -20,7 +20,7 @@ shall = "show {A}:{A1} --json"
 json = '''
 {
   "current": false,
-  "requirement": {"id": "{A}", "version": "{A1}", "status": "active", "content": {"text": "one"}}
+  "requirement": {"id": "req-{A}", "version": "{A1}", "status": "active", "content": {"text": "one"}}
 }
 '''
 

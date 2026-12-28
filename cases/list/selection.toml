@@ -1,5 +1,6 @@
 description = "list leaves out what has ended and says how much"
 checks = [
+    "mgtmrpspyrnhtgtk:115019c6d2dc4e6a4d7ffc2be426b5788c48559d037b6d78af62a88a3631a118",
     "kzrmstwxtwyqygps:27fdff2b35a14dc9f2ff3d54524b1c79655d7b017113f921b65a538c6a5bb909",
     "xvzzhsqjqgwyyrsk:0a9a3901c92a173182dde8d08c441051185d98c19b0b74361efa1d661e44e82f",
     "wxphsxnmkrxwxzkm:c33bb7de656d49130738129d3cabe5de8625ce42751742419d379afdcd166530",
@@ -39,19 +40,20 @@ json = '{"changed": [{"id": "<id D>", "to": "<hash D1>"}]}'
 
 [[step]]
 shall = "list --group gui --json"
-json = '{"requirements": [{"id": "{B}"}, {"id": "{A}"}], "ended": 1}'
+json = '{"requirements": [{"id": "req-{B}"}, {"id": "req-{A}"}], "ended": 1}'
 
 [[step]]
 shall = "list --group gui --all --json"
 json = '{"requirements": "<list>", "ended": 0}'
+schema = "mgtmrpspyrnhtgtk"
 
 [[step]]
 shall = "list --labels hlr,adr --json"
-json = '{"requirements": [{"id": "{A}"}], "ended": 0}'
+json = '{"requirements": [{"id": "req-{A}"}], "ended": 0}'
 
 [[step]]
 shall = "list --group gui --labels adr --json"
-json = '{"requirements": [{"id": "{A}"}]}'
+json = '{"requirements": [{"id": "req-{A}"}]}'
 
 [[step]]
 shall = "list --group net --json"

@@ -23,12 +23,12 @@ append = true
 
 [[step]]
 shall = "show {A} --json"
-json = '{"errors": [{"code": "format", "ids": ["{A}"]}]}'
+json = '{"errors": [{"code": "format", "ids": ["req-{A}"]}]}'
 
 [[step]]
 shall = "show {B} --json"
-json = '{"requirement": {"id": "{B}"}, "errors": "<absent>"}'
+json = '{"requirement": {"id": "req-{B}"}, "errors": "<absent>"}'
 
 [[step]]
 shall = "list --json"
-json = '{"errors": [{"code": "format", "ids": ["{A}"]}]}'
+json = '{"errors": [{"code": "format", "ids": ["req-{A}"]}]}'

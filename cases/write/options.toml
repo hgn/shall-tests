@@ -17,7 +17,7 @@ json = '{"changed": [{"id": "<id A>"}]}'
 
 [[step]]
 shall = "modify --text two -m second {A} --json"
-json = '{"changed": [{"id": "{A}"}]}'
+json = '{"changed": [{"id": "req-{A}"}]}'
 
 [[step]]
 shall = "new --text one --text two -m first --json"

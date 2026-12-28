@@ -17,7 +17,7 @@ content = ""
 [[step]]
 shall = "check --json"
 exit = 1
-json = '{"errors": [{"code": "index", "ids": ["{A}"]}]}'
+json = '{"errors": [{"code": "index", "ids": ["req-{A}"]}]}'
 
 [[step]]
 write = "shall.index"
@@ -28,7 +28,7 @@ content = '''
 [[step]]
 shall = "check --json"
 exit = 1
-json = '{"errors": [{"code": "index", "ids": ["{A}"]}]}'
+json = '{"errors": [{"code": "index", "ids": ["req-{A}"]}]}'
 
 [[step]]
 write = "shall.index"

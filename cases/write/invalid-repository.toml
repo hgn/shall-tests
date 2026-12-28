@@ -26,12 +26,12 @@ env = { SHALL_COMMIT = "1" }
 [[step]]
 shall = "new --text two -m second --json"
 exit = 2
-json = '{"error": {"errors": [{"code": "format", "ids": ["{A}"]}]}}'
+json = '{"error": {"errors": [{"code": "format", "ids": ["req-{A}"]}]}}'
 
 [[step]]
 shall = "group add gui --json"
 exit = 2
-json = '{"error": {"errors": [{"code": "format", "ids": ["{A}"]}]}}'
+json = '{"error": {"errors": [{"code": "format", "ids": ["req-{A}"]}]}}'
 
 [[step]]
 git = "log -1 --format=%s"

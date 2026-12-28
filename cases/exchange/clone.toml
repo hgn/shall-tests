@@ -25,7 +25,7 @@ in = "."
 
 [[step]]
 shall = "show {A} --json"
-json = '{"requirement": {"id": "{A}"}}'
+json = '{"requirement": {"id": "req-{A}"}}'
 in = "some-name"
 
 [[step]]

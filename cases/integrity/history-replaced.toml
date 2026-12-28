@@ -35,7 +35,7 @@ stdout = "<commit F>"
 [[step]]
 shall = "check --history --json"
 exit = 1
-json = '{"errors": [{"code": "history", "ids": ["{A}"]}]}'
+json = '{"errors": [{"code": "history", "ids": ["req-{A}"]}]}'
 
 [[step]]
 git = "replace {F} {G}"
@@ -43,4 +43,4 @@ git = "replace {F} {G}"
 [[step]]
 shall = "check --history --json"
 exit = 1
-json = '{"errors": [{"code": "history", "ids": ["{A}"]}]}'
+json = '{"errors": [{"code": "history", "ids": ["req-{A}"]}]}'

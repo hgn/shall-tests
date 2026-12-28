@@ -36,10 +36,10 @@ git = "push -q ../origin.git main"
 
 [[step]]
 shall = "clone origin.git copy --json"
-json = '{"notices": [{"code": "history-repaired", "ids": ["{A}"]}]}'
+json = '{"notices": [{"code": "history-repaired", "ids": ["req-{A}"]}]}'
 in = "."
 
 [[step]]
 shall = "show {A} --json"
-json = '{"requirement": {"id": "{A}"}}'
+json = '{"requirement": {"id": "req-{A}"}}'
 in = "copy"

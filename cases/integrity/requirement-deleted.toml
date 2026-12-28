@@ -31,4 +31,4 @@ json = '{ "errors": [] }'
 [[step]]
 shall = "check --history --json"
 exit = 1
-json = '{ "errors": [ { "code": "history", "ids": ["{A}"] } ] }'
+json = '{ "errors": [ { "code": "history", "ids": ["req-{A}"] } ] }'

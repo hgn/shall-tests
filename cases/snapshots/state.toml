@@ -49,7 +49,7 @@ json = '''
     "rationale": "why",
     "content": {"text": "one"},
     "x-team": "core",
-    "backlinks": [{"type": "refines", "source": "{B}"}]
+    "backlinks": [{"type": "refines", "source": "req-{B}"}]
   }
 }
 '''
@@ -64,8 +64,8 @@ exit = 2
 json = '{"error": {"message": "<text>"}}'
 
 [[step]]
-shall = "list --snapshot s1 --filter 'req.id != \"{B}\"' --json"
-json = '{"requirements": [{"id": "{A}"}], "ended": 0}'
+shall = "list --snapshot s1 --filter 'req.id != \"req-{B}\"' --json"
+json = '{"requirements": [{"id": "req-{A}"}], "ended": 0}'
 
 [[step]]
 shall = "list --snapshot nope --json"

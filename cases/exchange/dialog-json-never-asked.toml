@@ -41,7 +41,7 @@ shall = "sync --json"
 in = "other"
 answers = []
 exit = 1
-contains = ["conflicts", "{A}"]
+contains = ["conflicts", "req-{A}"]
 
 [[step]]
 git = "rev-parse HEAD"

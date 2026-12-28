@@ -156,8 +156,9 @@ a signal.
 
 Every case runs with the same settings, no matter who runs it: the Git user is `Test
 <test@example.org>`, the first branch is `main`, Git may use local paths as remotes, the locale is
-`C.UTF-8` and the time zone UTC. The settings of the user and variables such as `GIT_DIR` or
-`SHALL_AGENT` have no effect. There is no terminal, and a command may take 30 seconds.
+`C.UTF-8` and the time zone UTC. Git starts no maintenance of its own, whose lock would look like
+one that the program left. The settings of the user and variables such as `GIT_DIR` or `SHALL_AGENT`
+have no effect. There is no terminal, and a command may take 30 seconds.
 
 ## Comparing JSON
 
@@ -177,6 +178,19 @@ In JSON a placeholder is always the whole string, in `stdout` it can be a part o
 starts with a capital letter, followed by letters and digits. `{A}` in a later step stands for the
 value with this name, also as a part of a string, and `{A:8}` for its first 8 characters. Messages
 are never compared, since the requirements do not define their wording.
+
+`shall` puts `req-` in front of every ID of a requirement that it outputs, and takes an ID with or
+without it. The files of a repository hold the ID alone. So `<id>` and `<id A>` demand the prefix,
+while the name `A` stands for the ID without it:
+
+- What `shall` outputs is written `req-{A}`, `req-{A}:{V}` or `req-{A:8}`.
+- Arguments and the input are `{A}`, as `shall` takes both forms. A filter is the exception, it
+  compares with the form of the JSON: `req.id == "req-{A}"`.
+- Files, their paths and the output of `git` have `{A}`.
+- `lacks = ["{A}"]` rules out both forms.
+- An anchor that `shall outdated` reports as unknown is expected as it was given.
+
+The anchors in `checks` are input and have no prefix.
 
 ## License
 

@@ -22,4 +22,4 @@ shall = "link {B} refines {A} -m l"
 
 [[step]]
 shall = "graph --filter 'req.content.text == \"second\"'"
-contains = ["{A:8}", "the hidden one"]
+contains = ["req-{A:8}", "the hidden one"]

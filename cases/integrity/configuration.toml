@@ -25,7 +25,7 @@ spec-version = "0.1"
 [[step]]
 shall = "check --json"
 exit = 1
-json = '{"errors": [{"code": "undeclared", "ids": ["{A}"]}]}'
+json = '{"errors": [{"code": "undeclared", "ids": ["req-{A}"]}]}'
 
 [[step]]
 write = "shall.toml"

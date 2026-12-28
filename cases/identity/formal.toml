@@ -30,7 +30,7 @@ json = '{"error": {"message": "<text>"}}'
 shall = "modify {A} --formal '' -m third --json"
 json = '''
 {
-  "changed": [{"id": "{A}", "to": "5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77"}]
+  "changed": [{"id": "req-{A}", "to": "5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77"}]
 }
 '''
 

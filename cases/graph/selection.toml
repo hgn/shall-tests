@@ -37,31 +37,31 @@ json = '{"changed": [{"id": "<id N>", "to": "<hash N1>"}]}'
 
 [[step]]
 shall = "graph"
-contains = ["{A:8}", "{B:8}", "{N:8}"]
+contains = ["req-{A:8}", "req-{B:8}", "req-{N:8}"]
 lacks = ["{C:8}"]
 
 [[step]]
 shall = "graph --all"
-contains = ["{C:8}"]
+contains = ["req-{C:8}"]
 
 [[step]]
 shall = "graph --snapshot s1"
-contains = ["{A:8}", "{C:8}"]
+contains = ["req-{A:8}", "req-{C:8}"]
 lacks = ["{N:8}"]
 
 [[step]]
 shall = "graph --group g"
-contains = ["{A:8}"]
+contains = ["req-{A:8}"]
 lacks = ["{B:8}"]
 
 [[step]]
 shall = "graph --labels l"
-contains = ["{A:8}"]
+contains = ["req-{A:8}"]
 lacks = ["{B:8}"]
 
 [[step]]
 shall = "graph --filter 'req.content.text == \"second\"'"
-contains = ["{B:8}"]
+contains = ["req-{B:8}"]
 lacks = ["{A:8}"]
 
 [[step]]

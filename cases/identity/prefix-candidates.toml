@@ -1,0 +1,97 @@
+description = "The candidates of an ambiguous ID are listed with req-"
+checks = [
+    "jyvvmrpmvjspyhhq:9a76fb53332d0df1ec7aa88821c32b75a76f1f6d4dfb6916693613be6bc30de0",
+    "gnykrqqtksgxgvxy:7183e00256dba98b67f4a7656e1acdca3e5a941267d74f19c6c120fbdf76d301",
+    "zqmrrzqrvpzrszgj:5a076446fcc6281143c74be1caa66697fe6090d4c8487a6b3ce835dd5dc89bef",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/requirement.toml"
+content = '''
+id = "ghjkghjkghjkghjk"
+status = "draft"
+group = []
+labels = []
+rationale = ""
+[content]
+text = "one"
+'''
+
+[[step]]
+write = "requirements/ghjkghjkghjkghjk/log.toml"
+content = '''
+[[entry]]
+id = "b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a04"
+prev = []
+version = "5a16c51629b5175a9faa934c172b836ff2553ca8adf18c8c53a8ccbae5f16e77"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "add"
+[entry.set]
+status = "draft"
+group = []
+labels = []
+rationale = ""
+'''
+
+[[step]]
+write = "requirements/ghjkghjkwwwwwwww/requirement.toml"
+content = '''
+id = "ghjkghjkwwwwwwww"
+status = "draft"
+group = []
+labels = []
+rationale = ""
+[content]
+text = "two"
+'''
+
+[[step]]
+write = "requirements/ghjkghjkwwwwwwww/log.toml"
+content = '''
+[[entry]]
+id = "c950f90e1dad41d1678d356ff15636cf02c249e00a6d48b302a90d41be20f307"
+prev = []
+version = "d039f9902822fcdcc6f5c05a7b694296f03ff409e2c30aa401d8eb2f2f55db5f"
+date = 2026-12-25T18:00:00Z
+author = "Test <test@example.org>"
+message = "add"
+[entry.set]
+status = "draft"
+group = []
+labels = []
+rationale = ""
+'''
+
+[[step]]
+write = "shall.index"
+content = '''
+ghjkghjkghjkghjk b543de4fd18e86b72c5a2b5d0cf43e391fe02dc99d57e6f8339e604d842d0a04
+ghjkghjkwwwwwwww c950f90e1dad41d1678d356ff15636cf02c249e00a6d48b302a90d41be20f307
+'''
+
+[[step]]
+git = "add -A"
+
+[[step]]
+git = "commit -q -m forged"
+env = { SHALL_COMMIT = "1" }
+
+[[step]]
+shall = "show req-ghjkghjk --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+contains = ["req-ghjkghjkg", "req-ghjkghjkw"]
+
+[[step]]
+shall = "show ghjkghjk --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+contains = ["req-ghjkghjkg", "req-ghjkghjkw"]
+
+[[step]]
+shall = "show req-ghjkghjkw --json"
+json = '{"requirement": {"id": "req-ghjkghjkwwwwwwww"}}'

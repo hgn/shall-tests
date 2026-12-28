@@ -26,7 +26,7 @@ text = "one"
 [[step]]
 shall = "check --json"
 exit = 1
-json = '{"errors": [{"code": "log-replay", "ids": ["{A}"]}]}'
+json = '{"errors": [{"code": "log-replay", "ids": ["req-{A}"]}]}'
 
 [[step]]
 write = "requirements/{A}/requirement.toml"
@@ -43,4 +43,4 @@ text = "changed"
 [[step]]
 shall = "check --json"
 exit = 1
-json = '{"errors": [{"code": "log-replay", "ids": ["{A}"]}]}'
+json = '{"errors": [{"code": "log-replay", "ids": ["req-{A}"]}]}'

@@ -80,7 +80,7 @@ shall = "remote add second ../deep/second.git"
 
 [[step]]
 shall = "check --json"
-json = '{"errors": [], "notices": [{"code": "diverging", "ids": ["{P}"]}]}'
+json = '{"errors": [], "notices": [{"code": "diverging", "ids": ["req-{P}"]}]}'
 
 [[step]]
 shall = "show {P} --json"

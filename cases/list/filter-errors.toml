@@ -38,4 +38,4 @@ json = '{"requirements": [], "ended": 1}'
 
 [[step]]
 shall = "list --filter 'req.status == \"retired\"' --all --json"
-json = '{"requirements": [{"id": "{A}"}]}'
+json = '{"requirements": [{"id": "req-{A}"}]}'

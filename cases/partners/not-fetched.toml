@@ -62,7 +62,7 @@ in = "copy"
 
 [[step]]
 shall = "show {A} --snapshot s1 --json"
-json = '{"requirement": {"id": "{A}"}, "errors": [{"code": "remote-missing"}]}'
+json = '{"requirement": {"id": "req-{A}"}, "errors": [{"code": "remote-missing"}]}'
 in = "copy"
 
 [[step]]

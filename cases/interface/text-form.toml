@@ -1,6 +1,6 @@
 description = "IDs, hashes and times in text output"
 checks = [
-    "ryktsxtxpnhwhphz:4b78daa6c32d3148d48957864738f17194bb5d46ad13e2570752179f61762ccb",
+    "ryktsxtxpnhwhphz:1c5138333896b611d65698cbc2b783c22c94ec132c2036216f4deb94e3e4f346",
     "zvvryrsqvxrhyyjh:3661badaaad7222bb29edc5f9b1fb1adfc310452653d1d632f26a089f1e1ad9f",
     "sngrhtqptwnjxtzm:8810025a823a13aa404b2c09711df241efa3f654a577ba5d2f9ea4a288863031",
     "xtswmrntrpttjyyh:4a8790a28d45ae4ebe83a7ceb60a26be441241b3f25e71ab3f686f51ea7a63aa",
@@ -22,10 +22,10 @@ env = { GIT_AUTHOR_DATE = "2026-12-25T23:30:59+02:00" }
 
 [[step]]
 shall = "list"
-contains = ["{A:8}:{A1:4}", "2026-12-25 21:30Z", "draft"]
+contains = ["req-{A:8}:{A1:4}", "2026-12-25 21:30Z", "draft"]
 lacks = ["{A}", "{A1:5}"]
 
 [[step]]
 shall = "show {A}"
-contains = ["{A:8}:{A1:4}", "2026-12-25 21:30Z", "log"]
+contains = ["req-{A:8}:{A1:4}", "2026-12-25 21:30Z", "log"]
 lacks = ["{A}"]

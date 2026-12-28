@@ -73,4 +73,4 @@ json = '''
 [[step]]
 shall = "outdated {A}:{A1} --json"
 exit = 1
-json = '{"outdated": [{"results": ["changed"], "current": "{A}:{V}", "messages": ["there"]}]}'
+json = '{"outdated": [{"results": ["changed"], "current": "req-{A}:{V}", "messages": ["there"]}]}'

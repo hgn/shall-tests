@@ -30,4 +30,4 @@ json = '{"changed": [{"id": "<id D>", "to": "<hash D1>"}]}'
 
 [[step]]
 shall = "list --json"
-json = '{"requirements": [{"id": "{D}"}, {"id": "{C}"}, {"id": "{B}"}, {"id": "{A}"}]}'
+json = '{"requirements": [{"id": "req-{D}"}, {"id": "req-{C}"}, {"id": "req-{B}"}, {"id": "req-{A}"}]}'

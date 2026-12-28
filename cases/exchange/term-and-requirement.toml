@@ -49,7 +49,7 @@ exit = 1
 json = '''
 {
   "commit": null,
-  "conflicts": [{"id": "{A}"}],
+  "conflicts": [{"id": "req-{A}"}],
   "term-conflicts": [
     {
       "mine": {"term": "Main system", "status": "removed", "log": "<absent>"},

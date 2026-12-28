@@ -40,4 +40,4 @@ json = '{"requirement": {"version": "{A1}"}}'
 
 [[step]]
 shall = "check --history --json"
-json = '{"notices": [{"code": "history-repaired", "ids": ["{A}"]}]}'
+json = '{"notices": [{"code": "history-repaired", "ids": ["req-{A}"]}]}'

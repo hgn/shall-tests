@@ -17,7 +17,7 @@ json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
 
 [[step]]
 shall = "modify {A} --text two -m second --json"
-json = '{"changed": [{"id": "{A}", "from": "{A1}", "to": "<hash A2>", "status": "draft"}]}'
+json = '{"changed": [{"id": "req-{A}", "from": "{A1}", "to": "<hash A2>", "status": "draft"}]}'
 
 [[step]]
 file = "requirements/{A}/versions/{A1}.toml"
@@ -25,7 +25,7 @@ json = '{"content": {"text": "one"}}'
 
 [[step]]
 shall = "modify {A} --rationale why -m third --json"
-json = '{"changed": [{"id": "{A}", "from": "{A2}", "to": "{A2}"}]}'
+json = '{"changed": [{"id": "req-{A}", "from": "{A2}", "to": "{A2}"}]}'
 
 [[step]]
 file = "requirements/{A}/versions/{A2}.toml"
@@ -33,7 +33,7 @@ absent = true
 
 [[step]]
 shall = "modify {A} --text one -m fourth --json"
-json = '{"changed": [{"id": "{A}", "from": "{A2}", "to": "{A1}"}]}'
+json = '{"changed": [{"id": "req-{A}", "from": "{A2}", "to": "{A1}"}]}'
 
 [[step]]
 file = "requirements/{A}/versions/{A1}.toml"

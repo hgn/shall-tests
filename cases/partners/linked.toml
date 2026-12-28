@@ -46,7 +46,7 @@ json = '''
 
 [[step]]
 shall = "show {P} --json"
-json = '{"requirement": {"id": "{P}", "partner": "sys", "content": {"text": "shared"}}}'
+json = '{"requirement": {"id": "req-{P}", "partner": "sys", "content": {"text": "shared"}}}'
 
 [[step]]
 shall = "modify {P} --text x -m m --json"
@@ -58,7 +58,7 @@ shall = "link {A} refines {P} -m l"
 
 [[step]]
 shall = "list --json"
-json = '{"requirements": [{"id": "{A}"}]}'
+json = '{"requirements": [{"id": "req-{A}"}]}'
 
 [[step]]
 shall = "remote remove sys --json"

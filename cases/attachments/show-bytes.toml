@@ -27,7 +27,7 @@ shall = "show {A} --json"
 json = '''
 {
   "requirement": {"attachment": [{"name": "note", "data": "<absent>"}]},
-  "notices": [{"code": "view-attachments", "ids": ["{A}"]}]
+  "notices": [{"code": "view-attachments", "ids": ["req-{A}"]}]
 }
 '''
 

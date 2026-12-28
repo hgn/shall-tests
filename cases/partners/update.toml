@@ -71,7 +71,7 @@ json = '{"requirement": {"content": {"text": "shared"}}}'
 
 [[step]]
 shall = "remote update sys --json"
-json = '{"remotes": [{"commit": "{C2}"}], "notices": [{"code": "affected", "ids": ["{A}"]}]}'
+json = '{"remotes": [{"commit": "{C2}"}], "notices": [{"code": "affected", "ids": ["req-{A}"]}]}'
 
 [[step]]
 shall = "show {P} --json"
