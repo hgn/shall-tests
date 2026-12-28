@@ -1,0 +1,58 @@
+description = "Q means the same as q"
+checks = [
+    "vhjjwpstkptkqsxm:99fc7b58ddb96cfb5757911cab4b4b29998be561093f2dccd6130900e9211f3d",
+    "pswqwyyhyyntthys:68c400f1e639f59eaa0a2d5d629692fbdf2a45a17e018137630c74ab5e2d0f60",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text 'old A' -m add --json"
+json = '{ "changed": [ { "id": "<id A>" } ] }'
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+shall = "modify {A} --text 'origin A' -m there"
+
+[[step]]
+shall = "sync"
+
+[[step]]
+shall = "modify {A} --text 'own A' -m here"
+in = "other"
+
+[[step]]
+git = "rev-parse HEAD"
+in = "other"
+stdout = "<commit H>"
+
+[[step]]
+shall = "sync"
+in = "other"
+answers = ["Q"]
+exit = 1
+
+[[step]]
+git = "rev-parse HEAD"
+in = "other"
+stdout = "<commit H>"
+
+[[step]]
+git = "status --porcelain --untracked-files=all"
+in = "other"
+stdout = ""
+
+[[step]]
+shall = "show {A} --log --json"
+in = "other"
+json = '{ "requirement": { "content": { "text": "own A" } } }'

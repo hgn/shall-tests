@@ -7,6 +7,7 @@ import fcntl
 import json
 import os
 import re
+import select
 import shlex
 import shutil
 import signal
@@ -25,6 +26,15 @@ TIMEOUT = 30
 SIGNALS = {"INT": signal.SIGINT, "TERM": signal.SIGTERM}
 # interrupted runs per step: a command of 100 ms takes about 10 s for all of them
 RUNS = 40
+# silence after which a sleeping program counts as waiting for input, longer after the last
+# answer, since a program that is only slow would fail the step there
+QUIET = 0.4
+QUIET_AFTER_LAST = 2
+# run by Python between fork and the program, which cannot be done safely with preexec_fn
+CLAIM_TERMINAL = (
+    "import fcntl, os, sys, termios; "
+    "fcntl.ioctl(0, termios.TIOCSCTTY, 0); os.execv(sys.argv[1], sys.argv[1:])"
+)
 # how long a command must still be waiting while the runner holds shall.lock
 LOCKED_WAIT = 1
 REQUIREMENTS = Path(__file__).resolve().parent / "requirements"
@@ -45,6 +55,9 @@ OPTIONS = {
         "lacks",
         "terminal",
         "locked",
+        "answers",
+        "editor",
+        "kept",
     },
     "git": {"exit", "stdout", "stdin", "env"},
     "write": {"content", "append"},
@@ -494,6 +507,52 @@ def load_schema(identifier):
     return documents
 
 
+# the editor of a dialog
+
+EDITOR = """
+import json, sys
+from pathlib import Path
+
+plan, target = Path(sys.argv[1]), Path(sys.argv[2])
+state = json.loads(plan.read_text())
+state["calls"] += 1
+text = target.read_text().replace(state["appended"], "", 1)
+problems, code = state["problems"], 1
+if state["calls"] > len(state["actions"]):
+    problems.append("the editor was started more often than there are entries in 'editor'")
+else:
+    action = state["actions"][state["calls"] - 1]
+    code = action.get("exit", 0)
+    lines, blocks, block = [], [], []
+    for line in text.split("\\n"):
+        if block or line.startswith("<<<<<<< "):
+            block.append(line)
+            if line.startswith(">>>>>>> "):
+                blocks.append("\\n".join(block[1:-1]))
+                lines.extend([action["resolve"]] if "resolve" in action else block)
+                block = []
+        else:
+            lines.append(line)
+    lines.extend(block)
+    for part in action.get("contains", []):
+        if part not in text:
+            problems.append(f"the file for the editor does not contain {part!r}")
+    for part in action.get("conflict", []):
+        if not any(part in found for found in blocks):
+            problems.append(f"{part!r} is not between conflict markers in the file for the editor")
+    if "resolve" in action:
+        text = "\\n".join(lines)
+    state["appended"] = ""
+    if "append" in action:
+        state["appended"] = action["append"] + "\\n"
+        text += state["appended"]
+    target.write_text(text)
+state["file"], state["text"] = str(target), text
+plan.write_text(json.dumps(state))
+sys.exit(code)
+"""
+
+
 # loading and validation
 
 
@@ -577,6 +636,37 @@ def check_relative(path, what):
         raise CaseError(f"{what} must be a relative path, got {path!r}")
 
 
+def check_dialog(step):
+    others = {"stdin", "json", "stdout", "schema", "interrupt", "terminal", "locked"}
+    if excluded := sorted(others & set(step)):
+        raise CaseError(f"'answers' and {excluded[0]!r} cannot both be given")
+    answers = step["answers"]
+    if not isinstance(answers, list):
+        raise CaseError("'answers' must be a list")
+    for answer in answers:
+        if isinstance(answer, str) and not set("\r\n") & set(answer):
+            continue
+        if not (isinstance(answer, dict) and list(answer) == ["shall"]):
+            raise CaseError("an answer is one line of text or a table with only 'shall'")
+        if not isinstance(answer["shall"], str):
+            raise CaseError("'shall' of an answer must be a string")
+        split_command(answer["shall"])
+    actions = step.get("editor", [])
+    if not isinstance(actions, list) or ("editor" in step and not actions):
+        raise CaseError("'editor' must be a non-empty list of tables")
+    types = {"resolve": str, "append": str, "contains": list, "conflict": list, "exit": int}
+    for action in actions:
+        if not isinstance(action, dict):
+            raise CaseError("'editor' must be a non-empty list of tables")
+        for key, value in action.items():
+            if key not in types or type(value) is not types[key]:
+                raise CaseError(f"unknown key or wrong type in 'editor': {key!r}")
+            if isinstance(value, list) and not all(isinstance(v, str) and v for v in value):
+                raise CaseError(f"{key!r} in 'editor' must be a list of strings")
+    if "kept" in step and (step["kept"] is not True or not actions):
+        raise CaseError("'kept' can only be true and needs 'editor'")
+
+
 def check_step(step, bound, kinds, checked):
     if not isinstance(step, dict):
         raise CaseError("a step must be a table")
@@ -624,6 +714,10 @@ def check_step(step, bound, kinds, checked):
     for key in ("terminal", "locked"):
         if not isinstance(step.get(key, False), bool):
             raise CaseError(f"{key!r} must be true or false")
+    if "answers" in step:
+        check_dialog(step)
+    elif excluded := sorted({"editor", "kept"} & set(step)):
+        raise CaseError(f"{excluded[0]!r} needs 'answers'")
     if "schema" in step and "stdout" in step:
         raise CaseError("'schema' and 'stdout' cannot both be given")
 
@@ -647,6 +741,8 @@ def check_step(step, bound, kinds, checked):
         *env.values(),
         *step.get("contains", []),
         *step.get("lacks", []),
+        *strings_of(step.get("answers", [])),
+        *strings_of(step.get("editor", [])),
     ]
     for name, length in sorted({use for text in used for use in USE.findall(text)}):
         if length and not 1 <= int(length) <= 64:
@@ -911,6 +1007,163 @@ def run_command(argv, cwd, env, stdin, interrupt=None, terminal=False, lock=None
     return result
 
 
+def waiting_processes(session):
+    """Return the processes of a session with their CPU time, or None while one of them works."""
+    found = []
+    for stat in Path("/proc").glob("[0-9]*/stat"):
+        try:
+            # the name in parentheses can hold anything, the fields follow the last one
+            fields = stat.read_text().rsplit(") ", 1)[1].split()
+            if int(fields[3]) != session:
+                continue
+            for task in stat.parent.glob("task/*/stat"):
+                if task.read_text().rsplit(") ", 1)[1][0] in "RD":
+                    return None
+        except OSError:
+            continue
+        found.append((stat.parent.name, sum(map(int, fields[11:15]))))
+    return sorted(found)
+
+
+def unread(terminal):
+    return struct.unpack("i", fcntl.ioctl(terminal, termios.FIONREAD, bytes(4)))[0]
+
+
+def converse(process, master, slave, answers, meanwhile, out, err):
+    """Type one answer whenever the program waits for input, until it ends.
+
+    Prompts are not defined, so waiting means: no output for a while, nothing left to read in
+    the terminal, and every process of the session asleep without using CPU time.
+    """
+    streams = {master: out, process.stderr.fileno(): err}
+    pending = list(answers)
+    end = time.monotonic() + TIMEOUT
+    quiet_since, before = time.monotonic(), None
+    while True:
+        ready = select.select(list(streams), [], [], 0.05)[0]
+        for stream in ready:
+            if chunk := os.read(stream, 65536):
+                streams[stream].append(chunk)
+                quiet_since = time.monotonic()
+            else:
+                del streams[stream]
+        exited = process.poll() is not None
+        if exited and not ready:
+            break
+        if time.monotonic() > end:
+            raise StepFailure(f"timeout after {TIMEOUT} s, {len(pending)} answers unused")
+        if exited:
+            continue
+        found = waiting_processes(process.pid)
+        if found is None or found != before:
+            quiet_since, before = time.monotonic(), found
+        quiet = QUIET if pending else QUIET_AFTER_LAST
+        if time.monotonic() - quiet_since < quiet or unread(slave):
+            continue
+        if not pending:
+            raise StepFailure("the program still waits for input after the last answer")
+        answer = pending.pop(0)
+        if isinstance(answer, str):
+            os.write(master, f"{answer}\r".encode())
+        else:
+            meanwhile(answer["shall"])
+        quiet_since = time.monotonic()
+    if pending:
+        raise StepFailure(f"the program ended with answers unused: {show(pending)}")
+    if unread(slave):
+        raise StepFailure("the program ended without reading the last answer")
+
+
+def run_dialog(argv, cwd, env, answers, meanwhile):
+    """Like run_command(), with stdin, stdout and the controlling terminal on one terminal."""
+    master, slave = open_terminal()
+    attributes = termios.tcgetattr(slave)
+    # otherwise the answers would show up in the output
+    attributes[3] &= ~termios.ECHO
+    termios.tcsetattr(slave, termios.TCSANOW, attributes)
+    out, err = [], []
+    failure = None
+    try:
+        process = subprocess.Popen(
+            [sys.executable, "-I", "-S", "-c", CLAIM_TERMINAL, *argv],
+            cwd=cwd,
+            env=env,
+            stdin=slave,
+            stdout=slave,
+            stderr=subprocess.PIPE,
+            start_new_session=True,
+        )
+        with running_lock:
+            running.add(process)
+        try:
+            converse(process, master, slave, answers, meanwhile, out, err)
+        except StepFailure as error:
+            failure = error.args[0]
+        finally:
+            kill_group(process)
+            process.wait()
+            process.stderr.close()
+            with running_lock:
+                running.discard(process)
+    finally:
+        os.close(master)
+        os.close(slave)
+    out, err = (b"".join(c).decode(errors="replace") for c in (out, err))
+    result = (process.returncode, out, err)
+    if failure:
+        raise StepFailure(failure, result)
+    return result
+
+
+def dialog_step(step, program, root, cwd, env, argv, names):
+    """Run a command that asks questions and check what its editor did."""
+    plan = root.parent / "editor.json"
+    state = {"calls": 0, "appended": "", "problems": [], "file": None, "text": None}
+    state["actions"] = substitute_value(step.get("editor", []), names)
+    plan.write_text(json.dumps(state), encoding="utf-8")
+    script = root.parent / "editor.py"
+    script.write_text(EDITOR, encoding="utf-8")
+    editor = shlex.join([sys.executable, "-I", "-S", str(script), str(plan)])
+    # without "editor" an unexpected edit fails instead of starting whatever Git would pick
+    env = {"GIT_EDITOR": editor if "editor" in step else "false"} | env
+
+    def meanwhile(command):
+        args = [substitute(a, names) for a in shlex.split(command)]
+        others = {k: v for k, v in env.items() if k != "GIT_EDITOR"}
+        code, out, err = run_command([str(program), *args], cwd, others, None)
+        if code:
+            raise StepFailure(
+                f"{shlex.join(args)}, run while the program waits, failed with exit code {code}: "
+                f"{(out + err).strip()}"
+            )
+
+    answers = [substitute(a, names) if isinstance(a, str) else a for a in step["answers"]]
+    failure = None
+    try:
+        result = run_dialog(argv, cwd, env, answers, meanwhile)
+    except StepFailure as error:
+        failure, result = error.args
+    state = json.loads(plan.read_text(encoding="utf-8"))
+    problems = state["problems"] + ([failure] if failure else [])
+    if not failure and state["calls"] < len(state["actions"]):
+        problems.append(
+            f"the editor was started {state['calls']} times, not {len(state['actions'])}"
+        )
+    if state["file"]:
+        file = Path(state["file"])
+        code, top, _ = git(cwd, env, "rev-parse", "--show-toplevel")
+        if not code and file.resolve().is_relative_to(top.removesuffix("\n")):
+            problems.append(f"the file for the editor is inside the repository: {file}")
+        if "kept" in step:
+            if not file.is_file() or file.read_text(encoding="utf-8") != state["text"]:
+                problems.append(f"the edited file was not kept as it was left: {file}")
+            if str(file) not in result[1] + result[2]:
+                problems.append(f"the output does not name the kept file: {file}")
+    if problems:
+        raise StepFailure("\n".join(problems), result)
+    return result
+
+
 def plain(value):
     """Turn TOML dates into the strings that JSON output uses for them."""
     if isinstance(value, dict):
@@ -1073,6 +1326,17 @@ def match_output(step, out, names):
     return names
 
 
+def locked_or_plain(step, argv, cwd, root, env, extra, stdin):
+    lock = hold_lock(cwd, root, env) if step.get("locked") else None
+    check = unchanged_check(cwd, env) if lock else None
+    try:
+        terminal = step.get("terminal", False)
+        return run_command(argv, cwd, env | extra, stdin, terminal=terminal, lock=lock, check=check)
+    finally:
+        if lock:
+            lock.close()
+
+
 def run_step(step, program, root, env, names, report):
     """Run one step and return the names bound afterwards. report collects what to print."""
     action = next(key for key in ACTIONS if key in step)
@@ -1100,16 +1364,10 @@ def run_step(step, program, root, env, names, report):
             if "interrupt" in step:
                 run_interrupted(step, program, root, cwd, env, extra, stdin, argv, report)
                 return names
-            lock = hold_lock(cwd, root, env) if step.get("locked") else None
-            check = unchanged_check(cwd, env) if lock else None
-            try:
-                terminal = step.get("terminal", False)
-                result = run_command(
-                    argv, cwd, env | extra, stdin, terminal=terminal, lock=lock, check=check
-                )
-            finally:
-                if lock:
-                    lock.close()
+            if "answers" in step:
+                result = dialog_step(step, program, root, cwd, env | extra, argv, names)
+            else:
+                result = locked_or_plain(step, argv, cwd, root, env, extra, stdin)
         except StepFailure as failure:
             if len(failure.args) > 1:
                 report["result"] = failure.args[1]

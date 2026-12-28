@@ -1,0 +1,60 @@
+description = "With SHALL_AGENT set shall never asks"
+checks = [
+    "snrqmxpkknyhgrtw:a4cc1504f5a7f1c124082ab6f34ea3360f55980b6ce08889168a713e0140fb42",
+    "jjphwjpggrkzmkyk:c9e907c70bd2e93294eb35342a8dc4f1cc10f43055831ea3ecd7f05542e62f9d",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text 'old A' -m add --json"
+json = '{ "changed": [ { "id": "<id A>" } ] }'
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+shall = "modify {A} --text 'origin A' -m there"
+
+[[step]]
+shall = "sync"
+
+[[step]]
+shall = "modify {A} --text 'own A' -m here"
+in = "other"
+
+[[step]]
+git = "rev-parse HEAD"
+in = "other"
+stdout = "<commit H>"
+
+[[step]]
+shall = "sync"
+in = "other"
+answers = []
+exit = 1
+env = { SHALL_AGENT = "robot" }
+contains = ["{A:8}"]
+
+[[step]]
+git = "rev-parse HEAD"
+in = "other"
+stdout = "<commit H>"
+
+[[step]]
+git = "status --porcelain --untracked-files=all"
+in = "other"
+stdout = ""
+
+[[step]]
+shall = "show {A} --log --json"
+in = "other"
+json = '{ "requirement": { "content": { "text": "own A" } } }'

@@ -1,0 +1,44 @@
+description = "A change of the requirement in conflict voids the decisions"
+checks = [
+    "gqjszpqzsszpswxq:deebc8e2a51a317106fd402106095047e5206cb7803fbe2e6c91831376e1984e",
+    "ywmxmtwwgwpmrkzt:527a5fc1b30ef9c7b0496654749eeb0ccd2e7f6dcda127fb5f0b355e897cb6cd",
+    "vsvxkwvryzmqhmsm:8c4089f3ef199315dd959d8c016edc68c381dc165d3416b8531e80f604806a3c",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text 'old A' -m add --json"
+json = '{ "changed": [ { "id": "<id A>" } ] }'
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+shall = "modify {A} --text 'origin A' -m there"
+
+[[step]]
+shall = "sync"
+
+[[step]]
+shall = "modify {A} --text 'own A' -m here"
+in = "other"
+
+[[step]]
+shall = "sync -m given"
+in = "other"
+answers = [{ shall = "modify {A} --text later -m meanwhile" }, "t"]
+exit = 2
+
+[[step]]
+shall = "show {A} --log --json"
+in = "other"
+json = '{ "requirement": { "content": { "text": "later" }, "log": [ { "message": "add" }, { "message": "here" }, { "message": "meanwhile" } ] } }'

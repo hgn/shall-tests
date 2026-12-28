@@ -1,0 +1,59 @@
+description = "Each of two conflicts needs a decision and a message"
+checks = [
+    "pswqwyyhyyntthys:68c400f1e639f59eaa0a2d5d629692fbdf2a45a17e018137630c74ab5e2d0f60",
+    "whjhhgwpmzhkhnxs:1e08cba0260c488c08bc3349f88c365f6f21e3eb30e5955a6e71dc922101b913",
+    "hyjtsmnkhwzrgntn:75ae3e994b9c392ef464189d2eade769aafe0a56f32ec49858d5a3bed1e03412",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text 'old A' -m add --json"
+json = '{ "changed": [ { "id": "<id A>" } ] }'
+
+[[step]]
+shall = "new --text 'old B' -m add --json"
+json = '{ "changed": [ { "id": "<id B>" } ] }'
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+shall = "modify {A} --text 'origin A' -m there"
+
+[[step]]
+shall = "modify {B} --text 'origin B' -m there"
+
+[[step]]
+shall = "sync"
+
+[[step]]
+shall = "modify {A} --text 'own A' -m here"
+in = "other"
+
+[[step]]
+shall = "modify {B} --text 'own B' -m here"
+in = "other"
+
+[[step]]
+shall = "sync"
+in = "other"
+answers = ["t", "t", "t", "t"]
+
+[[step]]
+shall = "show {A} --log --json"
+in = "other"
+json = '{ "requirement": { "content": { "text": "origin A" }, "log": [ { "message": "add" }, { "message": "here" }, { "message": "there" }, { "message": "t" } ] } }'
+
+[[step]]
+shall = "show {B} --log --json"
+in = "other"
+json = '{ "requirement": { "content": { "text": "origin B" }, "log": [ { "message": "add" }, { "message": "here" }, { "message": "there" }, { "message": "t" } ] } }'

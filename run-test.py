@@ -110,6 +110,37 @@ elif sys.argv[1] in ("wait", "commits", "writes"):
 """
 
 
+# asks on the terminal, the arguments say what about
+ASKER = """#!/usr/bin/env python3
+import os, subprocess, sys, tempfile, time
+
+def ask():
+    time.sleep(0.1)
+    return input("? ")
+
+kind = sys.argv[1]
+if kind == "init":
+    subprocess.run(["git", "init", "-q"], check=True)
+elif kind == "tty":
+    with open("/dev/tty") as tty:
+        print(os.isatty(0), os.isatty(1), tty.isatty())
+elif kind == "ask":
+    for _ in range(int(sys.argv[2])):
+        print("got", ask())
+elif kind == "edit":
+    handle, path = tempfile.mkstemp()
+    os.write(handle, b"head\\n<<<<<<< a\\none\\n=======\\ntwo\\n>>>>>>> b\\n")
+    while ask() == "e":
+        code = subprocess.run(os.environ["GIT_EDITOR"] + " " + path, shell=True).returncode
+        text = open(path).read()
+        if not code and "<<<<<<<" not in text and ">>>>>>>" not in text:
+            print(repr(text))
+            sys.exit(0)
+    print("kept", path)
+    sys.exit(1)
+"""
+
+
 class MatcherTest(unittest.TestCase):
     def check(self, expected, actual, names=None):
         return run.match_json(expected, actual, names or {})
@@ -569,6 +600,67 @@ stdout = "none"
         }
         for key in ('contains = ["a"]', 'lacks = ["a"]', "terminal = true", "locked = true"):
             invalid[f"and '{key.split()[0]}'"] = f"{interrupt}{key}\n"
+        for message, steps in invalid.items():
+            with self.subTest(message), self.assertRaisesRegex(run.CaseError, message):
+                run.load_case(self.case(steps))
+
+    def dialog(self, command, keys):
+        self.fake = self.tmp / "asker"
+        self.fake.write_text(ASKER, encoding="utf-8")
+        self.fake.chmod(0o755)
+        steps = f'[[step]]\nshall = "init"\n[[step]]\nshall = "{command}"\n{keys}'
+        with mock.patch.object(run, "QUIET_AFTER_LAST", 0.8):
+            return self.run_steps(steps)
+
+    def test_dialog(self):
+        self.assertIsNone(
+            self.dialog("tty", 'answers = []\ncontains = ["True True True"]\n'),
+        )
+        answers = 'answers = ["a", "", "b c"]\ncontains = ["got a", "got \\n", "got b c"]\n'
+        self.assertIsNone(self.dialog("ask 3", answers))
+        for command, keys, message in (
+            ("ask 1", 'answers = ["a", "b"]', "answers unused"),
+            ("ask 2", 'answers = ["a"]', "still waits for input"),
+            ("ask 1", "answers = []", "still waits for input"),
+            ("ask 1", 'answers = [{ shall = "nonsense 1" }, "a"]\nexit = 3', "expected 3, got 0"),
+        ):
+            with self.subTest(message):
+                self.assertIn(message, self.dialog(command, keys + "\n"))
+
+    def test_editor(self):
+        edited = """answers = ["e", "e", "e"]
+editor = [
+    { exit = 1 },
+    { resolve = "half", append = ">>>>>>> left", conflict = ["one", "two"] },
+    { contains = ["half"], resolve = "" },
+]
+contains = ["head\\\\nhalf"]
+"""
+        self.assertIsNone(self.dialog("edit", edited))
+        kept = 'answers = ["e", "q"]\neditor = [{}]\nkept = true\nexit = 1\n'
+        self.assertIsNone(self.dialog("edit", kept))
+        for keys, message in (
+            ('answers = ["e"]\neditor = [{ conflict = ["head"], resolve = "x" }]', "between"),
+            ('answers = ["e", "q"]\neditor = [{}, {}]\nexit = 1', "started 1 times, not 2"),
+            ('answers = ["e", "e", "q"]\neditor = [{}]\nexit = 1', "more often"),
+            ('answers = ["q"]\nexit = 1', None),
+        ):
+            with self.subTest(keys):
+                report = self.dialog("edit", keys + "\n")
+                self.assertIsNone(report) if message is None else self.assertIn(message, report)
+
+    def test_dialog_is_validated(self):
+        step = '[[step]]\nshall = "x"\n'
+        invalid = {
+            "needs 'answers'": step + "editor = [{}]\n",
+            "and 'stdin'": step + 'answers = []\nstdin = ""\n',
+            "and 'json'": step + "answers = []\njson = '{}'\n",
+            "one line of text": step + 'answers = ["a\\nb"]\n',
+            "with only 'shall'": step + 'answers = [{ git = "x" }]\n',
+            "unknown key or wrong type": step + "answers = []\neditor = [{ exit = true }]\n",
+            "needs 'editor'": step + "answers = []\nkept = true\n",
+            "used before": step + 'answers = ["{A}"]\n',
+        }
         for message, steps in invalid.items():
             with self.subTest(message), self.assertRaisesRegex(run.CaseError, message):
                 run.load_case(self.case(steps))

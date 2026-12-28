@@ -70,12 +70,16 @@ These keys can be added:
 | `lacks` | A list of texts of which none occurs in the output |
 | `terminal` | `terminal = true`: the output goes to a terminal |
 | `locked` | `locked = true`: another writer holds the lock of the repository at first |
+| `answers` | A list of answers, typed one by one when the program waits for input |
+| `editor` | A list of what the editor does, one table for each time it is started |
+| `kept` | `kept = true`: the file of the editor is kept, and the output names its path |
 
 `in` starts at the directory of the case, which is the parent of `work`. The paths of `write`,
 `remove` and `file` start at the directory of `in`. None of them can leave the directory of the
 case.
 
-`schema`, `contains`, `lacks`, `terminal` and `locked` are only for `shall` steps.
+`schema`, `contains`, `lacks`, `terminal`, `locked` and the keys of dialogs are only for `shall`
+steps.
 
 `schema` reads the schema from `requirements/`, not from the program. The requirement has to be in
 `checks`. The runner knows only the keywords of JSON Schema that the schemas use, and a schema with
@@ -95,6 +99,30 @@ lock, and the command has to end as the other keys say.
 
 `stdout` is meant for `git`. The text output of `shall` is for people and may change, so a case uses
 it only where a requirement defines the exact output.
+
+## Dialogs
+
+With `answers`, the input, the output and the controlling terminal of the program are one terminal,
+and `SHALL_AGENT` is not set unless `env` sets it. Whenever the program waits for input, the runner
+types the next answer and Enter. Prompts are not defined, so the program counts as waiting when it
+has written nothing for a moment and all its processes are asleep. The step fails if answers are
+left over, or if the program still waits after the last one. `answers = []` says that it never asks.
+An answer can also be a table such as `{ shall = "modify {A} --text z -m m" }`: the runner then runs
+this command while the program waits, and it has to succeed.
+
+`GIT_EDITOR` is a small program of the runner. It does what the next table of `editor` says, with
+these keys, all optional:
+
+- `conflict`: texts that each are between conflict markers in the file.
+- `contains`: texts that are somewhere in the file.
+- `resolve`: the text that replaces every block from `<<<<<<<` to `>>>>>>>`, markers included.
+- `append`: a line added at the end, which the editor removes again when it is started next.
+- `exit`: the exit code of the editor.
+
+An empty table leaves the file as it is, with its markers. The file must be outside of the
+repository. `exit`, `contains`, `lacks` and `env` work as usual, the other keys about input and
+output cannot be used. A case cannot rely on the order of the conflicts or on whether messages are
+asked after each decision or at the end, since the requirements fix neither.
 
 ## Interrupted commands
 
