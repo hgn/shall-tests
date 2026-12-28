@@ -1,0 +1,65 @@
+description = "A change on one side is no conflict, whichever common ancestor Git names first: the own one"
+checks = [
+    "trvsmxgjgrtjmgzq:7728060ca3cc1f3dfe7d0b2a084f4c3cf49cfecf236a536efdc2e20c80cbad71",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>"}]}'
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>"}]}'
+
+[[step]]
+shall = "plumbing branch b"
+
+[[step]]
+shall = "modify {B} --rationale b -m b"
+env = { GIT_AUTHOR_DATE = "2040-01-01T10:00:00Z", GIT_COMMITTER_DATE = "2040-01-01T10:00:00Z" }
+
+[[step]]
+shall = "plumbing branch old-b"
+
+[[step]]
+shall = "plumbing branch main"
+
+[[step]]
+shall = "modify {A} --rationale main -m main"
+env = { GIT_AUTHOR_DATE = "2040-01-01T11:00:00Z", GIT_COMMITTER_DATE = "2040-01-01T11:00:00Z" }
+
+[[step]]
+shall = "plumbing branch old-main"
+
+[[step]]
+shall = "plumbing branch main"
+
+[[step]]
+shall = "plumbing merge old-b"
+
+[[step]]
+shall = "plumbing branch b"
+
+[[step]]
+shall = "plumbing merge old-main"
+
+[[step]]
+shall = "modify {A} --rationale later -m later"
+
+[[step]]
+shall = "plumbing branch main"
+
+[[step]]
+shall = "plumbing merge b --json"
+json = '{"conflicts": []}'
+
+[[step]]
+shall = "show {A} --full --log --json"
+json = '{"requirement": {"rationale": "later", "log": [{"message": "add"}, {"message": "main"}, {"message": "later"}]}}'
+
+[[step]]
+shall = "check --history --json"
+json = '{"errors": []}'
