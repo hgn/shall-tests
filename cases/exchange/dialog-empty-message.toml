@@ -1,0 +1,42 @@
+description = "An empty message is asked for again and the decision is kept"
+checks = [
+    "zzqzppzpmpjpzvxp:0d24f55d98b4d95a8b7743477a5eaf71418586de14630062f0afa29bd422a380",
+    "whjhhgwpmzhkhnxs:1e08cba0260c488c08bc3349f88c365f6f21e3eb30e5955a6e71dc922101b913",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text old -m add --json"
+json = '{ "changed": [ { "id": "<id A>" } ] }'
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+shall = "modify {A} --text 'origin A' -m there"
+
+[[step]]
+shall = "sync"
+
+[[step]]
+shall = "modify {A} --text 'own A' -m here"
+in = "other"
+
+[[step]]
+shall = "sync"
+in = "other"
+answers = ["t", "", "", "why"]
+
+[[step]]
+shall = "show {A} --log --json"
+in = "other"
+json = '{ "requirement": { "content": { "text": "origin A" }, "log": [ { "message": "add" }, { "message": "here" }, { "message": "there" }, { "message": "why" } ] } }'

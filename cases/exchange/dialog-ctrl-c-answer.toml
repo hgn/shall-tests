@@ -1,0 +1,77 @@
+description = "Ctrl-C at the second question records not even the first decision"
+checks = [
+    "gnpkkmvmysvpyynj:11c0dbd045c6f965c8a74b3cc32b3274df96ab9b79c38180d370609714d04c33",
+    "pswqwyyhyyntthys:68c400f1e639f59eaa0a2d5d629692fbdf2a45a17e018137630c74ab5e2d0f60",
+    "qnsgjgpwprjpkgss:f0df3f9b9153fc6092d0b551aeb40c9527459d1643c6815d289d3ca09973a672",
+    "hyjtsmnkhwzrgntn:75ae3e994b9c392ef464189d2eade769aafe0a56f32ec49858d5a3bed1e03412",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text old -m add --json"
+json = '{ "changed": [ { "id": "<id A>" } ] }'
+
+[[step]]
+shall = "new --text old -m add --json"
+json = '{ "changed": [ { "id": "<id B>" } ] }'
+sort = ["A", "B"]
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+shall = "modify {A} --text 'origin A' -m there"
+
+[[step]]
+shall = "modify {B} --text 'origin B' -m there"
+
+[[step]]
+shall = "sync"
+
+[[step]]
+shall = "modify {A} --text 'own A' -m here"
+in = "other"
+
+[[step]]
+shall = "modify {B} --text 'own B' -m here"
+in = "other"
+
+[[step]]
+git = "rev-parse HEAD"
+in = "other"
+stdout = "<commit H>"
+
+[[step]]
+shall = "sync -m given"
+in = "other"
+answers = ["t", "\u0003"]
+exit = 1
+
+[[step]]
+git = "rev-parse HEAD"
+in = "other"
+stdout = "<commit H>"
+
+[[step]]
+git = "status --porcelain --untracked-files=all"
+in = "other"
+stdout = ""
+
+[[step]]
+shall = "show {A} --log --json"
+in = "other"
+json = '{ "requirement": { "content": { "text": "own A" }, "log": [ { "message": "add" }, { "message": "here" } ] } }'
+
+[[step]]
+shall = "show {B} --log --json"
+in = "other"
+json = '{ "requirement": { "content": { "text": "own B" }, "log": [ { "message": "add" }, { "message": "here" } ] } }'

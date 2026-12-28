@@ -1,0 +1,42 @@
+description = "An empty message for a term is asked for again"
+checks = [
+    "zzqzppzpmpjpzvxp:0d24f55d98b4d95a8b7743477a5eaf71418586de14630062f0afa29bd422a380",
+    "whjhhgwpmzhkhnxs:1e08cba0260c488c08bc3349f88c365f6f21e3eb30e5955a6e71dc922101b913",
+    "pjhyhrknwmmvgsvg:4a9174f59176677589c77399a813c8eef3aa565fe99f407a355dcfb924d54d2d",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "term add Thing --description old -m add"
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+shall = "term modify Thing --description origin -m there"
+
+[[step]]
+shall = "sync"
+
+[[step]]
+shall = "term modify Thing --description own -m here"
+in = "other"
+
+[[step]]
+shall = "sync"
+in = "other"
+answers = ["t", "", "why"]
+
+[[step]]
+shall = "term show Thing --log --json"
+in = "other"
+json = '{ "terms": [ { "description": "origin", "log": [ { "message": "add" }, { "message": "here" }, { "message": "there" }, { "message": "why" } ] } ] }'

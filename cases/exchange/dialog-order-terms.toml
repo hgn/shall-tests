@@ -1,0 +1,56 @@
+description = "Terms are asked about by their lowercase form"
+checks = [
+    "ykxyszswwxvjzwnr:613b3eb4c79e770e24b6eeb1c037ac12c76f0f9ad2c9489736616d23cdc0aad4",
+    "pjhyhrknwmmvgsvg:4a9174f59176677589c77399a813c8eef3aa565fe99f407a355dcfb924d54d2d",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "term add Zebra --description old -m add"
+
+[[step]]
+shall = "term add apple --description old -m add"
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+shall = "term modify Zebra --description origin -m there"
+
+[[step]]
+shall = "term modify apple --description origin -m there"
+
+[[step]]
+shall = "sync"
+
+[[step]]
+shall = "term modify Zebra --description own -m here"
+in = "other"
+
+[[step]]
+shall = "term modify apple --description own -m here"
+in = "other"
+
+[[step]]
+shall = "sync"
+in = "other"
+answers = ["t", "first", "m", "second"]
+
+[[step]]
+shall = "term show apple --log --json"
+in = "other"
+json = '{ "terms": [ { "description": "origin", "log": [ { "message": "add" }, { "message": "here" }, { "message": "there" }, { "message": "first" } ] } ] }'
+
+[[step]]
+shall = "term show Zebra --log --json"
+in = "other"
+json = '{ "terms": [ { "description": "own", "log": [ { "message": "add" }, { "message": "here" }, { "message": "there" }, { "message": "second" } ] } ] }'

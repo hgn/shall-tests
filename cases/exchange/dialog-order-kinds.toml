@@ -1,0 +1,58 @@
+description = "Requirements are asked about before terms"
+checks = [
+    "ykxyszswwxvjzwnr:613b3eb4c79e770e24b6eeb1c037ac12c76f0f9ad2c9489736616d23cdc0aad4",
+    "pjhyhrknwmmvgsvg:4a9174f59176677589c77399a813c8eef3aa565fe99f407a355dcfb924d54d2d",
+    "whjhhgwpmzhkhnxs:1e08cba0260c488c08bc3349f88c365f6f21e3eb30e5955a6e71dc922101b913",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text old -m add --json"
+json = '{ "changed": [ { "id": "<id A>" } ] }'
+
+[[step]]
+shall = "term add Thing --description old -m add"
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+shall = "modify {A} --text 'origin A' -m there"
+
+[[step]]
+shall = "term modify Thing --description origin -m there"
+
+[[step]]
+shall = "sync"
+
+[[step]]
+shall = "modify {A} --text 'own A' -m here"
+in = "other"
+
+[[step]]
+shall = "term modify Thing --description own -m here"
+in = "other"
+
+[[step]]
+shall = "sync"
+in = "other"
+answers = ["t", "requirement", "m", "term"]
+
+[[step]]
+shall = "show {A} --log --json"
+in = "other"
+json = '{ "requirement": { "content": { "text": "origin A" }, "log": [ { "message": "add" }, { "message": "here" }, { "message": "there" }, { "message": "requirement" } ] } }'
+
+[[step]]
+shall = "term show Thing --log --json"
+in = "other"
+json = '{ "terms": [ { "description": "own", "log": [ { "message": "add" }, { "message": "here" }, { "message": "there" }, { "message": "term" } ] } ] }'

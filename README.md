@@ -73,13 +73,14 @@ These keys can be added:
 | `answers` | A list of answers, typed one by one when the program waits for input |
 | `editor` | A list of what the editor does, one table for each time it is started |
 | `kept` | `kept = true`: the file of the editor is kept, and the output names its path |
+| `sort` | Names of IDs, such as `["A", "B"]`, that get their values in ascending order |
 
 `in` starts at the directory of the case, which is the parent of `work`. The paths of `write`,
 `remove` and `file` start at the directory of `in`. None of them can leave the directory of the
 case.
 
 `schema`, `contains`, `lacks`, `terminal`, `locked` and the keys of dialogs are only for `shall`
-steps.
+steps, and so is `sort`.
 
 `schema` reads the schema from `requirements/`, not from the program. The requirement has to be in
 `checks`. The runner knows only the keywords of JSON Schema that the schemas use, and a schema with
@@ -108,7 +109,9 @@ types the next answer and Enter. Prompts are not defined, so the program counts 
 has written nothing for a moment and all its processes are asleep. The step fails if answers are
 left over, or if the program still waits after the last one. `answers = []` says that it never asks.
 An answer can also be a table such as `{ shall = "modify {A} --text z -m m" }`: the runner then runs
-this command while the program waits, and it has to succeed.
+this command while the program waits, and it has to succeed. The answers `"\u0003"` and `"\u0004"`
+are the keys Ctrl-C and Ctrl-D, typed without Enter. The terminal turns them into an interrupt and
+into the end of the input, as it does for a person.
 
 `GIT_EDITOR` is a small program of the runner. It does what the next table of `editor` says, with
 these keys, all optional:
@@ -121,8 +124,10 @@ these keys, all optional:
 
 An empty table leaves the file as it is, with its markers. The file must be outside of the
 repository. `exit`, `contains`, `lacks` and `env` work as usual, the other keys about input and
-output cannot be used. A case cannot rely on the order of the conflicts or on whether messages are
-asked after each decision or at the end, since the requirements fix neither.
+output cannot be used.
+
+IDs are random. A case that needs to know their order gives both requirements the same content,
+names them in `sort` in the step that binds the second one, and tells them apart only afterwards.
 
 ## Interrupted commands
 

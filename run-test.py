@@ -119,7 +119,15 @@ def ask():
     return input("? ")
 
 kind = sys.argv[1]
-if kind == "init":
+if kind == "keys":
+    for _ in range(int(sys.argv[2])):
+        try:
+            print("got", ask())
+        except EOFError:
+            print("end of input")
+        except KeyboardInterrupt:
+            print("interrupted")
+elif kind == "init":
     subprocess.run(["git", "init", "-q"], check=True)
 elif kind == "tty":
     with open("/dev/tty") as tty:
@@ -627,6 +635,29 @@ stdout = "none"
             with self.subTest(message):
                 self.assertIn(message, self.dialog(command, keys + "\n"))
 
+    def test_control_keys(self):
+        run.restore_signals()
+        keys = 'answers = ["\\u0003", "a", "\\u0004", "b"]\n'
+        wanted = 'contains = ["interrupted", "got a", "end of input", "got b"]\n'
+        self.assertIsNone(self.dialog("keys 4", keys + wanted))
+        # the interrupt reaches a program that does not catch it
+        self.assertIn(
+            "expected 1, got -2", self.dialog("ask 1", 'answers = ["\\u0003"]\nexit = 1\n')
+        )
+
+    def test_sort(self):
+        first = '[[step]]\nshall = "echo {}"\nstdout = "<id A>"\n'.format("h" * 16)
+        second = '[[step]]\nshall = "echo {}"\nstdout = "<id B>"\nsort = ["A", "B"]\n'
+        check = f'[[step]]\nshall = "echo \'{{A}} {{B}}\'"\nstdout = "{ID_A} {ID_B}"\n'
+        self.assertIsNone(self.run_steps(first + second.format(ID_A) + check))
+        for keys, message in (
+            ('sort = ["A"]', "at least two"),
+            ('sort = ["A", "A"]', "at least two"),
+            ('sort = ["A", "C"]', "bound by then"),
+        ):
+            with self.subTest(keys), self.assertRaisesRegex(run.CaseError, message):
+                run.load_case(self.case(first + keys + "\n"))
+
     def test_editor(self):
         edited = """answers = ["e", "e", "e"]
 editor = [
@@ -657,6 +688,7 @@ contains = ["head\\\\nhalf"]
             "and 'json'": step + "answers = []\njson = '{}'\n",
             "one line of text": step + 'answers = ["a\\nb"]\n',
             "with only 'shall'": step + 'answers = [{ git = "x" }]\n',
+            "Ctrl-C or Ctrl-D alone": step + 'answers = ["a\\u0004"]\n',
             "unknown key or wrong type": step + "answers = []\neditor = [{ exit = true }]\n",
             "needs 'editor'": step + "answers = []\nkept = true\n",
             "used before": step + 'answers = ["{A}"]\n',

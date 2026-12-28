@@ -1,0 +1,60 @@
+description = "Requirements are asked about by ID, each with its message at once"
+checks = [
+    "ykxyszswwxvjzwnr:613b3eb4c79e770e24b6eeb1c037ac12c76f0f9ad2c9489736616d23cdc0aad4",
+    "whjhhgwpmzhkhnxs:1e08cba0260c488c08bc3349f88c365f6f21e3eb30e5955a6e71dc922101b913",
+    "vhjjwpstkptkqsxm:99fc7b58ddb96cfb5757911cab4b4b29998be561093f2dccd6130900e9211f3d",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text old -m add --json"
+json = '{ "changed": [ { "id": "<id A>" } ] }'
+
+[[step]]
+shall = "new --text old -m add --json"
+json = '{ "changed": [ { "id": "<id B>" } ] }'
+sort = ["A", "B"]
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+shall = "modify {A} --text 'origin A' -m there"
+
+[[step]]
+shall = "modify {B} --text 'origin B' -m there"
+
+[[step]]
+shall = "sync"
+
+[[step]]
+shall = "modify {A} --text 'own A' -m here"
+in = "other"
+
+[[step]]
+shall = "modify {B} --text 'own B' -m here"
+in = "other"
+
+[[step]]
+shall = "sync"
+in = "other"
+answers = ["t", "first", "m", "second"]
+
+[[step]]
+shall = "show {A} --log --json"
+in = "other"
+json = '{ "requirement": { "content": { "text": "origin A" }, "log": [ { "message": "add" }, { "message": "here" }, { "message": "there" }, { "message": "first" } ] } }'
+
+[[step]]
+shall = "show {B} --log --json"
+in = "other"
+json = '{ "requirement": { "content": { "text": "own B" }, "log": [ { "message": "add" }, { "message": "here" }, { "message": "there" }, { "message": "second" } ] } }'

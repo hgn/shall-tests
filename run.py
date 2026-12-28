@@ -35,6 +35,8 @@ CLAIM_TERMINAL = (
     "import fcntl, os, sys, termios; "
     "fcntl.ioctl(0, termios.TIOCSCTTY, 0); os.execv(sys.argv[1], sys.argv[1:])"
 )
+# Ctrl-C and Ctrl-D: the terminal acts on them at once, so no Enter follows
+CONTROL_KEYS = ("\x03", "\x04")
 # how long a command must still be waiting while the runner holds shall.lock
 LOCKED_WAIT = 1
 REQUIREMENTS = Path(__file__).resolve().parent / "requirements"
@@ -58,6 +60,7 @@ OPTIONS = {
         "answers",
         "editor",
         "kept",
+        "sort",
     },
     "git": {"exit", "stdout", "stdin", "env"},
     "write": {"content", "append"},
@@ -644,10 +647,15 @@ def check_dialog(step):
     if not isinstance(answers, list):
         raise CaseError("'answers' must be a list")
     for answer in answers:
-        if isinstance(answer, str) and not set("\r\n") & set(answer):
+        if isinstance(answer, str) and (
+            answer in CONTROL_KEYS or not set("\r\n\x03\x04") & set(answer)
+        ):
             continue
         if not (isinstance(answer, dict) and list(answer) == ["shall"]):
-            raise CaseError("an answer is one line of text or a table with only 'shall'")
+            raise CaseError(
+                "an answer is one line of text, Ctrl-C or Ctrl-D alone, "
+                "or a table with only 'shall'"
+            )
         if not isinstance(answer["shall"], str):
             raise CaseError("'shall' of an answer must be a string")
         split_command(answer["shall"])
@@ -772,6 +780,12 @@ def check_step(step, bound, kinds, checked):
     for key in ("stdout", "text"):
         if key in step:
             bound |= check_text(step[key], kinds, key)
+    if "sort" in step:
+        order = step["sort"]
+        if not isinstance(order, list) or len(order) < 2 or len(set(map(str, order))) != len(order):
+            raise CaseError("'sort' must be a list of at least two different names")
+        if not all(isinstance(n, str) and n in bound and kinds[n] == "id" for n in order):
+            raise CaseError("'sort' can only name IDs that are bound by then")
     return step
 
 
@@ -1064,7 +1078,8 @@ def converse(process, master, slave, answers, meanwhile, out, err):
             raise StepFailure("the program still waits for input after the last answer")
         answer = pending.pop(0)
         if isinstance(answer, str):
-            os.write(master, f"{answer}\r".encode())
+            enter = "" if answer in CONTROL_KEYS else "\r"
+            os.write(master, f"{answer}{enter}".encode())
         else:
             meanwhile(answer["shall"])
         quiet_since = time.monotonic()
@@ -1443,6 +1458,8 @@ def run_case(case, program, keep):
             report = {}
             try:
                 names = run_step(step, program, root, env, names, report)
+                if order := step.get("sort"):
+                    names |= zip(order, sorted(names[n] for n in order))
             except (StepFailure, OSError, ValueError) as error:
                 failure = describe(number, len(case["steps"]), report, str(error))
                 break
