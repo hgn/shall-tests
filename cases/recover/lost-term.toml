@@ -1,0 +1,47 @@
+description = "recover --history fails if a term of another branch would still be missing"
+checks = [
+    "ynwkzqkxmprhggyv:225478d7734c9555660459e69d88538459c2d1dedf40bc6189b362b9cffd04da",
+    "ghqmxxmvvmjwxgxq:9ca41b91703a79c91c88209c0acde78422d7995251ca80d3a28ddc47b86f74c0",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add"
+
+[[step]]
+git = "checkout -q -b side"
+
+[[step]]
+shall = "term add widget --description 'A thing.' -m side"
+
+[[step]]
+git = "checkout -q -"
+
+[[step]]
+git = "merge -q --no-ff --no-commit -s ours side"
+env = { SHALL_COMMIT = "1" }
+
+[[step]]
+remove = "requirements"
+
+[[step]]
+write = "shall.index"
+content = ""
+
+[[step]]
+git = "commit -q -a -m forged"
+env = { SHALL_COMMIT = "1" }
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "<commit F>"
+
+[[step]]
+shall = "recover --history --json"
+exit = 2
+
+[[step]]
+git = "rev-parse HEAD"
+stdout = "{F}"
