@@ -1,0 +1,43 @@
+description = "The notice about a repaired history names the requirement whose line was missing"
+checks = [
+    "qptswzsmjnrmyvtr:a908c56830732e487f3e8dd9eafac6b254e162a134daf043e240fc968cf7fe7e",
+    "sjhzhjyxtqsvsspk:a6c391b95c08a7b59e9841c34168d68fe5ff56e1b3b4846960113e736eba8377",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>"}]}'
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id B>"}]}'
+sort = ["A", "B"]
+
+[[step]]
+shall = "show {A} --log --json"
+json = '{"requirement": {"log": [{"id": "<hash LA>"}]}}'
+
+[[step]]
+shall = "show {B} --log --json"
+json = '{"requirement": {"log": [{"id": "<hash LB>"}]}}'
+
+[[step]]
+write = "shall.index"
+content = '''
+{A} {LA}
+'''
+
+[[step]]
+git = "commit -q -a -m forged"
+env = { SHALL_COMMIT = "1" }
+
+[[step]]
+git = "revert --no-edit HEAD"
+env = { SHALL_COMMIT = "1" }
+
+[[step]]
+shall = "check --history --json"
+json = '{"errors": [], "notices": [{"code": "history-repaired", "ids": ["req-{B}"]}]}'

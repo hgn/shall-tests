@@ -1,0 +1,80 @@
+description = "A merge keeps the lines of .gitattributes from both sides"
+checks = [
+    "swmqpkkrygqyrpyz:d0f0f96473a05da915cdbf2f8a5f7eb17813a3714da75f90f88f082f69847f4a",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+write = ".gitattributes"
+content = '''
+*.md diff
+*.txt diff
+'''
+append = true
+
+[[step]]
+git = "commit -q -a -m ours"
+env = { SHALL_COMMIT = "1" }
+
+[[step]]
+write = ".gitattributes"
+content = '''
+*.pdf binary
+*.txt diff
+*.png binary
+'''
+append = true
+in = "other"
+
+[[step]]
+git = "commit -q -a -m theirs"
+env = { SHALL_COMMIT = "1" }
+in = "other"
+
+[[step]]
+shall = "sync"
+in = "other"
+
+[[step]]
+shall = "sync"
+
+[[step]]
+file = ".gitattributes"
+text = '''
+* -text
+*.md diff
+*.txt diff
+*.pdf binary
+*.png binary
+'''
+
+[[step]]
+shall = "check --history --json"
+json = '{"errors": []}'
+
+[[step]]
+shall = "sync"
+in = "other"
+
+[[step]]
+file = ".gitattributes"
+text = '''
+* -text
+*.md diff
+*.txt diff
+*.pdf binary
+*.png binary
+'''
+in = "other"

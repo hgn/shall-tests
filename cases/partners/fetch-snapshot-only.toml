@@ -1,0 +1,44 @@
+description = "A partner that only a snapshot still names does not make fetching fail"
+checks = [
+    "gszhwrpzqpvkpnxp:2837439b7cf0ba121fa05f52b98580b6fa9872cdc01e98f47855613acf5e0e8a",
+]
+
+[[step]]
+shall = "init"
+in = "sensor"
+
+[[step]]
+git = "clone -q --bare sensor sensor.git"
+in = "."
+
+[[step]]
+git = "init -q --bare origin.git"
+in = "."
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "remote add sensor ../sensor.git -m partner"
+
+[[step]]
+shall = "snapshot new --name with-partner"
+
+[[step]]
+shall = "remote remove sensor -m gone"
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+remove = "sensor.git"
+in = "."
+
+[[step]]
+git = "clone -q origin.git copy"
+in = "."
+
+[[step]]
+shall = "plumbing fetch --json"
+in = "copy"
+json = '{"notices": [{"code": "remote-unreachable"}]}'
