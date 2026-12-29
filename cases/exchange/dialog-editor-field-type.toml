@@ -1,0 +1,51 @@
+description = "A custom field needs a value of its type in the editor"
+checks = [
+    "kwgjvkjnmnrkmpmp:9f2bc92541fc416556e59028f3960551cabc75624b19959cabecd3df09ea9177",
+    "xyzqssxgqkzpgxkv:210076123df9f5a8d0d929a8611f3f448f900afd93fb18c5cfab8a474f8ffb33",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text A -m add --json"
+json = '{"changed": [{"id": "<id A>"}]}'
+
+[[step]]
+shall = "field add x-cost --type integer --default 0"
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+shall = "modify {A} --x-cost 3 -m there"
+
+[[step]]
+shall = "sync"
+
+[[step]]
+shall = "modify {A} --x-cost 5 -m here"
+in = "other"
+
+[[step]]
+shall = "sync"
+in = "other"
+answers = ["e", "t", "why"]
+editor = [{ conflict = ["3", "5"], resolve = "much" }]
+
+[[step]]
+shall = "show {A} --full --json"
+in = "other"
+json = '{"requirement": {"x-cost": 3}}'
+
+[[step]]
+shall = "check --history --json"
+in = "other"
+json = '{"errors": []}'

@@ -1,0 +1,53 @@
+description = "Labels can be combined in the editor"
+checks = [
+    "kwgjvkjnmnrkmpmp:9f2bc92541fc416556e59028f3960551cabc75624b19959cabecd3df09ea9177",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text A -m add --json"
+json = '{"changed": [{"id": "<id A>"}]}'
+
+[[step]]
+shall = "label add one"
+
+[[step]]
+shall = "label add two"
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+shall = "modify {A} --labels one -m there"
+
+[[step]]
+shall = "sync"
+
+[[step]]
+shall = "modify {A} --labels two -m here"
+in = "other"
+
+[[step]]
+shall = "sync"
+in = "other"
+answers = ["e", "why"]
+editor = [{ conflict = ["one", "two"], resolve = "two,one" }]
+
+[[step]]
+shall = "show {A} --json"
+in = "other"
+json = '{"requirement": {"labels": ["one", "two"]}}'
+
+[[step]]
+shall = "check --history --json"
+in = "other"
+json = '{"errors": []}'
