@@ -1,0 +1,52 @@
+description = "The skill is written to both places, outside of a Shall repository as well"
+checks = [
+    "gjmnvwygksyrsjgv:f533d88e8a0e5ebbb13bc4f1cc964dbd33da3ddecf9ee053e1836411a05a277d",
+    "vyvvnyztvtwzrwjj:b218201f552b5c4dcb61e8c52d98c8421f88838ac5c0fabef2b3ed9b168022e6",
+    "tpxkwwwyyvprjpzm:c6a4661d45c0d3373f72659d3f8387d4950b36be36efc600543c714db88cbd56",
+    "ywhzhjhnjxntnmkh:794ef8560a20c70745d0ec03bd0e2f018588c701874a4cccd866446d4289d877",
+]
+
+[[step]]
+shall = "skill install --json"
+json = '{"written": [".agents/skills/shall-writing/SKILL.md", ".claude/skills/shall-writing/SKILL.md"]}'
+
+# Both files are the same.
+[[step]]
+git = "hash-object --no-filters .agents/skills/shall-writing/SKILL.md"
+stdout = "<commit S>\n"
+
+[[step]]
+git = "hash-object --no-filters .claude/skills/shall-writing/SKILL.md"
+stdout = "{S}\n"
+
+[[step]]
+git = "grep --no-index -l -e '^name: shall-writing$' .agents"
+stdout = ".agents/skills/shall-writing/SKILL.md\n"
+
+[[step]]
+git = "grep --no-index -l -F 'shall skill' .agents"
+stdout = ".agents/skills/shall-writing/SKILL.md\n"
+
+[[step]]
+shall = "skill install --json"
+json = '{"written": []}'
+
+[[step]]
+remove = ".agents/skills/shall-writing/SKILL.md"
+
+[[step]]
+shall = "skill install --json"
+json = '{"written": [".agents/skills/shall-writing/SKILL.md"]}'
+
+# The directory can be given.
+[[step]]
+write = "project/README.md"
+content = "A project\n"
+
+[[step]]
+shall = "skill install project --json"
+json = '{"written": [".agents/skills/shall-writing/SKILL.md", ".claude/skills/shall-writing/SKILL.md"]}'
+
+[[step]]
+git = "hash-object --no-filters project/.claude/skills/shall-writing/SKILL.md"
+stdout = "{S}\n"

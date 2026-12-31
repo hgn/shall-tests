@@ -1,0 +1,34 @@
+description = "A changed file is not overwritten, and the other one is not written either"
+checks = [
+    "tpxkwwwyyvprjpzm:c6a4661d45c0d3373f72659d3f8387d4950b36be36efc600543c714db88cbd56",
+]
+
+[[step]]
+write = ".claude/skills/shall-writing/SKILL.md"
+content = "Our own rules\n"
+
+[[step]]
+shall = "skill install"
+exit = 2
+
+[[step]]
+shall = "skill install --json"
+exit = 2
+contains = [".claude/skills/shall-writing/SKILL.md"]
+
+[[step]]
+file = ".claude/skills/shall-writing/SKILL.md"
+text = "Our own rules\n"
+
+[[step]]
+file = ".agents"
+absent = true
+
+[[step]]
+write = ".agents/skills/shall-writing/SKILL.md"
+content = "Other rules\n"
+
+[[step]]
+shall = "skill install --json"
+exit = 2
+contains = [".agents/skills/shall-writing/SKILL.md", ".claude/skills/shall-writing/SKILL.md"]

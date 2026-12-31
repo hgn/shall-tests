@@ -1,0 +1,33 @@
+description = "The rules for writing requirements are available everywhere, and prime points to them"
+checks = [
+    "gzwhngzvxrthhvkw:d71baa2a998952f5d0d88a34ebd0d3c4707f6ce7f9893d3552e00ad8ce007157",
+    "qprtwjmhhxhvyzxv:323c4b51906bef506943ffe43ae3bb0d6f9b701a8569655bccff185ec223ed4d",
+    "gzrzgnvxwsgtphhk:7b85c3159c2ac9b98d5c0faf585b0e2285bd270a07c16c7d05562d17b74a2342",
+    "gzvgnxqggvrvrvzt:6182cef060e693171f7314ddb1db7a010548d2bea46672c43874853475790966",
+]
+
+[[step]]
+shall = "skill"
+contains = ["requirement"]
+in = "elsewhere"
+
+[[step]]
+shall = "skill --json"
+exit = 2
+in = "elsewhere"
+
+[[step]]
+shall = "init"
+contains = ["shall skill install"]
+
+[[step]]
+shall = "skill"
+contains = ["requirement"]
+
+[[step]]
+shall = "skill --json"
+exit = 2
+
+[[step]]
+shall = "prime"
+contains = ["shall skill"]
