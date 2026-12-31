@@ -1,0 +1,41 @@
+description = "Without a date in the log, modified is left out instead of made up"
+checks = [
+    "kvqqvvrtrqgwpyxh:f8806dffae0e06a8e051d6e3526f867f7b7d84a0f53ece16d6c768556d8a9db0",
+    "ywmmxzhqwjyjpkyq:e5e83e5e9b3684b126ed2845e6832c274999361d7054bc7c9fb830ca8fd0da8e",
+    "zprxgyvhpwtnswvm:b14de2b5b4cde49183eea126edd95941e25851c23a6a18bb69387fe64b6aaeb5",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>"}]}'
+
+[[step]]
+shall = "show {A} --json"
+json = '{"requirement": {"modified": "<date>", "omitted": ["log"]}}'
+
+[[step]]
+write = "requirements/{A}/log.toml"
+content = '''
+][
+'''
+append = true
+
+[[step]]
+shall = "show {A} --json"
+json = '''
+{
+  "errors": [{"code": "format", "ids": ["req-{A}"]}],
+  "requirement": {"content": {"text": "one"}, "modified": "<absent>", "omitted": ["log", "modified"]}
+}
+'''
+
+[[step]]
+shall = "list --json"
+json = '{"requirements": [{"id": "req-{A}", "modified": "<absent>", "omitted": ["log", "modified"]}]}'
+
+[[step]]
+shall = "list --filter 'req.modified == \"\"' --json"
+json = '{"requirements": [{"id": "req-{A}"}]}'
