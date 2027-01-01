@@ -1,6 +1,7 @@
-description = "A new repository contains five keywords, which can be removed"
+description = "A new repository contains the default terms, which can be removed"
 checks = [
-    "kssrnhpzrwyvvgwx:7ecd889328179214340e97b3297c95c9836410b8b28f9092b473eb4b482aec18",
+    "ryvhrqzqtsnmyxwt:ed19223f22ac41cf361e4cbf36d4aaf091f77d0061a202df7078059424762431",
+    "kssrnhpzrwyvvgwx:8cc7f77999281d2319ad714213c36a7d45c7d821fe04b9acd303a4572d639371",
     "hyhwxjnyptskxzts:cdfba17e93ef1b7e5d390627afe4fab3a11bc83d0073a50369a3b8e6e8c8d62b",
     "nhrzstmngzwqnvyq:9281a40748c0f38c41603817a3bb682eea5ab08d09f8f746654233b93749ef59",
 ]
@@ -11,7 +12,7 @@ shall = "init"
 [[step]]
 shall = "term --json"
 json = '''
-{ "terms": [ { "term": "MAY" }, { "term": "MUST" }, { "term": "MUST NOT" }, { "term": "SHOULD" },
+{ "terms": [ { "term": "assumption" }, { "term": "MAY" }, { "term": "MUST" }, { "term": "MUST NOT" }, { "term": "SHOULD" },
              { "term": "SHOULD NOT" } ],
   "removed": 0 }
 '''
@@ -22,7 +23,7 @@ shall = "term remove MAY -m 'not used here'"
 [[step]]
 shall = "term --json"
 json = '''
-{ "terms": [ { "term": "MUST" }, { "term": "MUST NOT" }, { "term": "SHOULD" },
+{ "terms": [ { "term": "assumption" }, { "term": "MUST" }, { "term": "MUST NOT" }, { "term": "SHOULD" },
              { "term": "SHOULD NOT" } ],
   "removed": 1 }
 '''

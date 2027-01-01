@@ -129,6 +129,7 @@ def run(land, rng):
         olga.change("group", "add", group)
     for label in sorted(story.labels):
         olga.change("label", "add", label)
+    story.labels.add("assumption")  # comes with every new repository
     # nobody uses these, so their removal has to arrive everywhere
     spares = [f"spare-{n}" for n in range(1, ROUNDS + 1)]
     for label in spares:

@@ -1,6 +1,6 @@
 description = "A repository can use the object format sha256"
 checks = [
-    "wgrmvywvpnkqzwgt:98ebb0653b1a38a67f2c80ba59e33365003633543f8b802ef6fdbc776ac9c82f",
+    "wgrmvywvpnkqzwgt:f4825a2d5ddd576fc916c824aed249d080dc995e6e0b38a315c1b37975a8cbaf",
     "nsnpxkwrjhrxpsyx:f4c158dbb6d0b57a3eceb2b80fe040e670ba7fc242378e66b712be03cd85b684",
     "mqvjzsyyzwwwxywp:e357d9eae1dd415d846c9c589c81cb24094d03896a9c1dafbfdc66cf6c5e60c5",
 ]

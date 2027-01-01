@@ -14,7 +14,7 @@ shall = "group add net"
 
 [[step]]
 shall = "label add hlr --json"
-json = '{"labels": ["hlr"]}'
+json = '{"labels": ["assumption", "hlr"]}'
 
 [[step]]
 shall = "new --text one --group net --labels hlr -m add --json"
@@ -35,7 +35,7 @@ shall = "modify {A} --group '' --labels '' -m clear"
 
 [[step]]
 shall = "label remove hlr --json"
-json = '{"labels": []}'
+json = '{"labels": ["assumption"]}'
 
 [[step]]
 shall = "group remove net --json"

@@ -67,7 +67,7 @@ in = "other"
 
 [[step]]
 shall = "label --json"
-json = '{"labels": ["here", "there"]}'
+json = '{"labels": ["assumption", "here", "there"]}'
 in = "other"
 
 [[step]]

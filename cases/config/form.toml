@@ -49,7 +49,7 @@ json = '''
 {
   "spec-version": "0.1",
   "groups": [["gui"], ["gui", "left"]],
-  "labels": ["llr"],
+  "labels": ["assumption", "llr"],
   "field": {"x-team": {"type": "string", "default": "core", "content": false}},
   "remote": [{"name": "sys", "url": "../partner.git", "commit": "{C1}"}]
 }

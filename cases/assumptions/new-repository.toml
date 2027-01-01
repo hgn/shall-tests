@@ -1,0 +1,36 @@
+description = "A new repository declares the label assumption and explains it, and both can be removed"
+checks = [
+    "hpzxrhtrngjhkqvs:68132e4f80ecb1156b50d90b653bd1b3797e46becc31058885621ee5c842a060",
+    "wgrmvywvpnkqzwgt:f4825a2d5ddd576fc916c824aed249d080dc995e6e0b38a315c1b37975a8cbaf",
+    "kssrnhpzrwyvvgwx:8cc7f77999281d2319ad714213c36a7d45c7d821fe04b9acd303a4572d639371",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+file = "shall.toml"
+json = '''
+{ "spec-version": "0.1", "labels": ["assumption"], "groups": "<absent>", "field": "<absent>",
+  "remote": "<absent>" }
+'''
+
+[[step]]
+shall = "term show assumption --json"
+json = '''
+{ "terms": [ { "term": "assumption", "status": "active", "abbreviation": "<absent>",
+  "description": "Something that has to be true but that the project cannot control, such as a network that reaches every room. It is relied on, not built." } ] }
+'''
+
+[[step]]
+shall = "label remove assumption -m 'not used here'"
+
+[[step]]
+shall = "term remove assumption -m 'not used here'"
+
+[[step]]
+shall = "label --json"
+json = '{"labels": []}'
+
+[[step]]
+shall = "check"

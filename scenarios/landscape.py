@@ -81,7 +81,7 @@ DECIDING = (
 
 # commands that the scenarios expect to succeed, with the requirement that defines them
 COMMANDS = {
-    "init": "wgrmvywvpnkqzwgt:98ebb0653b1a38a67f2c80ba59e33365003633543f8b802ef6fdbc776ac9c82f",
+    "init": "wgrmvywvpnkqzwgt:f4825a2d5ddd576fc916c824aed249d080dc995e6e0b38a315c1b37975a8cbaf",
     "clone": "thtttvzwnwkrqqkp:554d7f765ef0402a515b28213011546c5cfc05c5b281d8c59a5b28294d8db103",
     "new": "phtmvgmgstvrynnz:830bfbca573700e0195ed8a3c474559682a4cf94cff4f85a458f96eecc164afe",
     "modify": "hyttvhrxhrvrwpzv:213745493ea7799816bb6a0eb801c4fe516a1a2e967f0a4b2f19cebe15de2370",

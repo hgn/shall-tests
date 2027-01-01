@@ -1,0 +1,32 @@
+description = "prime explains assumptions only where the label is declared"
+checks = [
+    "njngkhstvqqvjgzt:474ceb5ab8aab1199c07d706262668409645c6147d40916d1be180e3fbeac713",
+]
+
+[[step]]
+shall = "prime"
+lacks = ["assumption", "ASSUMPTION"]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "prime"
+contains = ["--labels assumption", "depends-on <assumption>", "retired"]
+
+[[step]]
+shall = "label remove assumption -m 'not used here'"
+
+[[step]]
+shall = "term remove assumption -m 'not used here'"
+
+[[step]]
+shall = "prime"
+lacks = ["assumption", "ASSUMPTION"]
+
+[[step]]
+shall = "label add assumption -m 'used after all'"
+
+[[step]]
+shall = "prime"
+contains = ["--labels assumption"]

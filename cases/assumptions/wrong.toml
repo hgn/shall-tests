@@ -1,0 +1,31 @@
+description = "If an assumption turns out to be wrong, whatever depends on it is named"
+checks = [
+    "hpzxrhtrngjhkqvs:68132e4f80ecb1156b50d90b653bd1b3797e46becc31058885621ee5c842a060",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text 'The network reaches every room.' --labels assumption --status active -m first --json"
+json = '{"changed": [{"id": "<id A>"}]}'
+
+[[step]]
+shall = "new --text 'The page shows the name within 1 s.' --status active -m first --json"
+json = '{"changed": [{"id": "<id B>"}]}'
+
+[[step]]
+shall = "link {B} depends-on {A} -m 'needs the network'"
+
+[[step]]
+shall = "list --labels assumption --json"
+json = '{"requirements": [{"id": "req-{A}"}]}'
+
+[[step]]
+shall = "modify {A} --status retired -m 'not in the basement' --json"
+json = '{"notices": [{"code": "affected", "ids": ["req-{B}"]}, {"code": "inactive-target", "ids": ["req-{B}"]}]}'
+
+[[step]]
+shall = "label remove assumption -m x --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
