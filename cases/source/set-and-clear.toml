@@ -1,0 +1,63 @@
+description = "The source of a requirement can be set, changed and cleared, and never changes its version"
+checks = [
+    "knytxhyqpnzjwspv:08e6c8fe968c26bcd2c4280b6acf7ddc2a8a1c312d3565aa8d2da99bf4cd068a",
+    "mswgsjkygspnkmvw:7fbda12ff801a05f5c556c1ddc50ac64d9e2f12da5d86d4e222daac509319347",
+    "wqsqwwyqgprmjnjn:09376b5b5345432c57900736b26e558afe091fc805c2fa8d603d7598d0cd1fee",
+    "wxgvpytsvtvsptgk:6782cf38cf7821b9f99839128afd99d4efbf6166e53ee2dd3538bfbe36b7852a",
+    "pywrrwwnmjxyvxhk:0695f45e5ae6e889da06e76517745281e9697dddb6899849a4596acad630dd08",
+    "wrxzpvpsjnsrsmkj:df6a95c485047d4f1626c0ef06e547f7ffbe6a2fe09905c0da25d26dc1039447",
+    "nvhkzmzjxwjkrtyp:fe53d18d5faca69e50167a51fc1aae7cbe199901fb2e4f3c76b61a91f7e59318",
+    "vkkknzrgwhzvnqxp:8cd03e50e01ca61201b1d490a26a72b5e697ed9764138dac75f00aa010b81d3a",
+    "mghmqtgrypmwhqwt:7bd5097e6b17435aa028fe3bcf6e2b1474edbecdf45ac0cd1d01cadf27f57c11",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one --source 'Customer meeting 2027-01-12' -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash V>"}]}'
+
+[[step]]
+file = "requirements/{A}/requirement.toml"
+json = '{"source": "Customer meeting 2027-01-12", "content": {"text": "one", "source": "<absent>"}}'
+
+[[step]]
+shall = "show {A} --log --json"
+json = '{"requirement": {"source": "Customer meeting 2027-01-12", "omitted": [], "log": [{"set": {"source": "Customer meeting 2027-01-12"}}]}}'
+
+[[step]]
+shall = "show {A}"
+contains = ["Customer meeting 2027-01-12"]
+
+[[step]]
+shall = "list --json"
+json = '{"requirements": [{"source": "<absent>", "omitted": ["log", "source"]}]}'
+
+[[step]]
+shall = "list --full --json"
+json = '{"requirements": [{"source": "Customer meeting 2027-01-12", "omitted": ["log"]}]}'
+
+[[step]]
+shall = "modify {A} --source 'Ticket 4711' -m why --json"
+json = '{"changed": [{"id": "req-{A}", "to": "{V}"}]}'
+
+[[step]]
+shall = "modify {A} --source 'Ticket 4711' -m again --json"
+json = '{"commit": null}'
+
+[[step]]
+shall = "modify {A} --source '' -m unknown --json"
+json = '{"changed": [{"id": "req-{A}", "to": "{V}"}]}'
+
+[[step]]
+file = "requirements/{A}/requirement.toml"
+json = '{"source": "<absent>"}'
+
+[[step]]
+shall = "show {A} --log --json"
+json = '{"requirement": {"version": "{V}", "source": "", "omitted": [], "log": [{"message": "add"}, {"set": {"source": "Ticket 4711"}}, {"set": {"source": ""}}]}}'
+
+[[step]]
+shall = "check --history --json"
+json = '{"errors": []}'

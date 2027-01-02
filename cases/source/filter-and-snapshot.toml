@@ -1,0 +1,50 @@
+description = "A source can be found with a filter and belongs to the state of a snapshot"
+checks = [
+    "knytxhyqpnzjwspv:08e6c8fe968c26bcd2c4280b6acf7ddc2a8a1c312d3565aa8d2da99bf4cd068a",
+    "nvhkzmzjxwjkrtyp:fe53d18d5faca69e50167a51fc1aae7cbe199901fb2e4f3c76b61a91f7e59318",
+    "vkkknzrgwhzvnqxp:8cd03e50e01ca61201b1d490a26a72b5e697ed9764138dac75f00aa010b81d3a",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one --source 'EN 50128:2011, 7.2.4' -m add --json"
+json = '{"changed": [{"id": "<id A>"}]}'
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>"}]}'
+
+[[step]]
+shall = '''list --filter 'req.source.startsWith("EN ")' --json'''
+json = '{"requirements": [{"id": "req-{A}"}]}'
+
+[[step]]
+shall = '''list --filter 'req.source == ""' --json'''
+json = '{"requirements": [{"id": "req-{B}"}]}'
+
+[[step]]
+shall = "snapshot new --name s1"
+
+[[step]]
+shall = "modify {A} --source other -m m"
+
+[[step]]
+shall = "modify {B} --source later -m m"
+
+[[step]]
+shall = "show {A} --snapshot s1 --json"
+json = '{"requirement": {"source": "EN 50128:2011, 7.2.4"}}'
+
+[[step]]
+shall = "show {B} --snapshot s1 --json"
+json = '{"requirement": {"source": ""}}'
+
+[[step]]
+shall = "show {B} --json"
+json = '{"requirement": {"source": "later"}}'
+
+[[step]]
+shall = "diff --since-snapshot s1 --json"
+json = '{"changed": [{}, {}], "new": [], "missing": []}'

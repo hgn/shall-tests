@@ -1,6 +1,6 @@
 description = "A partner that only a snapshot still names does not make fetching fail"
 checks = [
-    "gszhwrpzqpvkpnxp:2837439b7cf0ba121fa05f52b98580b6fa9872cdc01e98f47855613acf5e0e8a",
+    "gszhwrpzqpvkpnxp:c57cd11e4fc16edbd52f93ab7a872333802ce8ab1a022d237d331f1857d11288",
 ]
 
 [[step]]

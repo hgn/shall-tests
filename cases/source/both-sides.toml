@@ -1,0 +1,65 @@
+description = "A source that only one side set is taken over, two different ones are a conflict"
+checks = [
+    "knytxhyqpnzjwspv:08e6c8fe968c26bcd2c4280b6acf7ddc2a8a1c312d3565aa8d2da99bf4cd068a",
+    "mswgsjkygspnkmvw:7fbda12ff801a05f5c556c1ddc50ac64d9e2f12da5d86d4e222daac509319347",
+]
+
+[[step]]
+git = "init -q --bare ../origin.git"
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash V>"}]}'
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>"}]}'
+
+[[step]]
+shall = "sync ../origin.git"
+
+[[step]]
+shall = "clone origin.git other"
+in = "."
+
+[[step]]
+shall = "modify {A} --source here -m here"
+
+[[step]]
+shall = "modify {B} --source 'only here' -m here"
+
+[[step]]
+shall = "sync"
+
+[[step]]
+shall = "modify {A} --source there -m there"
+in = "other"
+
+[[step]]
+shall = "sync --json"
+exit = 1
+json = '{"conflicts": [{"id": "req-{A}", "mine": {"source": "there"}, "theirs": {"source": "here"}}]}'
+in = "other"
+
+[[step]]
+shall = "sync --mine {A} --source 'here and there' -m both --json"
+json = '{"conflicts": []}'
+in = "other"
+
+[[step]]
+shall = "show {A} --json"
+json = '{"requirement": {"version": "{V}", "source": "here and there"}}'
+in = "other"
+
+[[step]]
+shall = "show {B} --json"
+json = '{"requirement": {"source": "only here"}}'
+in = "other"
+
+[[step]]
+shall = "check --history --json"
+json = '{"errors": []}'
+in = "other"

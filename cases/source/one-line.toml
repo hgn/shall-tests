@@ -1,0 +1,27 @@
+description = "A source with a line break is refused"
+checks = [
+    "wxgvpytsvtvsptgk:6782cf38cf7821b9f99839128afd99d4efbf6166e53ee2dd3538bfbe36b7852a",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "new --text one --source ok -m add --json"
+json = '{"changed": [{"id": "<id A>"}]}'
+
+[[step]]
+shall = "modify {A} --source 'one\ntwo' -m m --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+write = "requirements/{A}/requirement.toml"
+content = '''
+source = 1
+'''
+
+[[step]]
+shall = "check --json"
+exit = 1
+json = '{"errors": [{"code": "format", "ids": ["req-{A}"]}]}'
