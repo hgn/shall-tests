@@ -1,0 +1,47 @@
+description = "Without Git, the error says that Git is missing"
+checks = [
+    "xwsqprngkqzwzvpw:7fa29765d39b3b14eb139d48d96d7a9e1dd8a6e8a2aba66574c9348ed9e4dca1",
+]
+
+[[step]]
+shall = "init"
+
+[[step]]
+shall = "check --json"
+exit = 2
+env = { PATH = "/nowhere" }
+contains = ["Git"]
+lacks = ["not inside"]
+
+[[step]]
+shall = "new --text one -m first --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+env = { PATH = "/nowhere" }
+
+[[step]]
+shall = "prime"
+exit = 2
+env = { PATH = "/nowhere" }
+
+[[step]]
+shall = "init"
+exit = 2
+env = { PATH = "/nowhere" }
+in = "other"
+
+[[step]]
+shall = "--version"
+env = { PATH = "/nowhere" }
+
+[[step]]
+shall = "--help"
+env = { PATH = "/nowhere" }
+
+[[step]]
+shall = "plumbing --help"
+env = { PATH = "/nowhere" }
+
+[[step]]
+shall = "skill"
+env = { PATH = "/nowhere" }
