@@ -1,0 +1,80 @@
+description = "The repository that contains a requirement itself comes before one that has it from a partner"
+checks = [
+    "xhqqyprqphmvqxtp:7510645345d06f8e73d7477f8000604ed8c532f124dec0c9999e35ddf0434008",
+]
+
+[[step]]
+shall = "init"
+in = "router"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id R>", "to": "<hash R1>"}]}'
+in = "router"
+
+[[step]]
+git = "init -q --bare ../router.git"
+in = "router"
+
+[[step]]
+shall = "sync ../router.git"
+in = "router"
+
+[[step]]
+shall = "init"
+in = "all"
+
+[[step]]
+shall = "remote add router ../router.git"
+in = "all"
+
+[[step]]
+shall = "modify {R} --text changed -m reason --json"
+json = '{"changed": [{"to": "<hash R2>"}]}'
+in = "router"
+
+[[step]]
+git = "init -q"
+
+[[step]]
+git = "-c protocol.file.allow=always submodule --quiet add ../all a-all"
+
+[[step]]
+shall = "outdated --scan . --json"
+json = '{"notices": [{"code": "no-references"}]}'
+
+[[step]]
+git = "-c protocol.file.allow=always submodule --quiet add ../router b-router"
+
+[[step]]
+write = "x.c"
+content = '''
+req-{R}:{R1}
+req-{R}:{R2}
+'''
+
+[[step]]
+shall = "outdated --scan x.c --json"
+exit = 1
+json = '''
+{
+  "repositories": [
+    {
+      "path": "a-all"
+    },
+    {
+      "path": "b-router"
+    }
+  ],
+  "current": 1,
+  "outdated": [
+    {
+      "anchor": "req-{R}:{R1}",
+      "results": [
+        "changed"
+      ],
+      "current": "req-{R}:{R2}"
+    }
+  ]
+}
+'''

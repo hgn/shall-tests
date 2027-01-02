@@ -1,0 +1,145 @@
+description = "Ignored and binary files, symbolic links and other repositories are skipped"
+checks = [
+    "gwrnngwpptgjxhsv:9174443a67f23f3dcfbbcb1bc80e3d09c3c8892480d52ad0189a032268c10e7f",
+    "ngxnzhhphgjnyykj:aab6d7b1329581814d8dfdfcccfd902a374d362ca68abd773eac6d5820cad211",
+    "wrtxpkystnynvszk:d480ab66d751bb975218cece8bf7a97155c9a2dff25e82c2de6dff450dd2ee6f",
+]
+
+[[step]]
+shall = "init"
+in = "req"
+
+[[step]]
+shall = "new --text one -m add --json"
+json = '{"changed": [{"id": "<id A>", "to": "<hash A1>"}]}'
+in = "req"
+
+[[step]]
+shall = "new --text two -m add --json"
+json = '{"changed": [{"id": "<id B>", "to": "<hash B1>"}]}'
+in = "req"
+
+[[step]]
+shall = "modify {A} --text changed -m reason --json"
+json = '{"changed": [{"to": "<hash A2>"}]}'
+in = "req"
+
+[[step]]
+git = "init -q"
+
+[[step]]
+git = "-c protocol.file.allow=always submodule --quiet add ../req requirements"
+
+[[step]]
+write = ".gitignore"
+content = '''
+build/
+'''
+
+[[step]]
+write = "build/copy.c"
+content = '''
+req-{A}:{A1}
+'''
+
+[[step]]
+write = "binary"
+content = "\u0000 req-{A}:{A1}"
+
+[[step]]
+git = "init -q other"
+
+[[step]]
+write = "other/x.c"
+content = '''
+req-{A}:{A1}
+'''
+
+[[step]]
+write = "new file.c"
+content = '''
+req-{A}:{A1}
+'''
+
+[[step]]
+write = "tracked.c"
+content = '''
+req-{A}:{A1}
+'''
+
+[[step]]
+git = "add tracked.c"
+
+[[step]]
+shall = "outdated --scan . --json"
+exit = 1
+json = '''
+{
+  "files": 2,
+  "outdated": [
+    {
+      "places": [
+        {
+          "path": "new file.c",
+          "line": 1
+        },
+        {
+          "path": "tracked.c",
+          "line": 1
+        }
+      ]
+    }
+  ]
+}
+'''
+
+[[step]]
+shall = "outdated --scan build/copy.c --json"
+exit = 1
+json = '{"outdated": [{"places": [{"path": "build/copy.c", "line": 1}]}]}'
+
+[[step]]
+shall = "outdated --scan other --json"
+exit = 1
+json = '{"outdated": [{"places": [{"path": "other/x.c", "line": 1}]}]}'
+
+[[step]]
+write = "empty/none.txt"
+content = '''
+nothing
+'''
+
+[[step]]
+shall = "outdated --scan empty --json"
+json = '''
+{
+  "current": 0,
+  "outdated": [],
+  "notices": [
+    {
+      "code": "no-references",
+      "ids": []
+    }
+  ]
+}
+'''
+
+[[step]]
+shall = "outdated --scan missing --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "outdated --scan empty missing --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "outdated --scan --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'
+
+[[step]]
+shall = "outdated --scan - --json"
+exit = 2
+json = '{"error": {"message": "<text>"}}'

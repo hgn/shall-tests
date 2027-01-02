@@ -26,6 +26,11 @@ INCOMPLETE = (
 WITHOUT_BRANCH = (
     "tnpthvqxtgkgnqjy:146ac5afd4855948889fa9ccf7b6086fe7fc4afcde3cc2bfc904963df70c7988",
 )
+SCAN = (
+    "qzxhyktnrskmsntz:e7b03bba97ec4b00b0a5237f14a7f47286db24dc28122a7a3c7cddfbb06ba927",
+    "szwyvtqwwgyhtpgy:626219596b90db71ca1761d199a5c8be07f4cf868705188e3c3e9c866d095a36",
+    "xhqqyprqphmvqxtp:7510645345d06f8e73d7477f8000604ed8c532f124dec0c9999e35ddf0434008",
+)
 # in the order in which a clone needs them next to each other, partners first
 PRODUCTS = {
     "sensor": (),
@@ -219,6 +224,35 @@ class Project:
             raise landscape.Violation("outdated", [details, str(result)], OUTDATED)
         return found
 
+    def scan(self):
+        """All the code at once, every reference belongs to one of the five products."""
+        states = {p: self.system.states[self.sub(p).head()] for p in PRODUCTS}
+        expected, current = {}, 0
+        for file in sorted((self.actor.path / "code").glob("*.c")):
+            for number, line in enumerate(file.read_text().splitlines(), 1):
+                name, anchor = line.split()[1:3]
+                version, status = states[name.rpartition("-")[0]][name]
+                results = ["changed"] if anchor.split(":")[1] != version else []
+                results += ["ended"] if status in ("rejected", "retired") else []
+                if results:
+                    places = expected.setdefault(anchor, (sorted(results), []))[1]
+                    places.append((f"code/{file.name}", number))
+                else:
+                    current += 1
+        code = 1 if expected else 0
+        result = self.actor.shall("outdated", "--scan", ".", expect=code, why=SCAN)
+        found = {
+            e["anchor"].removeprefix("req-"): (
+                sorted(e["results"]),
+                [(p["path"], p["line"]) for p in e["places"]],
+            )
+            for e in result.data["outdated"]
+        }
+        if (found, result.data["current"]) != (expected, current):
+            details = f"expected {current} current and {expected}, reported {found}"
+            raise landscape.Violation("scan", [details, str(result)], SCAN)
+        return found
+
     def build(self):
         """Everything the project reads from the checked out state."""
         seen = {}
@@ -229,6 +263,7 @@ class Project:
                 self.outdated(product),
                 sub.shall("list", "--all", "--full").data["requirements"],
             )
+        seen["scan"] = self.scan()
         return seen
 
     def checkpoint(self):
@@ -237,7 +272,7 @@ class Project:
 
 
 def same_build(one, two, what):
-    for product in PRODUCTS:
+    for product in (*PRODUCTS, "scan"):
         if one[product] != two[product]:
             details = f"{what}: {product} differs\n{one[product]}\n{two[product]}"
             raise landscape.Violation("reproducible", details, REPRODUCIBLE)
