@@ -23,4 +23,4 @@ shall = "modify {A} --text changed --rationale why -m m"
 
 [[step]]
 shall = "show {A} --json"
-json = '{"requirement": {"omitted": ["backlinks", "log", "rationale", "versions"]}}'
+json = '{"requirement": {"omitted": ["backlinks", "log", "versions"]}}'

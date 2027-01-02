@@ -48,7 +48,7 @@ json = '{"requirement": {"version": "{V}", "rationale": "why", "log": [{"message
 
 [[step]]
 shall = "show {A} --snapshot r --json"
-json = '{"requirement": {"omitted": ["log", "rationale"]}}'
+json = '{"requirement": {"rationale": "why", "omitted": ["log"]}}'
 
 [[step]]
 shall = "check --history --json"

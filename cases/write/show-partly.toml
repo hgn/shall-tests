@@ -4,7 +4,7 @@ checks = [
     "pkpmkrqktnssqhnp:eb2f30e3e6bb52b47efc316a255ce991b4fd1ff53c307da9f609c645604fcb73",
     "nvhkzmzjxwjkrtyp:b71b4ef6c5b80aed1138a5a5b67cd36dad03986803777d3a4d4cd2d413308d23",
     "ywmmxzhqwjyjpkyq:e5e83e5e9b3684b126ed2845e6832c274999361d7054bc7c9fb830ca8fd0da8e",
-    "vkkknzrgwhzvnqxp:512febb0cd6e4c4713f4fac4ccf44b38ce26eaf27551d71d95814034018981d2",
+    "vkkknzrgwhzvnqxp:49649f8bb3072dacd933e46ab0fc654c9c54e70f39e94fb5dcb3f21c9c5173d9",
     "vkjrvjqynrtqtynt:4cd52305d354d194befc851839170f7ff85a9023df5a15f7b940116e7d289fda",
     "rzhnhpyjzwpnpyyx:ae2dc52c4f9fed4c67b402554f914c276ab00a5392ea33f429484f442b2cc606",
     "txtrjyjvymwmmrgw:6eec0237791ce83cff17aa3965d078b3fb7c5de1f7b45e5bc1134b438dba2d08",
@@ -35,7 +35,7 @@ json = '''
     "group": [],
     "labels": [],
     "backlinks": "<absent>",
-    "rationale": "<absent>",
+    "rationale": "",
     "omitted": ["backlinks", "log"]
   }
 }
@@ -53,9 +53,19 @@ json = '''
 shall = "show {B} --json"
 json = '''
 {
-  "requirement": {"links": [{"type": "refines", "target": "req-{A}"}], "omitted": ["log", "rationale"]}
+  "requirement": {"links": [{"type": "refines", "target": "req-{A}"}], "rationale": "why", "omitted": ["log"]}
 }
 '''
+
+[[step]]
+shall = "list --json"
+json = '''
+{ "requirements": [ { "rationale": "<absent>" }, { "rationale": "<absent>" } ] }
+'''
+
+[[step]]
+shall = "show {B}"
+contains = ["why"]
 
 [[step]]
 shall = "show {B} --full --log --versions --json"
